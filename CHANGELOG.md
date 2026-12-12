@@ -3,14 +3,12 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 >**NOTES:**
->- the changelog format is based on
-   [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) since game version
-   `v0.5.0-dev`, with some modification: changelogs start as lower-case,
-   change headers are level 4 instead of level 3.
+>- the changelog format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+   since game version `v0.5.0-dev`, with some modification: changelogs start as
+   lower-case, change headers are level 4 instead of level 3.
 
 ## unreleased
 
