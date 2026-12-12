@@ -12,6 +12,11 @@ and this project adheres to
    `v0.5.0-dev`, with some modification: changelogs start as lower-case,
    change headers are level 4 instead of level 3.
 
+## unreleased
+
+#### changed
+- change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
+
 ## [0.6.0-beta] 2026-12-10
 
 #### achievements

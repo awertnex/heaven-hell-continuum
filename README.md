@@ -2,29 +2,19 @@
 
 **a voxel game/engine in C89, with minimal dependencies if any.**
 
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-222755_1920x1080_scrot.png" alt="screenshot_00">
+project repo: [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
 
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-222826_1920x1080_scrot.png" alt="screenshot_01">
+<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222755_1920x1080_scrot.png" alt="screenshot_00">
 
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223111_1920x1080_scrot.png" alt="screenshot_02">
+<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222826_1920x1080_scrot.png" alt="screenshot_01">
 
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223115_1920x1080_scrot.png" alt="screenshot_03">
+<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223111_1920x1080_scrot.png" alt="screenshot_02">
 
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223127_1920x1080_scrot.png" alt="screenshot_04">
+<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223115_1920x1080_scrot.png" alt="screenshot_03">
 
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223137_1920x1080_scrot.png" alt="screenshot_05">
+<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223127_1920x1080_scrot.png" alt="screenshot_04">
 
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-222755_1920x1080_scrot.png" alt="screenshot_00">
-
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-222826_1920x1080_scrot.png" alt="screenshot_01">
-
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223111_1920x1080_scrot.png" alt="screenshot_02">
-
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223115_1920x1080_scrot.png" alt="screenshot_03">
-
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223127_1920x1080_scrot.png" alt="screenshot_04">
-
-<img src="https://github.com/awertnex/heaven-hell_continuum/blob/main/images/2026-12-10-223137_1920x1080_scrot.png" alt="screenshot_05">
+<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223137_1920x1080_scrot.png" alt="screenshot_05">
 
 ## Download (unzip and launch)
 
@@ -68,8 +58,8 @@ zip | [v0.6.0-beta-linux-x86_64.zip](https://github.com/awertnex/heaven-hell_con
 1. clone and build:
 
 ```bash
-git clone --depth=1 https://github.com/awertnex/heaven-hell_continuum.git
-cd heaven-hell_continuum/
+git clone --depth=1 https://github.com/awertnex/heaven-hell-continuum.git
+cd heaven-hell-continuum/
 ./build
 ```
 
@@ -103,8 +93,8 @@ if you don't already have a C compiler:
 1. clone and build:
 
 ```command
-git clone --depth=1 https://github.com/awertnex/heaven-hell_continuum.git
-cd heaven-hell_continuum
+git clone --depth=1 https://github.com/awertnex/heaven-hell-continuum.git
+cd heaven-hell-continuum
 ./build.exe
 ```
 
