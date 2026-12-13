@@ -20,14 +20,14 @@ project repo: [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-co
 
 \# | Linux x86_64 (latest) | Windows (latest)
 --- | --- | ---
-tar | [v0.5.0-beta-linux-x86_64.tar.gz](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.5.0-beta/heaven-hell-continuum-v0.5.0-beta-linux-x86_64.tar.gz)
-zip | [v0.5.0-beta-linux-x86_64.zip](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.5.0-beta/heaven-hell-continuum-v0.5.0-beta-linux-x86_64.zip) | not yet available
+tar | [v0.6.0-beta-linux-x86_64.tar.gz](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.6.0-beta/heaven-hell-continuum-v0.6.0-beta-linux-x86_64.tar.gz)
+zip | [v0.6.0-beta-linux-x86_64.zip](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.6.0-beta/heaven-hell-continuum-v0.6.0-beta-linux-x86_64.zip) | not yet available
 [All Release Builds](https://github.com/awertnex/heaven-hell-continuum/blob/main/RELEASE_BUILDS.md)
 
 ## Dependencies (already bundled)
 
 - [buildtool v1.9.0](https://github.com/awertnex/buildtool): build tool used to build the game
-- [fossil_engine v0.24.0-beta](https://github.com/awertnex/fossil_engine): engine that originated from this game, now is standalone
+- [fossil_engine v0.25.0-beta](https://github.com/awertnex/fossil_engine): engine that originated from this game, now is standalone
 - [glfw v3.4](https://github.com/glfw/glfw/releases): platform-independent windowing (headers modified)
 - [glad v0.1.36](https://github.com/dav1dde/glad-web): OpenGL function loader (modified)
     - extension: GL_ARB_bindless_texture

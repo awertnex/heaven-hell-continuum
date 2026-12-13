@@ -17,7 +17,8 @@
 /**
  *  @file fossil_engine.h
  *
- *  @brief engine's API main header; include everything.
+ *  @brief engine's API main header; include everything except plugins at
+ *  'plugins/' and dependencies at 'external/'.
  *
  *  any new headers created that belong to the engine's API should be included
  *  here.
@@ -26,25 +27,43 @@
 #ifndef FSL_FOSSIL_ENGINE_H
 #define FSL_FOSSIL_ENGINE_H
 
+#include "common/api.h"
 #include "common/common.h"
+#include "common/common_values.h"
+#include "common/config.h"
+#include "common/diagnostics.h"
+#include "common/engine_info.h"
+#include "common/limits.h"
+#include "common/session.h"
+#include "common/types.h"
 
+#include "assets/asset_types.h"
 #include "assets/assets.h"
+#include "assets/mesh/mesh.h"
 #include "engine/engine.h"
 #include "engine/engine_assets.h"
 #include "file_io/file_io.h"
 #include "input/input.h"
+#include "input/input_key_codes.h"
 #include "logger/logger.h"
 #include "math/math.h"
 #include "math/matrix.h"
 #include "math/trigonometry.h"
 #include "math/vector.h"
 #include "memory/memory.h"
+#include "memory/memory_types.h"
 #include "physics/collision.h"
 #include "physics/physics_types.h"
+#include "physics/transform.h"
 #include "process/process.h"
+#include "shaders/shader_types.h"
 #include "shaders/shaders.h"
 #include "string/string.h"
 #include "time/time.h"
 #include "ui/ui.h"
+#include "ui/ui_config.h"
+#include "ui/ui_element.h"
+#include "ui/ui_event.h"
+#include "ui/ui_types.h"
 
 #endif /* FSL_FOSSIL_ENGINE_H */

@@ -1,8 +1,8 @@
-# Fossil Engine - v0.24.0-beta
+# Fossil Engine - v0.25.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
-engine repository: [Fossil Engine](https://github.com/awertnex/fossil_engine)
+engine repository: [Fossil Engine](https://github.com/awertnex/fossil-engine)
 
 see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyAwertnex)
 
@@ -14,13 +14,17 @@ see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyA
 - to compile using only a C compiler
 
 >**NOTE ABOUT VERSIONING:** all tags before `v0.3.4-beta` belong to the repo
- [heaven-hell_continuum](https://github.com/awertnex/heaven-hell_continuum)
+ [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
  since this engine used to be one directory in that repo.
+
+## Projects Using This Engine
+- [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum):
+  single-threaded voxel engine/game.
 
 ## Engine Start
 - engine uses OpenGL as its primary graphics API
 - all source code for the engine is in the directory `src/`
-- quick examples using the engine are in the directory `examples/`
+- simple and advanced examples using the engine are in the directory `examples/`
 
 ## Engine Modules
 - `common/`: most important module, has common definitions, base data types,
@@ -50,7 +54,7 @@ see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyA
 
 ## Quick Examples
 
-- a simple window:
+a simple window:
 ```c
 #include "fossil/fossil_engine.h" /* or wherever it's located */
 
@@ -78,7 +82,7 @@ cleanup:
 }
 ```
 
-- a simple UI panel:
+a simple UI panel:
 ```c
 #include "fossil/fossil_engine.h"
 
@@ -91,24 +95,75 @@ int main(int argc, char **argv)
 
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    fsl_ui_element_init(&element_parent, /* initialize, with engine defaults */
-            FSL_UI_ELEMENT_TYPE_PANEL);
-    fsl_ui_element_bake(&element_parent); /* ready panel for rendering */
+    /* initialize, with engine defaults */
+    fsl_ui_element_init(&element_parent, FSL_UI_ELEMENT_TYPE_PANEL);
 
     while (fsl_engine_is_running(NULL))
     {
-        if (fsl_is_key_press(bind_quit))
-            fsl_request_engine_close();
-
         fsl_ui_start(TRUE); /* TRUE for "clear framebuffer" */
         fsl_ui_element_draw(&element_parent);
         fsl_ui_stop();
         fsl_fbo_blit(0);
+
+        if (fsl_is_key_press(bind_quit))
+            fsl_request_engine_close();
     }
 
 cleanup:
 
     fsl_engine_close();
+    return 0;
+}
+```
+
+a simple FPS graph:
+```c
+#include "fossil/fossil_engine.h"
+
+fsl_render *render = NULL;
+fsl_key_bind bind_quit = {0};
+fsl_ui_element panel = {0}; /* we don't need this, it just looks better */
+fsl_ui_element graph = {0};
+
+int main(int argc, char **argv)
+{
+    if (fsl_engine_init(argc, argv, NULL, 800, 800, 0) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    render = fsl_render_get(); /* for delta time */
+    bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
+
+    fsl_ui_element_init(&panel, FSL_UI_ELEMENT_TYPE_PANEL);
+    fsl_ui_element_size_set(&panel, 600, 200, 0, 0);
+
+    /* initialize, with engine defaults */
+    fsl_ui_element_init(&graph, FSL_UI_ELEMENT_TYPE_GRAPH);
+    /* allocate the graph buffer with buffer size and refresh rate respectively */
+    fsl_ui_element_graph_init(&graph, 256, 60);
+    fsl_ui_element_flags_add(&graph, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y |
+            FSL_FLAG_UI_GRAPH_NORMALIZE); /* set preferred flags */
+    fsl_ui_element_attach(&panel, &graph);
+
+    while (fsl_engine_is_running(NULL))
+    {
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+
+        /* push data as per refresh rate specified, here we're pushing FPS */
+        fsl_ui_element_graph_push(&graph, 1.0f / render->time_delta_f);
+
+        fsl_ui_start(TRUE);
+        fsl_ui_element_draw(&panel);
+        fsl_ui_element_draw(&graph);
+        fsl_ui_stop();
+        fsl_fbo_blit(0);
+
+        if (fsl_is_key_press(bind_quit))
+            fsl_request_engine_close();
+    }
+
+cleanup:
+
+    fsl_engine_close(); /* automatically releases the graph buffer */
     return 0;
 }
 ```
@@ -119,7 +174,7 @@ cleanup:
 
 ## Dependencies (already bundled)
 
-- [buildtool](https://github.com/awertnex/buildtool) (v1.8.7): build tool used
+- [buildtool](https://github.com/awertnex/buildtool) (v1.9.0): build tool used
   to build the engine (optional, you can use make instead)
 - [glfw](https://github.com/glfw/glfw) (v3.4): platform-independent windowing
   (headers modified)
@@ -151,10 +206,10 @@ cleanup:
 ## Build From Source
 
 a Makefile has been added alongside `buildtool`, both produce the same result,
-but make is more efficient.
+but make is more efficient, and recommended.
 
 >**NOTES:**
->- for release build, run `./build release`.
+>- for release build, run `make release`.
 >- if build successful, you can copy/move the files in `fossil/` into your
    project's root.
 >- files:
@@ -167,9 +222,9 @@ but make is more efficient.
 clone and build:
 
 ```bash
-git clone --depth=1 https://github.com/awertnex/fossil_engine.git
-cd fossil_engine/
-./build
+git clone --depth=1 https://github.com/awertnex/fossil-engine.git
+cd fossil-engine
+make
 ```
 
 bootstrap buildtool (optional):
@@ -178,7 +233,7 @@ bootstrap buildtool (optional):
 cc build.c -o build
 ```
 
-additional build arguments:
+additional buildtool arguments:
 
 - `help`: show help and exit
 - `show`: show build command in list format
@@ -194,18 +249,18 @@ additional build arguments:
 clone and build:
 
 ```command
-git.exe clone --depth=1 https://github.com/awertnex/fossil_engine.git
-cd.exe fossil_engine
-./build.exe
+git clone --depth=1 https://github.com/awertnex/fossil-engine.git
+cd fossil-engine
+make
 ```
 
 bootstrap buildtool (optional):
 
 ```command
-cc.exe build.c -o build
+cc build.c -o build
 ```
 
-additional build arguments:
+additional buildtool arguments:
 
 - `help`: show help and exit
 - `show`: show build command in list format
@@ -217,5 +272,5 @@ additional build arguments:
 ## Contributing:
 contributions will open by project version `1.0.0`, if you'd like to contribute,
 read the contributing rules and guidelines at
-[CONTRIBUTING.md](https://github.com/awertnex/fossil_engine/blob/main/CONTRIBUTING.md),
+[CONTRIBUTING.md](https://github.com/awertnex/fossil-engine/blob/main/CONTRIBUTING.md),
 have fun programming.
