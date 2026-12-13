@@ -34,6 +34,7 @@ enum fsl_shader_index
     FSL_SHADER_INDEX_UNIT_QUAD,
     FSL_SHADER_INDEX_TEXT,
     FSL_SHADER_INDEX_UI,
+    FSL_SHADER_INDEX_GRAPH,
     FSL_SHADER_INDEX_OBJECT,
     FSL_SHADER_INDEX_COUNT
 }; /* fsl_shader_index */

@@ -205,11 +205,7 @@ struct fsl_font
     i32 descent;            /* glyphs lowest points' deviation from baseline */
     i32 line_gap;
     i32 line_height;
-
-    /**
-     *  divisor for converting 'font units' to 'pixel height'.
-     */
-    i32 fheight;
+    i32 fheight;            /* max glyph height of font */
 
     f32 size;               /* global font size, for text uniformity */
     v2i32 scale;            /* biggest glyph bounding box size, in font units */

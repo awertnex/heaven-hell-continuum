@@ -8,5 +8,6 @@ out vec4 color;
 
 void main()
 {
-    color = vs_color * texture(texture_characters, vec3(uv, float(char_index))).r;
+    float alpha = texture(texture_characters, vec3(uv, float(char_index))).r;
+    color = vs_color * alpha;
 }

@@ -56,7 +56,7 @@
 #define FSL_CAMERA_ZOOM_MAX 69.0
 #define FSL_CAMERA_ZOOM_SPEED 10.0
 #define FSL_CAMERA_ZOOM_SENSITIVITY 6.0
-#define FSL_FONT_ATLAS_CELL_RESOLUTION 16 /* number of characters in a row or column */
+#define FSL_FONT_ATLAS_CELL_RESOLUTION 16 /* number of characters in a row/column */
 #define FSL_FONT_RESOLUTION_DEFAULT 128
 #define FSL_FONT_SIZE_DEFAULT 22
 #define FSL_TEXT_TAB_SIZE 4

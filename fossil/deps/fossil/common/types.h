@@ -52,6 +52,20 @@ typedef char        str;
 typedef uint8_t     b8;
 typedef uint32_t    b32;
 
+typedef enum fsl_data_type
+{
+    FSL_DATA_TYPE_U8,
+    FSL_DATA_TYPE_U16,
+    FSL_DATA_TYPE_U32,
+    FSL_DATA_TYPE_U64,
+    FSL_DATA_TYPE_I8,
+    FSL_DATA_TYPE_I16,
+    FSL_DATA_TYPE_I32,
+    FSL_DATA_TYPE_I64,
+    FSL_DATA_TYPE_F32,
+    FSL_DATA_TYPE_F64
+} fsl_data_type;
+
 /**
  *  @brief usually size of each index in an array, or total bytes for a single datum.
  */
