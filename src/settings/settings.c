@@ -8,6 +8,7 @@
 #include "../h/common.h"
 #include "../h/container.h"
 #include "../h/diagnostics.h"
+#include "../h/dir.h"
 #include "../h/player.h"
 
 #include "settings.h"
@@ -96,6 +97,8 @@ void settings_update(void)
 {
     settings.flag.render_distance_dirty = FALSE;
     settings.flag.gui_scale_dirty = FALSE;
+
+    settings.play_time = game_play_time_get();
 }
 
 void settings_gui_scale_set(u32 scale)

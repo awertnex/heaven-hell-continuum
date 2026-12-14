@@ -4,6 +4,8 @@
 #include "deps/fossil/common/limits.h"
 #include "deps/fossil/common/types.h"
 
+#include "time_info.h"
+
 #define DIR_MAX 128
 
 enum dir_root_index
@@ -47,5 +49,7 @@ extern str DIR_WORLD[DIR_WORLD_COUNT][FSL_ID_CAP];
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 game_init(void);
+
+hhc_time_info game_play_time_get(void);
 
 #endif /* HHC_DIR_H */
