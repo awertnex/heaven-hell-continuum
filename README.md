@@ -1,20 +1,20 @@
 # Heaven-Hell Continuum - v0.6.0-dev
 
-**a voxel game/engine in C99, with minimal dependencies if any.**
+**a voxel game/engine in C89, with minimal dependencies if any.**
 
 project repo: [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
 
-<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222755_1920x1080_scrot.png" alt="screenshot_00">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222755_1920x1080_scrot.png" alt="screenshot_00">
 
-<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222826_1920x1080_scrot.png" alt="screenshot_01">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222826_1920x1080_scrot.png" alt="screenshot_01">
 
-<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223111_1920x1080_scrot.png" alt="screenshot_02">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223111_1920x1080_scrot.png" alt="screenshot_02">
 
-<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223115_1920x1080_scrot.png" alt="screenshot_03">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223115_1920x1080_scrot.png" alt="screenshot_03">
 
-<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223127_1920x1080_scrot.png" alt="screenshot_04">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223127_1920x1080_scrot.png" alt="screenshot_04">
 
-<img src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223137_1920x1080_scrot.png" alt="screenshot_05">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223137_1920x1080_scrot.png" alt="screenshot_05">
 
 ## Download (unzip and launch)
 

@@ -24,7 +24,7 @@
 #include <string.h>
 #include <math.h>
 
-world_info world = {0};
+hhc_world_info world = {0};
 
 u32 world_init(str *name, u64 seed, hhc_player *p)
 {
@@ -119,7 +119,7 @@ u32 world_dir_init(const str *world_name)
     return *GAME_ERR;
 }
 
-u32 world_load(world_info *world, const str *world_name, u64 seed)
+u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
 {
     str string[2][FSL_PATH_CAP] = {0};
     str *file_contents = NULL;
@@ -232,4 +232,19 @@ void world_update(hhc_player *p)
 
     fsl_projection_perspective_update(p->camera_hud, &p->camera_hud.projection);
     fsl_projection_perspective_update(p->camera_ui, &p->camera_ui.projection);
+}
+
+void world_exit(void)
+{
+    hhc_world_info noworld = {0};
+
+    core.flag.world_loaded = FALSE;
+
+    core.debug.trans_blocks = FALSE;
+    core.debug.chunk_bounds = FALSE;
+    core.debug.chunk_gizmo = FALSE;
+    core.debug.chunk_gizmo_legend = FALSE;
+    core.debug.chunk_scheduler_visualizer = FALSE;
+
+    world = noworld;
 }

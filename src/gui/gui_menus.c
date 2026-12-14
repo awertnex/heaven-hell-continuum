@@ -12,6 +12,7 @@
 #include "../h/main.h"
 #include "../h/assets.h"
 #include "../h/config_internal.h"
+#include "../h/world.h"
 
 #include "gui.h"
 #include "gui_callbacks.h"
@@ -758,7 +759,7 @@ void gui_menu_open_request_respond(void)
         case MENU_ID_TITLE:
             gui_menu_stack_push_internal(menu_id);
             core.flag.paused = TRUE;
-            core.flag.world_loaded = FALSE;
+            world_exit();
             use_cursor = TRUE;
             break;
 

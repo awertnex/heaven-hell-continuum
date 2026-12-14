@@ -3,13 +3,16 @@
 #include "deps/fossil/engine/engine.h"
 #include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
+#include "deps/fossil/time/time.h"
 
 #include "h/main.h"
 #include "h/common.h"
 #include "h/diagnostics.h"
 #include "h/dir.h"
+#include "h/time_info.h"
 
 #include <stdio.h>
+#include <inttypes.h>
 
 str DIR_ROOT[DIR_ROOT_COUNT][FSL_ID_CAP] = {0};
 str DIR_WORLD[DIR_WORLD_COUNT][FSL_ID_CAP] = {0};
@@ -60,4 +63,42 @@ u32 game_init(void)
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
+}
+
+hhc_time_info game_play_time_get(void)
+{
+    hhc_time_info info = {0};
+    static b8 pause_last = FALSE;
+    static u64 pause_start = 0;
+    static u64 pause_time = 0;
+
+    if (core.flag.paused && !pause_last)
+    {
+        pause_last = TRUE;
+        pause_start = render->time;
+    }
+
+    if (!core.flag.paused && pause_last)
+    {
+        pause_last = FALSE;
+        pause_time += render->time - pause_start;
+        pause_start = 0;
+    }
+
+    info.time = (render->time - pause_time);
+    if (core.flag.paused)
+        info.time -= (render->time - pause_start);
+
+    info.hours = (((u64)(info.time * FSL_NSEC2SEC) / 60) % 60) / 60;
+    info.minutes = ((u64)(info.time * FSL_NSEC2SEC) / 60) % 60;
+    info.seconds = (u64)(info.time * FSL_NSEC2SEC) % 60;
+    info.milliseconds = (u64)(info.time * FSL_USEC2SEC) % 1000;
+    snprintf(info.str_time, FSL_TIME_STRING_MAX,
+            "%03"PRIu64":%02"PRIu64":%02"PRIu64":%03"PRIu64"",
+            info.hours,
+            info.minutes,
+            info.seconds,
+            info.milliseconds);
+
+    return info;
 }
