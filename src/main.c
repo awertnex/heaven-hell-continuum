@@ -248,7 +248,7 @@ static void draw_skybox(void)
     m4f32 rotation_yaw = {0};
     m4f32 rotation_pitch = {0};
 
-    skybox_data.time = fmodf((f32)world.tick / SET_DAY_TICKS_MAX, 1.0f);
+    skybox_data.time = fmodf((f32)world_curr.tick / SET_DAY_TICKS_MAX, 1.0f);
     skybox_data.time = fmodf(skybox_data.time * 2.0f - delay_in_hours / 12.0f, 2.0f);
     skybox_data.sun_rotation.x = cos(skybox_data.time * FSL_PI);
     skybox_data.sun_rotation.y = cos(skybox_data.time * FSL_PI) * 0.3f;
@@ -525,12 +525,13 @@ static void draw_world(void)
     glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
             render->size.x, render->size.y, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
-    /* ---- screen-space ambient occlusion ---------------------------------- */
-
     if (settings.anti_aliasing)
         glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
     else
         glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
+
+    /* ---- screen-space ambient occlusion ---------------------------------- */
+
     glDisable(GL_DEPTH_TEST);
 
     glUseProgram(hhc_shader_buf[SHADER_SCREEN_SPACE_AMBIENT_OCCLUSION].asset.id);
@@ -649,25 +650,6 @@ static void draw_world(void)
         glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
                 render->size.x, render->size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     }
-
-    /* ---- draw hud gizmos ------------------------------------------------- */
-
-    if (settings.anti_aliasing)
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD_MSAA].fbo);
-    else
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    if (core.flag.debug && core.flag.hud)
-        draw_debug_gizmo_axis();
-
-    if (settings.anti_aliasing)
-    {
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD_MSAA].fbo);
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
-        glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
-                render->size.x, render->size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    }
 }
 
 static void draw_menus(void)
@@ -678,6 +660,15 @@ static void draw_menus(void)
 
     fsl_ui_start(TRUE);
     draw_hud();
+
+    if (core.flag.hud && core.flag.debug && !core.flag.paused)
+    {
+        fsl_ui_start(FALSE);
+        draw_debug_gizmo_axis();
+
+        fsl_ui_start(FALSE);
+        gui_graphs_draw();
+    }
 
     fsl_ui_start(FALSE);
     gui_menus_draw();
@@ -700,13 +691,11 @@ static void draw_menus(void)
     if (core.flag.hud && core.flag.debug)
     {
         fsl_text_push(fsl_stringf("\n"
-                    "TIME        [%.2lf]\n"
                     "CLOCK       [%02"PRIu64":%02"PRIu64"]\n"
                     "DAYS        [%"PRIu64"]\n",
-                    (f64)render->time * FSL_NSEC2SEC,
-                    (world.tick % SET_DAY_TICKS_MAX) / 1000,
-                    ((world.tick * 60) / 1000) % 60,
-                    world.days),
+                    (world_curr.tick % SET_DAY_TICKS_MAX) / 1000,
+                    ((world_curr.tick * 60) / 1000) % 60,
+                    world_curr.days),
                 SET_MARGIN, SET_MARGIN, 0, 0, 0,
                 COLOR_TEXT_MOSS);
 
@@ -888,6 +877,9 @@ static void draw_everything(void)
         draw_world();
     }
 
+    glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
     draw_menus();
 
     /* ---- post-processing ------------------------------------------------- */
@@ -918,7 +910,7 @@ static void draw_everything(void)
 int main(int argc, char **argv)
 {
     if (fsl_engine_init(argc, argv, GAME_TITLE, 1620, 780,
-                GAME_RELEASE_BUILD | FSL_FLAG_MULTISAMPLE) != FSL_ERR_SUCCESS ||
+                GAME_RELEASE_BUILD) != FSL_ERR_SUCCESS ||
             game_init() != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -992,7 +984,7 @@ int main(int argc, char **argv)
             world_init("Poop Consistency Tester", 0, &player);
         }
 
-        fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world.name);
+        fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world_curr.name);
         fsl_framerate_limit(settings.target_fps, render->time);
         settings_update();
     }

@@ -187,7 +187,7 @@ FSLAPI u32 fsl_engine_string_get(str *dst, enum fsl_engine_string_index type);
 /**
  *  @brief initialize 'GLFW'.
  *
- *  @param multisample turn on multisampling.
+ *  @param multisample enable/disable multisampling. -- DEPRECATED IN v0.25.0-dev --;
  *
  *  @remark called automatically from @ref fsl_engine_init().
  *
@@ -225,6 +225,15 @@ FSLAPI u32 fsl_glad_init(void);
 FSLAPI fsl_render *fsl_render_get(void);
 
 /**
+ *  @brief send MSAA request to then be processed by
+ *  @ref fsl_multisample_request_respond().
+ *
+ *  @param multisample enable/disable MSAA.
+ *  @param samples number of anti-aliasing samples, 0 for default samples.
+ */
+FSLAPI void fsl_request_multisample(b8 multisample, u32 samples);
+
+/**
  *  @brief send skip-mouse-delta request so to not consume mouse delta for a
  *  single frame.
  *
@@ -234,10 +243,11 @@ FSLAPI fsl_render *fsl_render_get(void);
 FSLAPI void fsl_request_mouse_delta_skip(void);
 
 /**
- *  @brief send screenshot request to then be processed by @ref fsl_screenshot_request_respond().
+ *  @brief send screenshot request to then be processed by
+ *  @ref fsl_screenshot_request_respond().
  *
- *  can be called from anywhere, then @ref fsl_screenshot_request_respond() can be called
- *  to take the screenshot at the end of the render loop.
+ *  can be called from anywhere, then @ref fsl_screenshot_request_respond() can
+ *  be called to take the screenshot at the end of the render loop.
  */
 FSLAPI void fsl_request_screenshot(void);
 
@@ -248,8 +258,8 @@ FSLAPI void fsl_request_screenshot(void);
  *  @param dir_screenshots directory to save screenshot to.
  *  @param special_text string appended to file name, before file extension.
  *
- *  @remark if directory not found, screenshot is still saved at @ref fsl_render.screen_buf
- *  of the currently bound @ref fsl_render.
+ *  @remark if directory not found, screenshot is still saved at
+ *  @ref fsl_render.screen_buf of the currently bound @ref fsl_render.
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */

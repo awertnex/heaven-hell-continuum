@@ -1,7 +1,7 @@
 #ifndef HHC_CONFIG_INTERNAL_H
 #define HHC_CONFIG_INTERNAL_H
 
-/* ---- section: video & graphics ------------------------------------------- */
+/* ---- section: main ------------------------------------------------------- */
 
 /**
  *  @brief exit the game using the keyboard key 'Q'.

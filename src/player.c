@@ -124,7 +124,7 @@ void player_update(hhc_player *p, f64 dt)
     }
     else
     {
-        p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z = world.gravity.z * p->kn.mass;
+        p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z = world_curr.gravity.z * p->kn.mass;
         p->physics_material.drag.x = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.y = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.z = 0.0;
@@ -149,7 +149,7 @@ void player_update(hhc_player *p, f64 dt)
             &p->physics_material, p->kn.mass_inv, dt);
 
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_ENV],
-            p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration, &world.physics_material,
+            p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration, &world_curr.physics_material,
             p->kn.mass_inv, dt);
 
     p->kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
@@ -744,7 +744,7 @@ void player_kill(hhc_player *p)
 
 str *get_death_str(hhc_player *p)
 {
-    u64 index = fsl_rand_u32(fsl_time_raw_usec_get());
+    u64 index = fsl_rand_u32(fsl_time_raw_msec_get());
     index %= DEATH_STRINGS_MAX[p->death];
 
     switch (p->death)

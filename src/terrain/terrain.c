@@ -112,7 +112,7 @@ chunk_work_cost sampler_noise_bake(fsl_torus_sampler_context *ctx)
         for (j = 0; j < sample_count; ++j)
         {
             sample_dst_buf[j] = fsl_torus_sample_make_2d(&sample_src_buf[j], terrain_spec.amp[i],
-                    world.seed + TERRAIN_SEED_DEFAULT + i * 10);
+                    world_curr.seed + TERRAIN_SEED_DEFAULT + i * 10);
         }
 
         noise_dst_buf[i] =

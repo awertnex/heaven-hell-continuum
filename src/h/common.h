@@ -70,7 +70,7 @@
 /* ---- file names ---------------------------------------------------------- */
 
 #define GAME_FILE_NAME_SETTINGS         "settings.conf"
-#define GAME_FILE_NAME_WORLD_METADATA   "metadata.conf"
+#define GAME_FILE_NAME_WORLD_SAVE_DATA  "save_data.bin"
 #define GAME_FILE_NAME_LOOKUP_CHUNKS_MAX "chunks_max.lut"
 #define GAME_FILE_NAME_LOOKUP_CHUNK_ORDER "chunk_order.lut"
 #define GAME_FILE_NAME_LOOKUP_CHUNK_BUCKET "chunk_bucket.lut"
@@ -91,7 +91,6 @@ enum fbo_index
     FBO_WORLD,
     FBO_WORLD_MSAA,
     FBO_HUD,
-    FBO_HUD_MSAA,
     FBO_POST_PROCESSING,
     FBO_COUNT
 }; /* fbo_index */
