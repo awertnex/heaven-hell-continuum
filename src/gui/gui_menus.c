@@ -25,77 +25,14 @@
 #define GUI_MENU_STACK_LAST ((GUI_MENU_STACK_CAP) - 1)
 
 #define MENU_TITLE_BUTTON_COUNT 4
-#define MENU_SETTINGS_BUTTON_COUNT 5
+#define MENU_SETTINGS_BUTTON_COUNT 7
 #define MENU_PAUSE_BUTTON_COUNT 3
 
 #define MENU_TITLE_BUTTON_ROW_COUNT 3
-#define MENU_SETTINGS_BUTTON_ROW_COUNT 4
+#define MENU_SETTINGS_BUTTON_ROW_COUNT 5
 #define MENU_PAUSE_BUTTON_ROW_COUNT 3
 
 #define MENU_SUB_TEXT_FONT_SIZE 8
-
-enum ui_element_menu_title_index
-{
-    UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM,
-    UI_ELEMENT_MENU_TITLE_CONTAINER,
-    UI_ELEMENT_MENU_TITLE_SPECIAL_MAX,
-
-    UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER = UI_ELEMENT_MENU_TITLE_SPECIAL_MAX,
-    UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER,
-    UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS,
-    UI_ELEMENT_MENU_TITLE_BUTTON_QUIT,
-    UI_ELEMENT_MENU_TITLE_BUTTON_MAX,
-
-    UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER_LABEL = UI_ELEMENT_MENU_TITLE_BUTTON_MAX,
-    UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER_LABEL,
-    UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS_LABEL,
-    UI_ELEMENT_MENU_TITLE_BUTTON_QUIT_LABEL,
-    UI_ELEMENT_MENU_TITLE_BUTTON_LABEL_MAX,
-
-    UI_ELEMENT_MENU_TITLE_COUNT = UI_ELEMENT_MENU_TITLE_BUTTON_LABEL_MAX
-}; /* ui_element_menu_title_index */
-
-enum ui_element_menu_settings_index
-{
-    UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM,
-    UI_ELEMENT_MENU_SETTINGS_CONTAINER,
-    UI_ELEMENT_MENU_SETTINGS_SPECIAL_MAX,
-
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC = UI_ELEMENT_MENU_SETTINGS_SPECIAL_MAX,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_MAX,
-
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC_LABEL = UI_ELEMENT_MENU_SETTINGS_BUTTON_MAX,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE_LABEL,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE_LABEL,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY_LABEL,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL_LABEL,
-    UI_ELEMENT_MENU_SETTINGS_BUTTON_LABEL_MAX,
-
-    UI_ELEMENT_MENU_SETTINGS_COUNT = UI_ELEMENT_MENU_SETTINGS_BUTTON_LABEL_MAX
-}; /* ui_element_menu_settings_index */
-
-enum ui_element_menu_pause_index
-{
-    UI_ELEMENT_MENU_PAUSE_RECTANGLE_DIM,
-    UI_ELEMENT_MENU_PAUSE_CONTAINER,
-    UI_ELEMENT_MENU_PAUSE_SPECIAL_MAX,
-
-    UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME = UI_ELEMENT_MENU_PAUSE_SPECIAL_MAX,
-    UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS,
-    UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT,
-    UI_ELEMENT_MENU_PAUSE_BUTTON_MAX,
-
-    UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME_LABEL = UI_ELEMENT_MENU_PAUSE_BUTTON_MAX,
-    UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS_LABEL,
-    UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_LABEL,
-    UI_ELEMENT_MENU_PAUSE_BUTTON_LABEL_MAX,
-
-    UI_ELEMENT_MENU_PAUSE_COUNT = UI_ELEMENT_MENU_PAUSE_BUTTON_LABEL_MAX
-}; /* ui_element_menu_pause_index */
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -170,12 +107,6 @@ static struct /* menu_core_internal */
 
 } menu_core_internal = {0};
 
-static fsl_ui_element ui_element_game_name = {0};
-static fsl_ui_element ui_element_game_version = {0};
-static fsl_ui_element ui_element_menu_title[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
-static fsl_ui_element ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_COUNT] = {0};
-static fsl_ui_element ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_COUNT] = {0};
-
 static v2i32 menu_button_size = {256, 32};
 static i32 menu_button_spacing = 4;
 static i32 menu_button_font_size = 12;
@@ -208,7 +139,7 @@ void gui_menus_init(void)
         menu_button_spacing * (MENU_PAUSE_BUTTON_ROW_COUNT - 1);
 
     /* menu text game name */
-    p = &ui_element_game_name;
+    p = &hhc_ui_element[UI_ELEMENT_MENU_GAME_NAME];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
     fsl_ui_element_position_set(p, 0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
@@ -221,7 +152,7 @@ void gui_menus_init(void)
     fsl_ui_element_text_string_set(p, GAME_NAME);
 
     /* menu text game version */
-    p = &ui_element_game_version;
+    p = &hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
     fsl_ui_element_position_set(p, render->size.x, render->size.y, 0, 0,
             -SET_MARGIN, -SET_MARGIN);
@@ -235,13 +166,13 @@ void gui_menus_init(void)
     fsl_ui_element_text_string_set(p, GAME_VERSION);
 
     /* dim rectangle menu title */
-    p = &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM];
+    p = &hhc_ui_element[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_RECTANGLE);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
     fsl_ui_element_tint_hex_set(p, 0x131516ff);
 
     /* container menu title buttons */
-    p = &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER];
+    p = &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_position_set(p, render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
@@ -250,13 +181,13 @@ void gui_menus_init(void)
     fsl_ui_element_alignment_set(p, 0, 0);
 
     /* dim rectangle menu settings */
-    p = &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM];
+    p = &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_RECTANGLE);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
     fsl_ui_element_tint_hex_set(p, 0x0000004c);
 
     /* container menu settings buttons */
-    p = &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER];
+    p = &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_position_set(p, render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
@@ -265,13 +196,13 @@ void gui_menus_init(void)
     fsl_ui_element_alignment_set(p, 0, 0);
 
     /* dim rectangle menu pause */
-    p = &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_RECTANGLE_DIM];
+    p = &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_RECTANGLE_DIM];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_RECTANGLE);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
     fsl_ui_element_tint_hex_set(p, 0x0000004c);
 
     /* container menu pause buttons */
-    p = &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_CONTAINER];
+    p = &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_position_set(p, render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
@@ -280,87 +211,99 @@ void gui_menus_init(void)
     fsl_ui_element_alignment_set(p, 0, 0);
 
     /* menu title buttons */
-    ui_button_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER],
             ui_button_click_func_menu_title_singleplayer, TRUE);
-    ui_button_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER],
             ui_button_click_func_menu_title_multiplayer, FALSE);
-    ui_button_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER],
             ui_button_click_func_menu_settings, TRUE);
-    ui_button_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER],
             ui_button_click_func_menu_title_quit, TRUE);
 
     /* menu settings buttons */
-    ui_button_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
             ui_button_click_func_menu_settings_vsync, TRUE);
-    ui_button_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
             ui_button_click_func_menu_settings_gui_scale, TRUE);
-    ui_button_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_MSAA],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+            ui_button_click_func_menu_settings_msaa, TRUE);
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_SSAO],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+            ui_button_click_func_menu_settings_ssao, TRUE);
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
             NULL, FALSE);
-    ui_button_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
             NULL, FALSE);
-    ui_button_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
             ui_button_click_func_menu_settings_cancel, TRUE);
 
     /* menu pause buttons */
-    ui_button_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
-            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
+            &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER],
             ui_button_click_func_menu_pause_resume, TRUE);
-    ui_button_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
-            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
+            &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER],
             ui_button_click_func_menu_settings, TRUE);
-    ui_button_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT],
-            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_CONTAINER],
+    ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT],
+            &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER],
             ui_button_click_func_menu_pause_quit_to_title, TRUE);
 
     /* menu title button labels */
-    ui_button_label_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER_LABEL],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
             "Singleplayer", 0, 0);
-    ui_button_label_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER_LABEL],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
             "Multiplayer", 0, 0);
-    ui_button_label_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS_LABEL],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
             "Settings", 0, 0);
-    ui_button_label_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT_LABEL],
-            &ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
             "Quit", 0, 0);
 
     /* menu settings button labels */
-    ui_button_label_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC_LABEL],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC],
             fsl_stringf("VSYNC: %s", settings.vsync ? "ON" : "OFF"), 0, 0);
-    ui_button_label_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE_LABEL],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE],
             fsl_stringf("GUI Scale: %.1f", settings.gui_scale), 0, 0);
-    ui_button_label_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE_LABEL],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_MSAA_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_MSAA],
+            settings.anti_aliasing ? "MSAA: 4x" : "MSAA: OFF", 0, 0);
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_SSAO_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_SSAO],
+            settings.screen_space_ambient_occlusion ? "SSAO: ON" : "SSAO: OFF", 0, 0);
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE],
             "Render Distance", 0, 0);
-    ui_button_label_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY_LABEL],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY],
             "Apply", 0, 0);
-    ui_button_label_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL_LABEL],
-            &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL],
             "Cancel", 0, 0);
 
     /* menu pause button labels */
-    ui_button_label_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME_LABEL],
-            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
             "Resume", 0, 0);
-    ui_button_label_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS_LABEL],
-            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
             "Settings", 0, 0);
-    ui_button_label_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_LABEL],
-            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT],
+    ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_LABEL],
+            &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT],
             "Quit to Title", 0, 0);
 
     /* ---- setup menu levels ----------------------------------------------- */
@@ -375,56 +318,7 @@ void gui_menus_init(void)
     gui_menu_title_update();
     gui_menu_settings_update();
     gui_menu_pause_update();
-    gui_menus_bake();
     gui_request_menu_open(MENU_ID_TITLE);
-}
-
-void gui_menus_bake(void)
-{
-    u32 i = 0;
-
-    fsl_ui_element_position_set(&ui_element_game_name, 0, render->size.y, 0, 0,
-            SET_MARGIN, -SET_MARGIN);
-    fsl_ui_element_scale_set(&ui_element_game_name, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_bake(&ui_element_game_name);
-
-    fsl_ui_element_position_set(&ui_element_game_version, render->size.x, render->size.y, 0, 0,
-            -SET_MARGIN, -SET_MARGIN);
-    fsl_ui_element_scale_set(&ui_element_game_version, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_bake(&ui_element_game_version);
-
-    gui_menu_title_update();
-    for (i = 0; i < UI_ELEMENT_MENU_TITLE_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_menu_title[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_menu_title[i]);
-    }
-
-    gui_menu_settings_update();
-    for (i = 0; i < UI_ELEMENT_MENU_SETTINGS_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_menu_settings[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_menu_settings[i]);
-    }
-
-    gui_menu_pause_update();
-    for (i = 0; i < UI_ELEMENT_MENU_PAUSE_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_menu_pause[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_menu_pause[i]);
-    }
-
-    for (i = UI_ELEMENT_MENU_TITLE_BUTTON_MAX; i < UI_ELEMENT_MENU_TITLE_BUTTON_LABEL_MAX; ++i)
-        ui_button_label_update(&ui_element_menu_title[i]);
-
-    for (i = UI_ELEMENT_MENU_SETTINGS_BUTTON_MAX; i < UI_ELEMENT_MENU_SETTINGS_BUTTON_LABEL_MAX; ++i)
-        ui_button_label_update(&ui_element_menu_settings[i]);
-
-    for (i = UI_ELEMENT_MENU_PAUSE_BUTTON_MAX; i < UI_ELEMENT_MENU_PAUSE_BUTTON_LABEL_MAX; ++i)
-        ui_button_label_update(&ui_element_menu_pause[i]);
 }
 
 void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
@@ -512,129 +406,139 @@ void ui_button_label_update(fsl_ui_element *element)
 void gui_menu_title_update(void)
 {
     u32 i = 0;
+    u32 j = 0;
     v2i32 pos[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
     v2i32 size[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
     v2i32 align[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
 
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER].x = 0;
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER].y = 0;
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER].x = 0;
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER].y = menu_button_spacing;
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS].x = 0;
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS].y = menu_button_spacing * 2;
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT].x = menu_button_spacing;
-    pos[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT].y = menu_button_spacing * 2;
+    pos[0].x = 0;
+    pos[0].y = 0;
+    pos[1].x = 0;
+    pos[1].y = menu_button_spacing;
+    pos[2].x = 0;
+    pos[2].y = menu_button_spacing * 2;
+    pos[3].x = menu_button_spacing;
+    pos[3].y = menu_button_spacing * 2;
 
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS].x =
-        menu_button_size.x / 2 - menu_button_spacing / 2;
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT].x = menu_button_size.x / 2 - menu_button_spacing / 2;
-    size[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT].y = menu_button_size.y;
+    size[0].x = menu_button_size.x;
+    size[0].y = menu_button_size.y;
+    size[1].x = menu_button_size.x;
+    size[1].y = menu_button_size.y;
+    size[2].x = menu_button_size.x / 2 - menu_button_spacing / 2;
+    size[2].y = menu_button_size.y;
+    size[3].x = menu_button_size.x / 2 - menu_button_spacing / 2;
+    size[3].y = menu_button_size.y;
 
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER].x = -1;
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER].y = -1;
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER].x = -1;
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER].y = -3;
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS].x = -1;
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS].y = -5;
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT].x = -3;
-    align[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT].y = -5;
+    align[0].x = -1;
+    align[0].y = -1;
+    align[1].x = -1;
+    align[1].y = -3;
+    align[2].x = -1;
+    align[2].y = -5;
+    align[3].x = -3;
+    align[3].y = -5;
 
-    for (i = UI_ELEMENT_MENU_TITLE_SPECIAL_MAX;
-            i < UI_ELEMENT_MENU_TITLE_BUTTON_MAX; ++i)
-        ui_button_update(&ui_element_menu_title[i],
-                pos[i].x, pos[i].y,
-                size[i].x, size[i].y,
-                align[i].x, align[i].y);
+    for (i = UI_ELEMENT_MENU_TITLE_FIRST; i < UI_ELEMENT_MENU_TITLE_BUTTON_MAX; ++i, ++j)
+        ui_button_update(&hhc_ui_element[i],
+                pos[j].x, pos[j].y,
+                size[j].x, size[j].y,
+                align[j].x, align[j].y);
 }
 
 void gui_menu_settings_update(void)
 {
     u32 i = 0;
+    u32 j = 0;
     v2i32 pos[UI_ELEMENT_MENU_SETTINGS_COUNT] = {0};
     v2i32 size[UI_ELEMENT_MENU_SETTINGS_COUNT] = {0};
     v2i32 align[UI_ELEMENT_MENU_SETTINGS_COUNT] = {0};
 
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC].x = 0;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC].y = 0;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE].x = 0;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE].y = menu_button_spacing;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE].x = 0;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE].y = menu_button_spacing * 2;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY].x = 0;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY].y = menu_button_spacing * 3;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL].x = menu_button_spacing;
-    pos[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL].y = menu_button_spacing * 3;
+    pos[0].x = 0;
+    pos[0].y = 0;
+    pos[1].x = 0;
+    pos[1].y = menu_button_spacing;
+    pos[2].x = 0;
+    pos[2].y = menu_button_spacing * 2;
+    pos[3].x = menu_button_spacing;
+    pos[3].y = menu_button_spacing * 2;
+    pos[4].x = 0;
+    pos[4].y = menu_button_spacing * 3;
+    pos[5].x = 0;
+    pos[5].y = menu_button_spacing * 4;
+    pos[6].x = menu_button_spacing;
+    pos[6].y = menu_button_spacing * 4;
 
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY].x = menu_button_size.x / 2 - menu_button_spacing / 2;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL].x =
-        menu_button_size.x / 2 - menu_button_spacing / 2;
-    size[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL].y = menu_button_size.y;
+    size[0].x = menu_button_size.x;
+    size[0].y = menu_button_size.y;
+    size[1].x = menu_button_size.x;
+    size[1].y = menu_button_size.y;
+    size[2].x = menu_button_size.x / 2 - menu_button_spacing / 2;
+    size[2].y = menu_button_size.y;
+    size[3].x = menu_button_size.x / 2 - menu_button_spacing / 2;
+    size[3].y = menu_button_size.y;
+    size[4].x = menu_button_size.x;
+    size[4].y = menu_button_size.y;
+    size[5].x = menu_button_size.x / 2 - menu_button_spacing / 2;
+    size[5].y = menu_button_size.y;
+    size[6].x = menu_button_size.x / 2 - menu_button_spacing / 2;
+    size[6].y = menu_button_size.y;
 
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC].x = -1;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC].y = -1;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE].x = -1;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_GUI_SCALE].y = -3;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE].x = -1;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE].y = -5;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY].x = -1;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY].y = -7;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL].x = -3;
-    align[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL].y = -7;
+    align[0].x = -1;
+    align[0].y = -1;
+    align[1].x = -1;
+    align[1].y = -3;
+    align[2].x = -1;
+    align[2].y = -5;
+    align[3].x = -3;
+    align[3].y = -5;
+    align[4].x = -1;
+    align[4].y = -7;
+    align[5].x = -1;
+    align[5].y = -9;
+    align[6].x = -3;
+    align[6].y = -9;
 
-    for (i = UI_ELEMENT_MENU_SETTINGS_SPECIAL_MAX;
-            i < UI_ELEMENT_MENU_SETTINGS_BUTTON_MAX; ++i)
-        ui_button_update(&ui_element_menu_settings[i],
-                pos[i].x, pos[i].y,
-                size[i].x, size[i].y,
-                align[i].x, align[i].y);
+    for (i = UI_ELEMENT_MENU_SETTINGS_FIRST; i < UI_ELEMENT_MENU_SETTINGS_BUTTON_MAX; ++i, ++j)
+        ui_button_update(&hhc_ui_element[i],
+                pos[j].x, pos[j].y,
+                size[j].x, size[j].y,
+                align[j].x, align[j].y);
 }
 
 void gui_menu_pause_update(void)
 {
     u32 i = 0;
+    u32 j = 0;
     v2i32 pos[UI_ELEMENT_MENU_PAUSE_COUNT] = {0};
     v2i32 size[UI_ELEMENT_MENU_PAUSE_COUNT] = {0};
     v2i32 align[UI_ELEMENT_MENU_PAUSE_COUNT] = {0};
 
-    pos[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME].x = 0;
-    pos[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME].y = 0;
-    pos[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS].x = 0;
-    pos[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS].y = menu_button_spacing;
-    pos[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT].x = 0;
-    pos[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT].y = menu_button_spacing * 2;
+    pos[0].x = 0;
+    pos[0].y = 0;
+    pos[1].x = 0;
+    pos[1].y = menu_button_spacing;
+    pos[2].x = 0;
+    pos[2].y = menu_button_spacing * 2;
 
-    size[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS].y = menu_button_size.y;
-    size[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT].x = menu_button_size.x;
-    size[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT].y = menu_button_size.y;
+    size[0].x = menu_button_size.x;
+    size[0].y = menu_button_size.y;
+    size[1].x = menu_button_size.x;
+    size[1].y = menu_button_size.y;
+    size[2].x = menu_button_size.x;
+    size[2].y = menu_button_size.y;
 
-    align[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME].x = -1;
-    align[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME].y = -1;
-    align[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS].x = -1;
-    align[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS].y = -3;
-    align[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT].x = -1;
-    align[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT].y = -5;
+    align[0].x = -1;
+    align[0].y = -1;
+    align[1].x = -1;
+    align[1].y = -3;
+    align[2].x = -1;
+    align[2].y = -5;
 
-    for (i = UI_ELEMENT_MENU_PAUSE_SPECIAL_MAX;
-            i < UI_ELEMENT_MENU_PAUSE_BUTTON_MAX; ++i)
-        ui_button_update(&ui_element_menu_pause[i],
-                pos[i].x, pos[i].y,
-                size[i].x, size[i].y,
-                align[i].x, align[i].y);
+    for (i = UI_ELEMENT_MENU_PAUSE_FIRST; i < UI_ELEMENT_MENU_PAUSE_BUTTON_MAX; ++i, ++j)
+        ui_button_update(&hhc_ui_element[i],
+                pos[j].x, pos[j].y,
+                size[j].x, size[j].y,
+                align[j].x, align[j].y);
 }
 
 void gui_menus_draw(void)
@@ -647,22 +551,28 @@ void gui_menus_draw(void)
         case MENU_ID_TITLE:
             menu_main = TRUE;
             gui_menu_title_update();
-            for (i = 0; i < UI_ELEMENT_MENU_TITLE_COUNT; ++i)
-                fsl_ui_element_draw(&ui_element_menu_title[i]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER]);
+            for (i = UI_ELEMENT_MENU_TITLE_FIRST; i < UI_ELEMENT_MENU_TITLE_MAX; ++i)
+                fsl_ui_element_draw(&hhc_ui_element[i]);
             break;
 
         case MENU_ID_SETTINGS:
             menu_main = TRUE;
             gui_menu_settings_update();
-            for (i = 0; i < UI_ELEMENT_MENU_SETTINGS_COUNT; ++i)
-                fsl_ui_element_draw(&ui_element_menu_settings[i]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER]);
+            for (i = UI_ELEMENT_MENU_SETTINGS_FIRST; i < UI_ELEMENT_MENU_SETTINGS_MAX; ++i)
+                fsl_ui_element_draw(&hhc_ui_element[i]);
             break;
 
         case MENU_ID_PAUSE:
             menu_main = TRUE;
             gui_menu_pause_update();
-            for (i = 0; i < UI_ELEMENT_MENU_PAUSE_COUNT; ++i)
-                fsl_ui_element_draw(&ui_element_menu_pause[i]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_RECTANGLE_DIM]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER]);
+            for (i = UI_ELEMENT_MENU_PAUSE_FIRST; i < UI_ELEMENT_MENU_PAUSE_MAX; ++i)
+                fsl_ui_element_draw(&hhc_ui_element[i]);
             break;
 
         case MENU_ID_WORLD_LOAD:
@@ -670,7 +580,7 @@ void gui_menus_draw(void)
 
         case MENU_ID_INVENTORY:
             if (core.flag.hud)
-                fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL]);
+                fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL]);
             break;
 
         default:
@@ -679,8 +589,13 @@ void gui_menus_draw(void)
 
     if (menu_main)
     {
-        fsl_ui_element_draw(&ui_element_game_name);
-        fsl_ui_element_draw(&ui_element_game_version);
+        fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_MENU_GAME_NAME],
+                0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
+        fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION],
+                render->size.x, render->size.y, 0, 0, -SET_MARGIN, -SET_MARGIN);
+
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_GAME_NAME]);
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION]);
     }
 }
 
