@@ -65,7 +65,7 @@
 
 #define GAME_DIR_WORLD_NAME_CHUNKS      "chunks/"
 #define GAME_DIR_WORLD_NAME_ENTITIES    "entities/"
-#define GAME_DIR_WORLD_NAME_PLAYER      "chunks/"
+#define GAME_DIR_WORLD_NAME_PLAYERS     "entities/players/"
 
 /* ---- file names ---------------------------------------------------------- */
 

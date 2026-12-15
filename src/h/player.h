@@ -105,7 +105,6 @@ typedef struct hhc_player
     str name[FSL_ID_CAP];           /* in-game name */
     u64 flag;                       /* enum @ref player_flag */
     fsl_transform_v3f64 transform;
-    fsl_transform_v3f64 transform_last;
     v3f32 size;                     /* size (for collision detection) */
     v3f64 target;                   /* arm */
 

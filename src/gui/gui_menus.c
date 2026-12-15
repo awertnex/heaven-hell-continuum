@@ -32,7 +32,7 @@
 #define MENU_SETTINGS_BUTTON_ROW_COUNT 4
 #define MENU_PAUSE_BUTTON_ROW_COUNT 3
 
-#define MENU_SUB_TEXT_FONT_SIZE 12
+#define MENU_SUB_TEXT_FONT_SIZE 8
 
 enum ui_element_menu_title_index
 {
@@ -213,7 +213,7 @@ void gui_menus_init(void)
     fsl_ui_element_position_set(p, 0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, -1, 1);
-    fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_HOVER);
+    fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
     fsl_ui_element_text_font_size_set(p, 0, MENU_SUB_TEXT_FONT_SIZE);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);
@@ -227,7 +227,7 @@ void gui_menus_init(void)
             -SET_MARGIN, -SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 1, 1);
-    fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_HOVER);
+    fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
     fsl_ui_element_text_font_size_set(p, 0, MENU_SUB_TEXT_FONT_SIZE);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);

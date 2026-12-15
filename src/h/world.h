@@ -3,62 +3,21 @@
 
 #include "deps/fossil/common/types.h"
 
-#include "deps/fossil/physics/physics_types.h"
-
 #include "player.h"
-
-#define WORLD_SAVE_DATA_VERSION 1
+#include "world_save_data.h"
 
 #define WORLD_TICK_SPEED        20.0
 
 #define WORLD_DRAG_AIR          0.2
 #define WORLD_DRAG_WATER        2.0
 
-typedef struct hhc_world_save_data      hhc_world_save_data;
-typedef struct hhc_world_save_data_v1   hhc_world_save_data_v1;
-
-typedef u64 hhc_world_save_data_version;
-enum world_save_data_version_index
-{
-    WORLD_SAVE_DATA_VERSION_NONE,
-
-    /* first version */
-    WORLD_SAVE_DATA_VERSION_1
-}; /* world_save_data_version_index */
-
-struct hhc_world_save_data_v1
-{
-    u64 id;
-    u32 type; /* gamemode set at world creation */
-    u64 seed;
-    u64 create_time; /* world creation time, in milliseconds */
-    u64 tick;
-
-    fsl_physics_material physics_material;
-    fsl_physics_force gravity;
-}; /* hhc_world_save_data_v1 */
-
-struct hhc_world_save_data
-{
-    hhc_world_save_data_version version; /* struct version */
-    hhc_world_save_data_v1 data;
-}; /* hhc_world_save_data */
-
 typedef struct hhc_world_info
 {
-    u64 id;
+    hhc_world_save_data save_data;
     str name[FSL_ID_CAP];
     str path[FSL_PATH_CAP];
-    u32 type; /* gamemode set at world creation */
-    u64 seed;
-    u64 tick;
     u64 tick_start;
     u64 days;
-
-    fsl_physics_material physics_material;
-    fsl_physics_force gravity;
-
-    hhc_world_save_data save_data;
 } hhc_world_info;
 
 /**
@@ -107,8 +66,10 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed);
  *  @brief serialize world save data to disk.
  *
  *  @param path path to world's directory.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-void world_save_data_serialize(str *world_path);
+u32 world_save_data_serialize(const hhc_world_info *world, str *file_path);
 
 /**
  *  @brief deserialize world save data from disk.
@@ -117,7 +78,7 @@ void world_save_data_serialize(str *world_path);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-hhc_world_save_data world_save_data_deserialize(str *world_path);
+u32 world_save_data_deserialize(hhc_world_info *world, str *file_path);
 
 void world_exit(void);
 

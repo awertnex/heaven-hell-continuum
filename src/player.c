@@ -124,7 +124,8 @@ void player_update(hhc_player *p, f64 dt)
     }
     else
     {
-        p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z = world_curr.gravity.z * p->kn.mass;
+        p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z =
+            world_curr.save_data.data.gravity.z * p->kn.mass;
         p->physics_material.drag.x = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.y = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.z = 0.0;
@@ -149,8 +150,8 @@ void player_update(hhc_player *p, f64 dt)
             &p->physics_material, p->kn.mass_inv, dt);
 
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_ENV],
-            p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration, &world_curr.physics_material,
-            p->kn.mass_inv, dt);
+            p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration,
+            &world_curr.save_data.data.physics_material, p->kn.mass_inv, dt);
 
     p->kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
     p->transform.pos.x += p->kn.velocity.x * dt;
@@ -462,37 +463,31 @@ static void player_world_overflow_update(hhc_player *p)
     if (p->transform.pos.x > edge)
     {
         p->transform.pos.x -= diameter;
-        p->transform_last.pos.x -= diameter;
         p->ch_delta.x -= WORLD_DIAMETER;
     }
     if (p->transform.pos.x < -edge)
     {
         p->transform.pos.x += diameter;
-        p->transform_last.pos.x += diameter;
         p->ch_delta.x += WORLD_DIAMETER;
     }
     if (p->transform.pos.y > edge)
     {
         p->transform.pos.y -= diameter;
-        p->transform_last.pos.y -= diameter;
         p->ch_delta.y -= WORLD_DIAMETER;
     }
     if (p->transform.pos.y < -edge)
     {
         p->transform.pos.y += diameter;
-        p->transform_last.pos.y += diameter;
         p->ch_delta.y += WORLD_DIAMETER;
     }
     if (p->transform.pos.z > edge_v)
     {
         p->transform.pos.z -= diamerer_v;
-        p->transform_last.pos.z -= diamerer_v;
         p->ch_delta.z -= WORLD_DIAMETER_VERTICAL;
     }
     if (p->transform.pos.z < -edge_v)
     {
         p->transform.pos.z += diamerer_v;
-        p->transform_last.pos.z += diamerer_v;
         p->ch_delta.z += WORLD_DIAMETER_VERTICAL;
     }
 
@@ -641,7 +636,6 @@ void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z)
     p->kn_forces[1].velocity.x = 0.0;
     p->kn_forces[1].velocity.y = 0.0;
     p->kn_forces[1].velocity.z = 0.0;
-    p->transform_last.pos = p->transform.pos;
 }
 
 void player_set_block(hhc_player *p, i64 x, i64 y, i64 z)
@@ -649,7 +643,6 @@ void player_set_block(hhc_player *p, i64 x, i64 y, i64 z)
     p->transform.pos.x = (f64)x + 0.5;
     p->transform.pos.y = (f64)y + 0.5;
     p->transform.pos.z = (f64)z + 0.5;
-    p->transform_last.pos = p->transform.pos;
 }
 
 void player_set_spawn(hhc_player *p, i64 x, i64 y, i64 z)
