@@ -93,6 +93,29 @@ void ui_button_click_func_menu_settings_gui_scale(fsl_ui_event event, void *data
                 fsl_stringf("GUI Scale: %.1f", settings.gui_scale));
 }
 
+void ui_button_click_func_menu_settings_msaa(fsl_ui_event event, void *data)
+{
+    ui_button_click_func(event, data);
+
+    settings.anti_aliasing ^= 1;
+    fsl_request_multisample(settings.anti_aliasing, 4);
+
+    if (data)
+        fsl_ui_element_text_string_set(data,
+                settings.anti_aliasing ? "MSAA: 4x" : "MSAA: OFF");
+}
+
+void ui_button_click_func_menu_settings_ssao(fsl_ui_event event, void *data)
+{
+    ui_button_click_func(event, data);
+
+    settings.screen_space_ambient_occlusion ^= 1;
+
+    if (data)
+        fsl_ui_element_text_string_set(data,
+                settings.screen_space_ambient_occlusion ? "SSAO: ON" : "SSAO: OFF");
+}
+
 void ui_button_click_func_menu_settings_cancel(fsl_ui_event event, void *data)
 {
     ui_button_click_func(event, data);

@@ -407,10 +407,10 @@ static void draw_hud(void)
         return;
 
     if (!core.flag.debug)
-        fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_CROSSHAIR]);
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_CROSSHAIR]);
 
-    fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_HOTBAR]);
-    fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED]);
+    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR]);
+    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED]);
 
     gui_start_ui_items(render->size);
 

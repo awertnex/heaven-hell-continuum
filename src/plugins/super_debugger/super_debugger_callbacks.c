@@ -149,28 +149,6 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(fsl_ui_e
                 "Chunk Scheduler Visualizer Off\n");
 }
 
-void super_debugger_button_click_func_toggle_anti_aliasing(fsl_ui_event event, void *data)
-{
-    super_debugger_button_click_func(event, data);
-
-    settings.anti_aliasing ^= 1;
-    fsl_request_multisample(settings.anti_aliasing, 0);
-}
-
-void super_debugger_button_click_func_toggle_screen_space_ambient_occlusion(fsl_ui_event event, void *data)
-{
-    super_debugger_button_click_func(event, data);
-
-    settings.screen_space_ambient_occlusion ^= 1;
-
-    if (settings.screen_space_ambient_occlusion)
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Screen-Space Ambient Occlusion On\n");
-    else
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Screen-Space Ambient Occlusion Off\n");
-}
-
 void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *data)
 {
     u32 shader_err = FSL_ERR_SUCCESS;
