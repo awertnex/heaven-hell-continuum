@@ -29,9 +29,7 @@ enum fsl_flag
     /*
      *  output 'TRACE' and 'DEBUG' logs to console.
      */
-    FSL_FLAG_RELEASE_BUILD =    0x0001,
-
-    FSL_FLAG_MULTISAMPLE =      0x0002  /* use 'GLFW' multisampling */
+    FSL_FLAG_RELEASE_BUILD =    0x0001
 }; /* fsl_flag */
 
 #endif /* FSL_COMMON_VALUES_H */

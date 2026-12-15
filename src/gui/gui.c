@@ -118,6 +118,7 @@ u32 gui_init(v2i32 render_size)
             0, 0);
 
     gui_menus_init();
+    gui_graphs_init();
     gui_update(render_size);
 
     *GAME_ERR = FSL_ERR_SUCCESS;
@@ -149,6 +150,7 @@ void gui_bake(void)
     for (i = 0; i < UI_ELEMENT_COUNT; ++i)
         fsl_ui_element_scale_set(&ui_element_sprite[i], settings.gui_scale, settings.gui_scale);
     gui_menus_bake();
+    gui_graphs_bake();
 }
 
 void gui_free(void)

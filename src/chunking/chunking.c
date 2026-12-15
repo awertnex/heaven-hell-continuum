@@ -142,11 +142,6 @@ static void chunk_buf_pop_internal(hhc_chunk *chunk);
 /**
  *  @internal
  */
-static void chunk_buf_dump_internal(void);
-
-/**
- *  @internal
- */
 static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta);
 
 /**
@@ -796,7 +791,7 @@ chunk_work_func chunk_work_load_func(hhc_chunk *chunk, chunk_work_budget budget,
 
     snprintf(path, FSL_PATH_CAP,
             "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_FILE_NAME_HHCC,
-            world.path, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
+            world_curr.path, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
 
     if (fsl_file_is_exists(path, FALSE) == FSL_ERR_SUCCESS)
         chunk_import_internal(path, chunk, receipt);
@@ -1171,7 +1166,7 @@ static void chunk_export_internal(hhc_chunk *chunk, hhc_chunk_receipt *receipt)
 
     snprintf(path, FSL_PATH_CAP,
             "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_FILE_NAME_HHCC,
-            world.path, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
+            world_curr.path, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
 
     if (!(chunk->flag & FLAG_CHUNK_NON_AIR))
     {
@@ -1351,7 +1346,7 @@ static void chunk_buf_pop_internal(hhc_chunk *chunk)
     chunk_tab.p[chunk->cti] = NULL;
 }
 
-static void chunk_buf_dump_internal(void)
+void chunk_buf_dump_internal(void)
 {
     hhc_chunk *chunk = NULL;
     u32 i = 0;

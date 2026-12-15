@@ -13,8 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## unreleased
 
 #### changed
+- add world saving.
+- add internal play-time counter. (only counts if in a world and unpaused.)
+
+#### changed
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
-- update engine version to v0.25.0-beta.
+- update engine version to v0.26.0-beta.
 
 ## [0.6.0-beta] 2026-12-10
 

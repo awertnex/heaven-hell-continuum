@@ -125,9 +125,6 @@ u32 assets_init(void)
             fsl_fbo_init(&hhc_fbo_buf[FBO_HUD],
                 render->size.x, render->size.y, NULL, FALSE, 0) != FSL_ERR_SUCCESS ||
 
-            fsl_fbo_init(&hhc_fbo_buf[FBO_HUD_MSAA],
-                render->size.x, render->size.y, NULL, TRUE, 4) != FSL_ERR_SUCCESS ||
-
             fsl_fbo_init(&hhc_fbo_buf[FBO_POST_PROCESSING],
                 render->size.x, render->size.y, NULL, FALSE, 0) != FSL_ERR_SUCCESS)
         goto cleanup;

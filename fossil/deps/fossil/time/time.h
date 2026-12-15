@@ -42,11 +42,18 @@
 FSLAPI u64 fsl_time_raw_nsec_get(void);
 
 /**
- *  @brief get elapsed milliseconds since the unix epoch, 1970-01-01 00:00:00 UTC.
+ *  @brief get elapsed microseconds since the unix epoch, 1970-01-01 00:00:00 UTC.
  *
  *  implemented in `time_<PLATFORM>.c`.
  */
 FSLAPI u64 fsl_time_raw_usec_get(void);
+
+/**
+ *  @brief get elapsed milliseconds since the unix epoch, 1970-01-01 00:00:00 UTC.
+ *
+ *  implemented in `time_<PLATFORM>.c`.
+ */
+FSLAPI u64 fsl_time_raw_msec_get(void);
 
 /**
  *  @brief get elapsed nanoseconds since this function's first call in the process.

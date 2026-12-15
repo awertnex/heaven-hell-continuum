@@ -36,6 +36,7 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"chunking/chunking.c",
     DIR_SRC"gui/gui.c",
     DIR_SRC"gui/gui_callbacks.c",
+    DIR_SRC"gui/gui_graphs.c",
     DIR_SRC"gui/gui_menus.c",
     DIR_SRC"plugins/chunking_debug_tools/chunk_gizmo.c",
     DIR_SRC"plugins/chunking_debug_tools/chunking_debug_tools.c",
