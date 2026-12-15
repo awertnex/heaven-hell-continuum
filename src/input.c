@@ -162,7 +162,8 @@ void input_update(hhc_player *p)
             else if (p->flag & FLAG_PLAYER_CAN_JUMP)
             {
                 p->kn_forces[ENTITY_KINEMATICS_CONTROL].velocity.z +=
-                    sqrt(2.0 * -world_curr.gravity.z * p->kn.mass * PLAYER_JUMP_HEIGHT);
+                    sqrt(2.0 * -world_curr.save_data.data.gravity.z *
+                            p->kn.mass * PLAYER_JUMP_HEIGHT);
                 p->flag &= ~FLAG_PLAYER_CAN_JUMP;
             }
         }

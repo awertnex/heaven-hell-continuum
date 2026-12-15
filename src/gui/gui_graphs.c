@@ -9,8 +9,6 @@
 
 #include "gui.h"
 
-#include <stdio.h>
-
 #define GRAPH_PANEL_TINT 0x00000030
 #define GRAPH_BUF_LEN 128
 #define GRAPH_REFRESH_RATE 30

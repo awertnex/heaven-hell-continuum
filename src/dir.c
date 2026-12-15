@@ -41,7 +41,7 @@ u32 game_init(void)
 
     snprintf(DIR_WORLD[DIR_WORLD_CHUNKS], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_CHUNKS);
     snprintf(DIR_WORLD[DIR_WORLD_ENTITIES], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_ENTITIES);
-    snprintf(DIR_WORLD[DIR_WORLD_PLAYER], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_PLAYER);
+    snprintf(DIR_WORLD[DIR_WORLD_PLAYER], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_PLAYERS);
 
     LOGTRACE(FSL_FLAG_LOG_CMD,
             fsl_logger_stringf("Checking/Building Main Directories '%s'..\n", FSL_SESSION.bin_root));
