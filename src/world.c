@@ -162,7 +162,7 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
 
     terrain_init();
 
-    snprintf(str_temp, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_SAVE_DATA,
+    snprintf(str_temp, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
             world_name);
 
     if (fsl_file_is_exists(str_temp, FALSE) != FSL_ERR_SUCCESS)
@@ -170,18 +170,18 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
         if (!seed)
             seed = fsl_rand_u64(fsl_time_raw_nsec_get());
 
-        world->save_data.version = WORLD_SAVE_DATA_VERSION;
-        world->save_data.data.seed = seed;
-        world->save_data.data.create_time = fsl_time_raw_msec_get();
-        world->save_data.data.tick = fsl_rand_u64(seed) % SET_DAY_TICKS_MAX;
-        world->save_data.data.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
+        world->state.version = WORLD_STATE_VERSION;
+        world->state.data.seed = seed;
+        world->state.data.create_time = fsl_time_raw_msec_get();
+        world->state.data.tick = fsl_rand_u64(seed) % SET_DAY_TICKS_MAX;
+        world->state.data.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
                 WORLD_DRAG_AIR, WORLD_DRAG_AIR, WORLD_DRAG_AIR, 0.0);
-        world->save_data.data.gravity.z = -FSL_GRAVITY;
+        world->state.data.gravity.z = -FSL_GRAVITY;
 
-        world_save_data_serialize(world, str_temp);
+        world_state_serialize(world, str_temp);
     }
 
-    world_save_data_deserialize(world, str_temp);
+    world_state_deserialize(world, str_temp);
     snprintf(world->name, FSL_ID_CAP, "%s", world_name);
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
@@ -191,19 +191,19 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
     return *GAME_ERR;
 }
 
-u32 world_save_data_serialize(const hhc_world_info *world, str *file_path)
+u32 world_state_serialize(const hhc_world_info *world, str *file_path)
 {
-    if (fsl_file_write(file_path, sizeof(hhc_world_save_data),
-                (void*)&world->save_data, TRUE, TRUE) != FSL_ERR_SUCCESS)
+    if (fsl_file_write(file_path, sizeof(hhc_world_state),
+                (void*)&world->state, TRUE, TRUE) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
 }
 
-u32 world_save_data_deserialize(hhc_world_info *world, str *file_path)
+u32 world_state_deserialize(hhc_world_info *world, str *file_path)
 {
-    hhc_world_save_data_version version = 0;
+    hhc_state_version version = 0;
     u8 *file_contents = {0};
     u64 file_len = 0;
 
@@ -211,24 +211,24 @@ u32 world_save_data_deserialize(hhc_world_info *world, str *file_path)
     if (*GAME_ERR != FSL_ERR_SUCCESS || !file_contents)
         return *GAME_ERR;
 
-    version = *(hhc_world_save_data_version*)file_contents;
+    version = *(hhc_state_version*)file_contents;
 
     switch (version)
     {
-        case WORLD_SAVE_DATA_VERSION_1:
-            world->save_data = *(hhc_world_save_data*)file_contents;
-            world->tick_start = world->save_data.data.tick;
-            world->days = world->save_data.data.tick / SET_DAY_TICKS_MAX;
+        case WORLD_STATE_VERSION_1:
+            world->state = *(hhc_world_state*)file_contents;
+            world->tick_start = world->state.data.tick;
+            world->days = world->state.data.tick / SET_DAY_TICKS_MAX;
             break;
 
         default:
             LOGERROR(FSL_FLAG_LOG_NO_VERBOSE,
-                    HHC_ERR_WORLD_SAVE_DATA_VERSION_UNKNOWN,
+                    HHC_ERR_WORLD_STATE_VERSION_UNKNOWN,
                     "Failed to Load World Save Data, Save Data File Version Unknown\n");
             break;
     }
 
-    fsl_mem_free((void*)&file_contents, file_len, "world_save_data_deserialize().file_contents");
+    fsl_mem_free((void*)&file_contents, file_len, "world_state_deserialize().file_contents");
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -249,8 +249,11 @@ void world_exit(void)
     core.debug.chunk_gizmo_legend = FALSE;
     core.debug.chunk_scheduler_visualizer = FALSE;
 
-    world_save_data_serialize(&world_curr,
-            fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_SAVE_DATA,
+    world_state_serialize(&world_curr,
+            fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
+                world_curr.name));
+    player_state_serialize(&player,
+            fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_PLAYER_STATE,
                 world_curr.name));
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
@@ -267,9 +270,9 @@ void world_update(hhc_player *p)
     b8 should_the_mouse_move_the_3d_camera =
         !gui_menu_id_get() && !core.flag.super_debug && !(p->flag & FLAG_PLAYER_DEAD);
 
-    world_curr.save_data.data.tick = world_curr.tick_start +
+    world_curr.state.data.tick = world_curr.tick_start +
         (u64)((f64)settings.play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
-    world_curr.days = world_curr.save_data.data.tick / SET_DAY_TICKS_MAX;
+    world_curr.days = world_curr.state.data.tick / SET_DAY_TICKS_MAX;
 
     player_update(p, 1.0 - exp(-1.0 * render->time_delta_f));
     player_camera_movement_update(p, render->mouse_delta, should_the_mouse_move_the_3d_camera);

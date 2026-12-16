@@ -1,5 +1,5 @@
-#ifndef HHC_WORLD_SAVE_DATA_H
-#define HHC_WORLD_SAVE_DATA_H
+#ifndef HHC_SERIALIZATION_H
+#define HHC_SERIALIZATION_H
 
 #include "deps/fossil/common/types.h"
 
@@ -7,21 +7,25 @@
 
 #include "player.h"
 
-#define WORLD_SAVE_DATA_VERSION 1
+#define WORLD_STATE_VERSION 1
+#define PLAYER_STATE_VERSION 1
 
-typedef struct hhc_world_save_data      hhc_world_save_data;
-typedef struct hhc_world_save_data_v1   hhc_world_save_data_v1;
+typedef u64 hhc_state_version;
 
-typedef u64 hhc_world_save_data_version;
-enum world_save_data_version_index
+/* ---- section: world save data -------------------------------------------- */
+
+typedef struct hhc_world_state      hhc_world_state;
+typedef struct hhc_world_state_v1   hhc_world_state_v1;
+
+enum world_state_version_index
 {
-    WORLD_SAVE_DATA_VERSION_NONE,
+    WORLD_STATE_VERSION_NONE,
 
     /* first version */
-    WORLD_SAVE_DATA_VERSION_1
-}; /* world_save_data_version_index */
+    WORLD_STATE_VERSION_1
+}; /* world_state_version_index */
 
-struct hhc_world_save_data_v1
+struct hhc_world_state_v1
 {
     u64 id;
     u32 type; /* gamemode set at world creation */
@@ -31,15 +35,28 @@ struct hhc_world_save_data_v1
 
     fsl_physics_material physics_material;
     fsl_physics_force gravity;
-}; /* hhc_world_save_data_v1 */
+}; /* hhc_world_state_v1 */
 
-struct hhc_world_save_data
+struct hhc_world_state
 {
-    hhc_world_save_data_version version; /* struct version */
-    hhc_world_save_data_v1 data;
-}; /* hhc_world_save_data */
+    hhc_state_version version; /* struct version */
+    hhc_world_state_v1 data;
+}; /* hhc_world_state */
 
-struct hhc_player_save_data
+/* ---- section: player save data ------------------------------------------- */
+
+typedef struct hhc_player_state     hhc_player_state;
+typedef struct hhc_player_state_v1  hhc_player_state_v1;
+
+enum player_state_version_index
+{
+    PLAYER_STATE_VERSION_NONE,
+
+    /* first version */
+    PLAYER_STATE_VERSION_1
+}; /* player_state_version_index */
+
+struct hhc_player_state_v1
 {
     u64 time_world_enter; /* time player entered world, in milliseconds */
     str name[FSL_ID_CAP];
@@ -66,6 +83,12 @@ struct hhc_player_save_data
     hhc_container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
     fsl_bounding_box bbox;
     hhc_player_death_reason death;
-}; /* hhc_player_save_data */
+}; /* hhc_player_state_v1 */
 
-#endif /* HHC_WORLD_SAVE_DATA_H */
+struct hhc_player_state
+{
+    hhc_state_version version; /* struct version */
+    hhc_player_state_v1 data;
+}; /* hhc_player_state */
+
+#endif /* HHC_SERIALIZATION_H */

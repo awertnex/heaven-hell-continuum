@@ -125,7 +125,7 @@ void player_update(hhc_player *p, f64 dt)
     else
     {
         p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z =
-            world_curr.save_data.data.gravity.z * p->kn.mass;
+            world_curr.state.data.gravity.z * p->kn.mass;
         p->physics_material.drag.x = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.y = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.z = 0.0;
@@ -151,7 +151,7 @@ void player_update(hhc_player *p, f64 dt)
 
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_ENV],
             p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration,
-            &world_curr.save_data.data.physics_material, p->kn.mass_inv, dt);
+            &world_curr.state.data.physics_material, p->kn.mass_inv, dt);
 
     p->kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
     p->transform.pos.x += p->kn.velocity.x * dt;

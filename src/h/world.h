@@ -4,7 +4,7 @@
 #include "deps/fossil/common/types.h"
 
 #include "player.h"
-#include "world_save_data.h"
+#include "serialization.h"
 
 #define WORLD_TICK_SPEED        20.0
 
@@ -13,7 +13,7 @@
 
 typedef struct hhc_world_info
 {
-    hhc_world_save_data save_data;
+    hhc_world_state state;
     str name[FSL_ID_CAP];
     str path[FSL_PATH_CAP];
     u64 tick_start;
@@ -63,22 +63,22 @@ u32 world_dir_init(const str *world_name);
 u32 world_load(hhc_world_info *world, const str *world_name, u64 seed);
 
 /**
- *  @brief serialize world save data to disk.
+ *  @brief serialize world state to disk.
  *
  *  @param path path to world's directory.
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 world_save_data_serialize(const hhc_world_info *world, str *file_path);
+u32 world_state_serialize(const hhc_world_info *world, str *file_path);
 
 /**
- *  @brief deserialize world save data from disk.
+ *  @brief deserialize world state from disk.
  *
  *  @param path path to world's directory.
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 world_save_data_deserialize(hhc_world_info *world, str *file_path);
+u32 world_state_deserialize(hhc_world_info *world, str *file_path);
 
 void world_exit(void);
 
