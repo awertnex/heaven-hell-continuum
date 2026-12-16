@@ -6,7 +6,7 @@
 
 #define HHC_ERR_WORLD_EXISTS        513
 #define HHC_ERR_WORLD_CREATION_FAIL 514
-#define HHC_ERR_WORLD_SAVE_DATA_VERSION_UNKNOWN 515
+#define HHC_ERR_WORLD_STATE_VERSION_UNKNOWN 515
 
 /**
  *  @brief global pointer to error variable.
