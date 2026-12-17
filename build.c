@@ -3,7 +3,12 @@
 
 #define DIR_SRC     "src/"
 #define DIR_OUT     "Heaven-Hell Continuum/"
-#define STR_OUT     DIR_OUT"hhc"
+
+#ifdef PLATFORM_WIN
+#   define STR_OUT  "\""DIR_OUT"hhc"EXE"\""
+#else
+#   define STR_OUT  DIR_OUT"hhc"
+#endif /* PLATFORM_WIN */
 
 bt_buf cmd = {0};
 
@@ -20,6 +25,7 @@ static str str_cflags_debug[][CMD_SIZE] =
     "-Wextra",
     "-Wpedantic",
     "-Wformat-truncation=0",
+    "-Wno-long-long",
     "-ggdb"
 };
 
@@ -114,8 +120,10 @@ u32 build_hhc(int argc, char **argv)
         cmd_push(&cmd, str_files[i]);
 
     fsl_engine_libs_link(&cmd);
+#ifndef PLATFORM_WIN
     for (i = 0; i < arr_len(str_libs); ++i)
         cmd_push(&cmd, str_libs[i]);
+#endif /* PLATFORM_WIN */
 
     cmd_push(&cmd, "-o");
     cmd_push(&cmd, STR_OUT);

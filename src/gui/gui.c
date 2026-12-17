@@ -186,10 +186,10 @@ void gui_draw_ui_item(u32 item_id, f32 pos_x, f32 pos_y, v2i32 render_size)
     m4f32 scale = {0};
     m4f32 offset = {0};
 
-    SPCH = sinf(pitch * FSL_DEG2RAD);
-    CPCH = cosf(pitch * FSL_DEG2RAD);
-    SYAW = sinf(yaw * FSL_DEG2RAD);
-    CYAW = cosf(yaw * FSL_DEG2RAD);
+    SPCH = fsl_sin_f32(pitch * FSL_DEG2RAD);
+    CPCH = fsl_cos_f32(pitch * FSL_DEG2RAD);
+    SYAW = fsl_sin_f32(yaw * FSL_DEG2RAD);
+    CYAW = fsl_cos_f32(yaw * FSL_DEG2RAD);
 
     rotation_pitch.a11 = CPCH;
     rotation_pitch.a13 = -SPCH;

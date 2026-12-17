@@ -248,8 +248,8 @@ static void draw_skybox(void)
     m4f32 rotation_yaw = {0};
     m4f32 rotation_pitch = {0};
 
-    skybox_data.time = fmodf((f32)world_curr.state.data.tick / SET_DAY_TICKS_MAX, 1.0f);
-    skybox_data.time = fmodf(skybox_data.time * 2.0f - delay_in_hours / 12.0f, 2.0f);
+    skybox_data.time = fsl_fmod_f32((f64)world_curr.state.data.tick / SET_DAY_TICKS_MAX, 1.0f);
+    skybox_data.time = fsl_fmod_f32(skybox_data.time * 2.0f - delay_in_hours / 12.0f, 2.0f);
     skybox_data.sun_rotation.x = cos(skybox_data.time * FSL_PI);
     skybox_data.sun_rotation.y = cos(skybox_data.time * FSL_PI) * 0.3f;
     skybox_data.sun_rotation.z = sin(skybox_data.time * FSL_PI);
@@ -327,16 +327,16 @@ static void draw_skybox(void)
     translation.a43 = skybox_data.sun_rotation.z * 2.0f;
 
     rotation_yaw = fsl_identity_m4f32();
-    rotation_yaw.a11 = cosf(FSL_HALF_PI);
-    rotation_yaw.a12 = -sinf(FSL_HALF_PI);
-    rotation_yaw.a21 = sinf(FSL_HALF_PI);
-    rotation_yaw.a22 = cosf(FSL_HALF_PI);
+    rotation_yaw.a11 = fsl_cos_f32(FSL_HALF_PI);
+    rotation_yaw.a12 = -fsl_sin_f32(FSL_HALF_PI);
+    rotation_yaw.a21 = fsl_sin_f32(FSL_HALF_PI);
+    rotation_yaw.a22 = fsl_cos_f32(FSL_HALF_PI);
 
     rotation_pitch = fsl_identity_m4f32();
-    rotation_pitch.a11 = cosf(sun_angle);
-    rotation_pitch.a13 = sinf(sun_angle);
-    rotation_pitch.a31 = -sinf(sun_angle);
-    rotation_pitch.a33 = cosf(sun_angle);
+    rotation_pitch.a11 = fsl_cos_f32(sun_angle);
+    rotation_pitch.a13 = fsl_sin_f32(sun_angle);
+    rotation_pitch.a31 = -fsl_sin_f32(sun_angle);
+    rotation_pitch.a33 = fsl_cos_f32(sun_angle);
 
     rotation_yaw = fsl_multiply_m4f32(rotation_yaw, rotation_pitch);
 
@@ -359,16 +359,16 @@ static void draw_skybox(void)
     sun_angle = skybox_data.time * FSL_PI - FSL_HALF_PI;
 
     rotation_yaw = fsl_identity_m4f32();
-    rotation_yaw.a11 = cosf(FSL_HALF_PI);
-    rotation_yaw.a22 = -sinf(FSL_HALF_PI);
-    rotation_yaw.a11 = sinf(FSL_HALF_PI);
-    rotation_yaw.a22 = cosf(FSL_HALF_PI);
+    rotation_yaw.a11 = fsl_cos_f32(FSL_HALF_PI);
+    rotation_yaw.a22 = -fsl_sin_f32(FSL_HALF_PI);
+    rotation_yaw.a11 = fsl_sin_f32(FSL_HALF_PI);
+    rotation_yaw.a22 = fsl_cos_f32(FSL_HALF_PI);
 
     rotation_pitch = fsl_identity_m4f32();
-    rotation_pitch.a11 = cosf(sun_angle);
-    rotation_pitch.a13 = sinf(sun_angle);
-    rotation_pitch.a31 = -sinf(sun_angle);
-    rotation_pitch.a33 = cosf(sun_angle);
+    rotation_pitch.a11 = fsl_cos_f32(sun_angle);
+    rotation_pitch.a13 = fsl_sin_f32(sun_angle);
+    rotation_pitch.a31 = -fsl_sin_f32(sun_angle);
+    rotation_pitch.a33 = fsl_cos_f32(sun_angle);
 
     rotation_yaw = fsl_multiply_m4f32(rotation_yaw, rotation_pitch);
 
@@ -445,7 +445,7 @@ static void draw_world(void)
     flashlight.direction.x = player.yaw.cos * player.pitch.cos;
     flashlight.direction.y = -player.yaw.sin * player.pitch.cos;
     flashlight.direction.z = -player.pitch.sin;
-    flashlight.cutoff = cosf(35.0f * FSL_DEG2RAD);
+    flashlight.cutoff = fsl_cos_f32(35.0f * FSL_DEG2RAD);
     flashlight.feather_factor = 0.2f;
 
     if (player.flag & FLAG_PLAYER_FLASHLIGHT)
@@ -717,9 +717,9 @@ static void draw_menus(void)
                         floor(player.transform.pos.y),
                         floor(player.transform.pos.z),
                         player.ch.x, player.ch.y, player.ch.z,
-                        floorf((f32)player.ch.x / CHUNK_REGION_DIAMETER),
-                        floorf((f32)player.ch.y / CHUNK_REGION_DIAMETER),
-                        floorf((f32)player.ch.z / CHUNK_REGION_DIAMETER),
+                        fsl_floor_f32((f32)player.ch.x / CHUNK_REGION_DIAMETER),
+                        fsl_floor_f32((f32)player.ch.y / CHUNK_REGION_DIAMETER),
+                        fsl_floor_f32((f32)player.ch.z / CHUNK_REGION_DIAMETER),
                         player.transform.rot.y,
                         player.transform.rot.z,
                         player.kn.acceleration.x,
