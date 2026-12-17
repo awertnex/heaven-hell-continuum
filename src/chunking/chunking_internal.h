@@ -130,8 +130,6 @@ extern hhc_chunk_scheduler chunk_sched;
 
 /* ---- section: signatures ------------------------------------------------- */
 
-void chunk_buf_dump_internal(void);
-
 u32 chunk_draw_init_internal(void);
 void chunk_draw_free_internal(void);
 

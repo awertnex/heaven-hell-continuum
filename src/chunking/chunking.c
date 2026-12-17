@@ -142,6 +142,11 @@ static void chunk_buf_pop_internal(hhc_chunk *chunk);
 /**
  *  @internal
  */
+static void chunk_buf_dump_internal(void);
+
+/**
+ *  @internal
+ */
 static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta);
 
 /**
@@ -681,9 +686,9 @@ u32 chunk_sphere_radius_get_internal(u32 radius)
 
 hhc_chunk *chunk_resolved_get(u32 index, i32 x, i32 y, i32 z)
 {
-    x = (i32)floorf((f32)x / CHUNK_DIAMETER);
-    y = (i32)floorf((f32)y / CHUNK_DIAMETER);
-    z = (i32)floorf((f32)z / CHUNK_DIAMETER);
+    x = (i32)fsl_floor_f32((f64)x / CHUNK_DIAMETER);
+    y = (i32)fsl_floor_f32((f64)y / CHUNK_DIAMETER);
+    z = (i32)fsl_floor_f32((f64)z / CHUNK_DIAMETER);
     return chunk_tab.p[index + x +
         y * settings.chunk_buf_diameter +
         z * settings.chunk_buf_layer];
@@ -1346,7 +1351,7 @@ static void chunk_buf_pop_internal(hhc_chunk *chunk)
     chunk_tab.p[chunk->cti] = NULL;
 }
 
-void chunk_buf_dump_internal(void)
+static void chunk_buf_dump_internal(void)
 {
     hhc_chunk *chunk = NULL;
     u32 i = 0;
@@ -1820,9 +1825,9 @@ block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start_z,
     direction.y = end_y - start_y;
     direction.z = end_z - start_z;
     direction = fsl_normalize_v3f64(direction);
-    delta.x = direction.x == 0.0 ? INFINITY : fabs(1.0 / direction.x);
-    delta.y = direction.y == 0.0 ? INFINITY : fabs(1.0 / direction.y);
-    delta.z = direction.z == 0.0 ? INFINITY : fabs(1.0 / direction.z);
+    delta.x = direction.x == 0.0 ? FSL_INFINITY : fabs(1.0 / direction.x);
+    delta.y = direction.y == 0.0 ? FSL_INFINITY : fabs(1.0 / direction.y);
+    delta.z = direction.z == 0.0 ? FSL_INFINITY : fabs(1.0 / direction.z);
 
     hit.pos.x = (i64)floor(start_x);
     hit.pos.y = (i64)floor(start_y);
@@ -1878,13 +1883,13 @@ block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start_z,
                 break;
         }
 
-        x = hit.pos.x - (i32)floorf((f32)origin.x / CHUNK_DIAMETER) * CHUNK_DIAMETER;
-        y = hit.pos.y - (i32)floorf((f32)origin.y / CHUNK_DIAMETER) * CHUNK_DIAMETER;
-        z = hit.pos.z - (i32)floorf((f32)origin.z / CHUNK_DIAMETER) * CHUNK_DIAMETER;
+        x = hit.pos.x - (i32)fsl_floor_f32(origin.x / CHUNK_DIAMETER) * CHUNK_DIAMETER;
+        y = hit.pos.y - (i32)fsl_floor_f32(origin.y / CHUNK_DIAMETER) * CHUNK_DIAMETER;
+        z = hit.pos.z - (i32)fsl_floor_f32(origin.z / CHUNK_DIAMETER) * CHUNK_DIAMETER;
 
-        chx = floorf((f32)x / CHUNK_DIAMETER);
-        chy = floorf((f32)y / CHUNK_DIAMETER);
-        chz = floorf((f32)z / CHUNK_DIAMETER);
+        chx = fsl_floor_f32((f64)x / CHUNK_DIAMETER);
+        chy = fsl_floor_f32((f64)y / CHUNK_DIAMETER);
+        chz = fsl_floor_f32((f64)z / CHUNK_DIAMETER);
         chunk = chunk_tab.p[settings.chunk_tab_center +
             chx +
             chy * settings.chunk_buf_diameter +
@@ -1925,9 +1930,9 @@ void block_place(block_hit hit, enum block_id block_id)
     hit.pos.z += (i32)hit.normal.z;
 
     /* get the chunk the new block index is in and make sure it's within bounds */
-    index += (i32)floorf((f32)hit.pos.x / CHUNK_DIAMETER);
-    index += (i32)floorf((f32)hit.pos.y / CHUNK_DIAMETER) * settings.chunk_buf_diameter;
-    index += (i32)floorf((f32)hit.pos.z / CHUNK_DIAMETER) * settings.chunk_buf_layer;
+    index += (i32)fsl_floor_f32((f64)hit.pos.x / CHUNK_DIAMETER);
+    index += (i32)fsl_floor_f32((f64)hit.pos.y / CHUNK_DIAMETER) * settings.chunk_buf_diameter;
+    index += (i32)fsl_floor_f32((f64)hit.pos.z / CHUNK_DIAMETER) * settings.chunk_buf_layer;
     if (index >= settings.chunk_buf_volume)
         return;
 
@@ -1956,9 +1961,9 @@ void block_break(block_hit hit)
     hit.pos.z -= chunk_tab.p[index]->pos_world.z * CHUNK_DIAMETER;
 
     /* get the chunk the new block index is in and make sure it's within bounds */
-    index += (i32)floorf((f32)hit.pos.x / CHUNK_DIAMETER);
-    index += (i32)floorf((f32)hit.pos.y / CHUNK_DIAMETER) * settings.chunk_buf_diameter;
-    index += (i32)floorf((f32)hit.pos.z / CHUNK_DIAMETER) * settings.chunk_buf_layer;
+    index += (i32)fsl_floor_f32((f64)hit.pos.x / CHUNK_DIAMETER);
+    index += (i32)fsl_floor_f32((f64)hit.pos.y / CHUNK_DIAMETER) * settings.chunk_buf_diameter;
+    index += (i32)fsl_floor_f32((f64)hit.pos.z / CHUNK_DIAMETER) * settings.chunk_buf_layer;
     if (index >= settings.chunk_buf_volume)
         return;
 
