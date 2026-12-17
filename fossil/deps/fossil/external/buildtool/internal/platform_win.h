@@ -42,23 +42,58 @@
 
 /* ---- section: implementation --------------------------------------------- */
 
-void apply_file_stats_internal(const str *path, struct stat *stats)
+u32 apply_file_stats_internal(const str *src, const str *dst)
 {
-    struct timespec ts[2] = {0};
+    (void)src;
+    (void)dst;
+    return ERR_SUCCESS;
+}
 
-    if (stats->st_atime == 0)
-        stats->st_atime = 1;
-    else if (stats->st_atime >= 1000000000L)
-        stats->st_atime = 1000000000L - 1;
+u32 copy_file_internal(const str *src, const str *dst)
+{
+    LPCSTR in_file = src;
+    LPCSTR out_file = dst;
+    DWORD err = 0;
 
-    if (stats->st_mtime == 0)
-        stats->st_mtime = 1;
-    else if (stats->st_mtime >= 1000000000L)
-        stats->st_mtime = 1000000000L - 1;
+    if (!CopyFileA(in_file, out_file, FALSE))
+    {
+        err = GetLastError();
+        if (err == ERROR_FILE_NOT_FOUND)
+        {
+            LOGERROR(ERR_FILE_COPY_FAIL, FALSE,
+                    logger_stringf("Failed to Copy File '%s' -> '%s', File Not Found\n", src, dst));
+        }
+        else
+        {
+            LOGERROR(ERR_FILE_COPY_FAIL, FALSE,
+                    logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, dst));
+        }
+        return build_err;
+    }
 
-    ts[0] = stats->st_atime;
-    ts[1] = stats->st_mtime;
-    utimensat(AT_FDCWD, path, ts, AT_SYMLINK_NOFOLLOW);
+    LOGTRACE(FALSE,
+            logger_stringf("File Copied '%s' -> '%s'\n", src, dst));
+
+    build_err = ERR_SUCCESS;
+    return build_err;
+}
+
+u32 copy_symlink_internal(const str *src, const str *dst)
+{
+    LOGWARNING(ERR_SYMLINK_COPY_FAIL,
+            TRUE,
+            "Failed to Copy Symlink, Symlink Not Supported on Platform: Windows\n");
+    (void)src;
+    (void)dst;
+    return build_err;
+}
+
+u32 make_symlink(const str *from, const str *to, b8 overwrite)
+{
+    LOGWARNING(ERR_SYMLINK_CREATE_FAIL,
+            TRUE,
+            "Failed to Create Symlink, Symlink Not Supported on Platform: Windows\n");
+    return build_err;
 }
 
 u32 get_path_absolute_internal(const str *path, str *path_real)
@@ -93,45 +128,15 @@ u32 get_path_bin_root_internal(str *path)
 
 u32 exec(bt_buf *cmd, str *cmd_name)
 {
-    STARTUPINFOA        startup_info = {0};
-    PROCESS_INFORMATION process_info = {0};
-    DWORD exit_code = 0;
-    str *cmd_cat = NULL;
-    u32 i;
+    int exit_code = _spawnvp(_P_WAIT, (const str *)cmd->i[0], (const str *const *)cmd->i);
 
-    ZeroMemory(&startup_info, sizeof(startup_info));
-    startup_info.cb = sizeof(startup_info);
-
-    if (!cmd->loaded || !cmd->buf)
-    {
-        LOGERROR(ERR_PROCESS_FORK_FAIL, TRUE,
-                logger_stringf("Failed to Fork '%s'\n", cmd_name));
-        return build_err;
-    }
-
-    if (mem_alloc((void*)&cmd_cat, cmd->size * cmd->memb,
-            stringf("exec().%s", cmd_name)) != ERR_SUCCESS)
-        return build_err;
-
-    for (i = 0; i < cmd->memb; ++i)
-        strncat(cmd_cat, stringf("%s ", cmd->i[i]), cmd->size);
-
-    if(!CreateProcessA(NULL, cmd_cat, NULL, NULL, FALSE, 0, NULL, NULL,
-                &startup_info, &process_info))
+    if (exit_code == -1)
     {
         LOGFATAL(ERR_EXEC_FAIL, TRUE,
-                logger_stringf("Failed to Fork '%s', Process Aborted\n", cmd_name));
-        goto cleanup;
+                logger_stringf("Failed '%s'\n", cmd_name));
+        return build_err;
     }
-
-    WaitForSingleObject(process_info.hProcess, INFINITE);
-
-    GetExitCodeProcess(process_info.hProcess, &exit_code);
-
-    CloseHandle(process_info.hProcess);
-    CloseHandle(process_info.hThread);
-
-    if (exit_code == 0)
+    else if (exit_code == 0)
         LOGSUCCESS(FALSE,
                 logger_stringf("'%s' Exit Code: %d\n", cmd_name, exit_code));
     else
@@ -139,17 +144,10 @@ u32 exec(bt_buf *cmd, str *cmd_name)
         LOGINFO(TRUE,
                 logger_stringf("'%s' Exit Code: %d\n", cmd_name, exit_code));
         build_err = ERR_EXEC_PROCESS_NON_ZERO;
-        goto cleanup;
+        return build_err;
     }
 
-    mem_free((void*)&cmd_cat, cmd->memb * cmd->size, stringf("exec().%s", cmd_name));
-
     build_err = ERR_SUCCESS;
-    return build_err;
-
-cleanup:
-
-    mem_free((void*)&cmd_cat, cmd->memb * cmd->size, stringf("exec().%s", cmd_name));
     return build_err;
 }
 

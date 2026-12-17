@@ -73,6 +73,7 @@ struct fsl_mem_arena
 
     fsl_mem_arena_handle *freelist; /* unallocated zones in `buf` */
     u64 freelist_cap;   /* current capacity of `freelist`, in bytes */
+    u64 freelist_count; /* freelist count */
 
     void *buf;          /* raw data */
     u64 buf_cap;        /* current capacity of `buf`, in bytes */

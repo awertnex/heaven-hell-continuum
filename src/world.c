@@ -252,9 +252,11 @@ void world_exit(void)
     world_state_serialize(&world_curr,
             fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
                 world_curr.name));
+    /*
     player_state_serialize(&player,
             fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_PLAYER_STATE,
                 world_curr.name));
+    */
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World Exited '%s'\n", world_curr.name));

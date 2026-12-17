@@ -32,10 +32,9 @@
 #   define FSL_RUNTIME_PATH         "%CD%"
 #   define FSL_SLASH_NATIVE         '\\'
 #   define FSL_SLASH_NON_NATIVE     '/'
-#   define fsl_mkdir(name)          _mkdir(name)
-#   define fsl_chdir(name)          _chdir(name)
-#   define fsl_stat(name, st)       _lstat(name, st)
-#   define fsl_chmod(name, n)       _chmod(name, n)
+#   define fsl_mkdir(name)          mkdir(name)
+#   define fsl_stat(name, st)       stat(name, st)
+#   define fsl_chmod(name, n)       chmod(name, n)
 #elif defined(__linux__) || defined(__linux)
 #   ifndef _GNU_SOURCE
 #       define _GNU_SOURCE
@@ -49,7 +48,6 @@
 #   define FSL_SLASH_NATIVE         '/'
 #   define FSL_SLASH_NON_NATIVE     '\\'
 #   define fsl_mkdir(name)          mkdir(name, 0755)
-#   define fsl_chdir(name)          chdir(name)
 #   define fsl_stat(name, st)       lstat(name, st)
 #   define fsl_chmod(name, n)       lchmod(name, n)
 #endif /* FSL_PLATFORM */
