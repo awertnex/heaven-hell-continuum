@@ -67,7 +67,7 @@ void list(void)
     str_tests = get_dir_contents(DIR_SRC);
     if (*BUILD_ERR != ERR_SUCCESS)
     {
-        LOGERROR(*BUILD_ERR, "%s\n", "Fetching Tests Failed");
+        LOGERROR(*BUILD_ERR, "%s", "Fetching Tests Failed");
         cmd_fail();
     }
 
@@ -75,7 +75,7 @@ void list(void)
     if (mem_alloc((void*)&str_tests_temp, NAME_MAX,
                 "list().str_tests_temp") != ERR_SUCCESS)
     {
-        LOGERROR(*BUILD_ERR, "%s\n", "Fetching Tests Failed");
+        LOGERROR(*BUILD_ERR, "%s", "Fetching Tests Failed");
         cmd_fail();
     }
 
@@ -99,7 +99,7 @@ void build_test(char **argv)
 {
     if (!argv[1])
     {
-        LOGERROR(ERR_POINTER_NULL, "Usage: ./build%s test [n]\n", EXE);
+        LOGERROR(ERR_POINTER_NULL, "Usage: ./build%s test [n]", EXE);
         cmd_fail();
         _exit(0);
     }
@@ -113,8 +113,7 @@ void build_test(char **argv)
     if (test_index >= str_tests.memb)
     {
         LOGERROR(FALSE, ERR_BUFFER_OVERFLOW,
-                "'%s' Invalid, Try './build%s list' to List Available Options..\n",
-                argv[1], EXE);
+                "'%s' Invalid, Try './build%s list' to List Available Options..", argv[1], EXE);
         cmd_fail();
     }
     str_tests = get_dir_contents(DIR_SRC);

@@ -48,6 +48,7 @@ struct fsl_engine_session
      *  @remark used to change current working dirctory to the running binary's.
      */
     str *bin_root;
+
 }; /* fsl_engine_session */
 
 /**

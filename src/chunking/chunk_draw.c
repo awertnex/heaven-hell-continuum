@@ -147,7 +147,7 @@ cleanup:
 
     LOGWARNING(FSL_ERR_BUFFER_FULL,
             FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "Failed to Push to `chunk_draw`, Buffer Full\n");
+            "Failed to Push to `chunk_draw`, Buffer Full");
 }
 
 void chunk_draw_pop_internal(hhc_chunk *chunk)

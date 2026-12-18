@@ -7,10 +7,18 @@
 
 #include "player.h"
 
-#define WORLD_STATE_VERSION 1
-#define PLAYER_STATE_VERSION 1
+#define HHC_FORMAT_HEAD_HASH_LEN 24 /* in bytes */
+#define WORLD_STATE_MAGIC 0xfb02a1cc
+#define PLAYER_STATE_MAGIC 0xfb02a1cd
 
-typedef u64 hhc_state_version;
+typedef struct hhc_format_head
+{
+    u32 magic;      /* format identifying magic number */
+    u32 version;    /* format version */
+    u64 mtime;      /* file modification time, in milliseconds */
+    u64 file_len;   /* length of entire file, including head, in bytes */
+    u64 hash;       /* FNV-1a hash of `magic`, `version` and `mtime` */
+} hhc_format_head;
 
 /* ---- section: world save data -------------------------------------------- */
 
@@ -22,7 +30,9 @@ enum world_state_version_index
     WORLD_STATE_VERSION_NONE,
 
     /* first version */
-    WORLD_STATE_VERSION_1
+    WORLD_STATE_VERSION_1,
+
+    WORLD_STATE_VERSION = WORLD_STATE_VERSION_1
 }; /* world_state_version_index */
 
 struct hhc_world_state_v1
@@ -39,7 +49,7 @@ struct hhc_world_state_v1
 
 struct hhc_world_state
 {
-    hhc_state_version version; /* struct version */
+    hhc_format_head head;
     hhc_world_state_v1 data;
 }; /* hhc_world_state */
 
@@ -53,14 +63,15 @@ enum player_state_version_index
     PLAYER_STATE_VERSION_NONE,
 
     /* first version */
-    PLAYER_STATE_VERSION_1
+    PLAYER_STATE_VERSION_1,
+
+    PLAYER_STATE_VERSION = PLAYER_STATE_VERSION_1
 }; /* player_state_version_index */
 
 struct hhc_player_state_v1
 {
     u64 time_world_enter; /* time player entered world, in milliseconds */
     str name[FSL_ID_CAP];
-    u64 hash_fnv1a; /* FNV-1a hash of `time_world_enter` and `name` */
     fsl_transform_v3f64 transform;
     v3f64 target;
     angle_f64 roll;
@@ -87,7 +98,7 @@ struct hhc_player_state_v1
 
 struct hhc_player_state
 {
-    hhc_state_version version; /* struct version */
+    hhc_format_head head;
     hhc_player_state_v1 data;
 }; /* hhc_player_state */
 

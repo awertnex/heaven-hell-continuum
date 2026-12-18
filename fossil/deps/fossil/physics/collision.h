@@ -26,6 +26,8 @@
 #include "../common/api.h"
 #include "../common/types.h"
 
+#include "../math/vector.h"
+
 #define FSL_COLLISION_EPSILON 1e-5
 
 typedef struct fsl_bounding_box fsl_bounding_box;

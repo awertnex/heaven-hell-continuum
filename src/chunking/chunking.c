@@ -361,7 +361,7 @@ static u32 chunks_max_init_internal(void)
         goto load_from_disk;
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "Building `chunks_max` Look-up..\n");
+            "Building `chunks_max` Look-up..");
 
     for (i = 0; i < SET_RENDER_DISTANCE_MAX + 1; ++i)
     {
@@ -391,7 +391,7 @@ static u32 chunks_max_init_internal(void)
         return *GAME_ERR;
 
     LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunks_max` Look-up '%s' Exported\n", path));
+            fsl_logger_stringf("`chunks_max` Look-up '%s' Exported", path));
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -425,7 +425,7 @@ static u32 chunk_order_init_internal(void)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                "Failed to Initialize `chunk_order` Look-up, `chunk_tab.p` `NULL`\n");
+                "Failed to Initialize `chunk_order` Look-up, `chunk_tab.p` `NULL`");
         return *GAME_ERR;
     }
 
@@ -482,7 +482,7 @@ static u32 chunk_order_build_internal(void)
     /* ---- calculate distances --------------------------------------------- */
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "Building `chunk_order` Look-up..\n");
+            "Building `chunk_order` Look-up..");
 
     for (pos.z = 0; pos.z < CHUNK_BUF_DIAMETER_MAX; ++pos.z)
     {
@@ -515,13 +515,13 @@ static u32 chunk_order_build_internal(void)
     if (fsl_file_write(path, chunk_count * sizeof(v3i8), data_buf, TRUE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
     LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunk_order` Look-up '%s' Exported\n", path));
+            fsl_logger_stringf("`chunk_order` Look-up '%s' Exported", path));
 
     snprintf(path, FSL_PATH_CAP, "%s%s", GAME_DIR_NAME_LOOKUPS, GAME_FILE_NAME_LOOKUP_CHUNK_BUCKET);
     if (fsl_file_write(path, buckets_max * sizeof(hhc_chunk_bucket_format), bucket_buf, TRUE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
     LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunk_sched` Look-up '%s' Exported\n", path));
+            fsl_logger_stringf("`chunk_sched` Look-up '%s' Exported", path));
 
     fsl_mem_unmap((void*)&bucket_buf, buckets_max * sizeof(hhc_chunk_bucket_format),
             "chunk_order_build_internal().bucket_buf");
@@ -1335,7 +1335,7 @@ static void chunk_buf_push_internal(u32 index, v3i32 player_chunk_delta)
 
     LOGWARNING(FSL_ERR_BUFFER_FULL,
             FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "Failed to Push to `chunk_buf`, Buffer Full\n");
+            "Failed to Push to `chunk_buf`, Buffer Full");
 }
 
 static void chunk_buf_pop_internal(hhc_chunk *chunk)

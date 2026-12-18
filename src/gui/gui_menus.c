@@ -656,7 +656,7 @@ static void gui_menu_stack_pop_internal(void)
     {
         LOGERROR(FSL_ERR_BUFFER_EMPTY,
                 0,
-                "Failed to Pop Menu Stack, Buffer Empty\n");
+                "Failed to Pop Menu Stack, Buffer Empty");
         menu_stack_internal.i = 0;
         return;
     }
@@ -673,7 +673,7 @@ void gui_request_menu_open(hhc_menu_id menu_index)
     {
         LOGERROR(FSL_ERR_OUT_OF_BOUNDS,
                 0,
-                fsl_logger_stringf("Failed to Send 'Menu Open' Request for Menu '%u', Index Out of Bounds\n", menu_index));
+                fsl_logger_stringf("Failed to Send 'Menu Open' Request for Menu '%u', Index Out of Bounds", menu_index));
         return;
     }
 

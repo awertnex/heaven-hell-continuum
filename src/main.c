@@ -918,7 +918,7 @@ int main(int argc, char **argv)
 
 #ifndef HHC_RELEASE_BUILD
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "DEBUG BUILD\n");
+            "DEBUG BUILD");
 #endif /* HHC_RELEASE_BUILD */
 
     if (settings_init() != FSL_ERR_SUCCESS)
@@ -930,11 +930,11 @@ int main(int argc, char **argv)
     {
         glfwSetInputMode(render->window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "GLFW: Raw Mouse Motion Enabled\n");
+                "GLFW: Raw Mouse Motion Enabled");
     }
     else LOGERROR(FSL_ERR_GLFW,
             FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "GLFW: Raw Mouse Motion Not Supported\n");
+            "GLFW: Raw Mouse Motion Not Supported");
 
     /* ---- set graphics ---------------------------------------------------- */
 
@@ -981,7 +981,8 @@ int main(int argc, char **argv)
         if (core.request.world_load)
         {
             core.request.world_load = FALSE;
-            world_init("Poop Consistency Tester", 0, &player);
+            if (world_init("Poop Consistency Tester", 0, &player) != FSL_ERR_SUCCESS)
+                gui_request_menu_open(MENU_ID_TITLE);
         }
 
         fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world_curr.name);

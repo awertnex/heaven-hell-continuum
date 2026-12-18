@@ -34,7 +34,7 @@
 #define FSL_EPSILON     1e-5
 
 /* these definitions need the header <math.h> */
-#ifdef FSL_PLATFORM_WIN
+#if FSL_PLATFORM_WIN
 #   define FSL_INFINITY         HUGE_VAL
 #   define fsl_sin_f32(n)       (f32)sin((f64)(n))
 #   define fsl_cos_f32(n)       (f32)cos((f64)(n))
