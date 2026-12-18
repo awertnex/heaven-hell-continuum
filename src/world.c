@@ -216,31 +216,31 @@ u32 world_state_serialize(hhc_world_info *world, str *file_path)
 
     mtime = fsl_time_raw_msec_get();
 
-    cursor += fsl_write_le_u32(data + cursor, magic);
-    cursor += fsl_write_le_u32(data + cursor, version);
-    cursor += fsl_write_le_u64(data + cursor, mtime);
+    cursor += fsl_write_be_u32(data + cursor, magic);
+    cursor += fsl_write_be_u32(data + cursor, version);
+    cursor += fsl_write_be_u64(data + cursor, mtime);
     file_len_pos = cursor;
     cursor += 8;
     hash_pos = cursor;
     cursor += 8;
-    cursor += fsl_write_le_u64(data + cursor, world->state.data.id);
-    cursor += fsl_write_le_u32(data + cursor, world->state.data.type);
-    cursor += fsl_write_le_u64(data + cursor, world->state.data.create_time);
-    cursor += fsl_write_le_u64(data + cursor, world->state.data.tick);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.physics_material.friction.x);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.physics_material.friction.y);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.physics_material.friction.z);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.physics_material.drag.x);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.physics_material.drag.y);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.physics_material.drag.z);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.physics_material.bounciness);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.gravity.x);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.gravity.y);
-    cursor += fsl_write_le_f64(data + cursor, world->state.data.gravity.z);
+    cursor += fsl_write_be_u64(data + cursor, world->state.data.id);
+    cursor += fsl_write_be_u32(data + cursor, world->state.data.type);
+    cursor += fsl_write_be_u64(data + cursor, world->state.data.create_time);
+    cursor += fsl_write_be_u64(data + cursor, world->state.data.tick);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.friction.x);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.friction.y);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.friction.z);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.drag.x);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.drag.y);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.drag.z);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.bounciness);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.gravity.x);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.gravity.y);
+    cursor += fsl_write_be_f64(data + cursor, world->state.data.gravity.z);
 
-    fsl_write_le_u64(data + file_len_pos, cursor);
+    fsl_write_be_u64(data + file_len_pos, cursor);
     hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
-    fsl_write_le_u64(data + hash_pos, hash);
+    fsl_write_be_u64(data + hash_pos, hash);
 
     if (fsl_file_write(file_path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
@@ -279,11 +279,11 @@ u32 world_state_deserialize(hhc_world_info *world, str *file_path)
     if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
         return *GAME_ERR;
 
-    cursor += fsl_read_le_buf_u32(data + cursor, &magic, 1);
-    cursor += fsl_read_le_buf_u32(data + cursor, &version, 1);
-    cursor += fsl_read_le_buf_u64(data + cursor, &mtime, 1);
-    cursor += fsl_read_le_buf_u64(data + cursor, &file_len, 1);
-    cursor += fsl_read_le_buf_u64(data + cursor, &hash, 1);
+    cursor += fsl_read_be_buf_u32(data + cursor, &magic, 1);
+    cursor += fsl_read_be_buf_u32(data + cursor, &version, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &mtime, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &file_len, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &hash, 1);
 
     if (magic != WORLD_STATE_MAGIC)
     {
@@ -309,20 +309,20 @@ u32 world_state_deserialize(hhc_world_info *world, str *file_path)
             world->state.head.mtime = mtime;
             world->state.head.file_len = file_len;
             world->state.head.hash = hash;
-            cursor += fsl_read_le_buf_u64(data + cursor, &world->state.data.id, 1);
-            cursor += fsl_read_le_buf_u32(data + cursor, &world->state.data.type, 1);
-            cursor += fsl_read_le_buf_u64(data + cursor, &world->state.data.create_time, 1);
-            cursor += fsl_read_le_buf_u64(data + cursor, &world->state.data.tick, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.physics_material.friction.x, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.physics_material.friction.y, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.physics_material.friction.z, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.physics_material.drag.x, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.physics_material.drag.y, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.physics_material.drag.z, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.physics_material.bounciness, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.gravity.x, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.gravity.y, 1);
-            cursor += fsl_read_le_buf_f64(data + cursor, &world->state.data.gravity.z, 1);
+            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.data.id, 1);
+            cursor += fsl_read_be_buf_u32(data + cursor, &world->state.data.type, 1);
+            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.data.create_time, 1);
+            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.data.tick, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.friction.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.friction.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.friction.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.drag.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.drag.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.drag.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.bounciness, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.gravity.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.gravity.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.gravity.z, 1);
             world->tick_start = world->state.data.tick;
             world->days = world->state.data.tick / SET_DAY_TICKS_MAX;
             break;
@@ -366,11 +366,6 @@ void world_exit(void)
     world_state_serialize(&world_curr,
             fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
                 world_curr.name));
-    /*
-    player_state_serialize(&player,
-            fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_PLAYER_STATE,
-                world_curr.name));
-    */
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World Exited '%s'", world_curr.name));
