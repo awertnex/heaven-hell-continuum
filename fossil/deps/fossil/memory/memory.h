@@ -47,61 +47,61 @@
     fsl_mem_array_free_func(x)
 
 #define fsl_mem_alloc(x, size, name) \
-    fsl_mem_alloc_func(x, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_alloc_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_alloc_memb(x, memb, size, name) \
-    fsl_mem_alloc_memb_func(x, memb, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_alloc_memb_func(x, memb, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_alloc_buf(x, memb, size, name) \
-    fsl_mem_alloc_buf_func(x, memb, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_alloc_buf_func(x, memb, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_alloc_key_val(x, memb, size_key, size_val, name) \
-    fsl_mem_alloc_key_val_func(x, memb, size_key, size_val, name, __BASE_FILE__, __LINE__)
+    fsl_mem_alloc_key_val_func(x, memb, size_key, size_val, name, __FILE__, __LINE__)
 
 #define fsl_mem_realloc(x, size, name) \
-    fsl_mem_realloc_func(x, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_realloc_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_realloc_memb(x, memb, size, name) \
-    fsl_mem_realloc_memb_func(x, memb, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_realloc_memb_func(x, memb, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_free(x, size, name) \
-    fsl_mem_free_func(x, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_free_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_free_buf(x, name) \
-    fsl_mem_free_buf_func(x, name, __BASE_FILE__, __LINE__)
+    fsl_mem_free_buf_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_free_key_val(x, name) \
-    fsl_mem_free_key_val_func(x, name, __BASE_FILE__, __LINE__)
+    fsl_mem_free_key_val_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_clear(x, size, name) \
-    fsl_mem_clear_func(x, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_clear_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_map(x, size, name) \
-    fsl_mem_map_func(x, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_map_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_commit(x, offset, size, name) \
-    fsl_mem_commit_func(x, offset, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_commit_func(x, offset, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_remap(x, size_old, size_new, name) \
-    fsl_mem_remap_func(x, size_old, size_new, name, __BASE_FILE__, __LINE__)
+    fsl_mem_remap_func(x, size_old, size_new, name, __FILE__, __LINE__)
 
 #define fsl_mem_unmap(x, size, name) \
-    fsl_mem_unmap_func(x, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_unmap_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_init(x, name) \
-    fsl_mem_arena_init_func(x, name, __BASE_FILE__, __LINE__)
+    fsl_mem_arena_init_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_callback_remap_set(x, func, data, name) \
-    fsl_mem_arena_callback_remap_set_func(x, func, data, name, __BASE_FILE__, __LINE__)
+    fsl_mem_arena_callback_remap_set_func(x, func, data, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_push(arena, handle, size, name) \
-    fsl_mem_arena_push_func(arena, handle, size, name, __BASE_FILE__, __LINE__)
+    fsl_mem_arena_push_func(arena, handle, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_pop(handle, name) \
-    fsl_mem_arena_pop_func(handle, name, __BASE_FILE__, __LINE__)
+    fsl_mem_arena_pop_func(handle, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_free(x, name) \
-    fsl_mem_arena_free_func(x, name, __BASE_FILE__, __LINE__)
+    fsl_mem_arena_free_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_handle_get(handle) \
     fsl_mem_handle_get_func(handle)

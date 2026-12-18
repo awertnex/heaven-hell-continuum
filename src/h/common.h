@@ -70,7 +70,7 @@
 /* ---- file names ---------------------------------------------------------- */
 
 #define GAME_FILE_NAME_SETTINGS         "settings.conf"
-#define GAME_FILE_NAME_WORLD_STATE      "save_data.bin"
+#define GAME_FILE_NAME_WORLD_STATE      "world_state.bin"
 #define GAME_FILE_NAME_LOOKUP_CHUNKS_MAX "chunks_max.lut"
 #define GAME_FILE_NAME_LOOKUP_CHUNK_ORDER "chunk_order.lut"
 #define GAME_FILE_NAME_LOOKUP_CHUNK_BUCKET "chunk_bucket.lut"

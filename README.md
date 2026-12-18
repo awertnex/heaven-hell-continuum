@@ -26,14 +26,11 @@ zip | [v0.6.0-beta-linux-x86_64.zip](https://github.com/awertnex/heaven-hell-con
 
 ## Dependencies (already bundled)
 
-- [buildtool v1.9.0](https://github.com/awertnex/buildtool): build tool used to build the game
-- [fossil_engine v0.25.0-beta](https://github.com/awertnex/fossil_engine): engine that originated from this game, now is standalone
+- [buildtool v1.11.2](https://github.com/awertnex/buildtool): build tool used to build the game
+- [fossil_engine v0.28.1-beta](https://github.com/awertnex/fossil_engine): engine that originated from this game, now is standalone
 - [glfw v3.4](https://github.com/glfw/glfw/releases): platform-independent windowing (headers modified)
-- [glad v0.1.36](https://github.com/dav1dde/glad-web): OpenGL function loader (modified)
+- [glad v2.0.8](https://github.com/dav1dde/glad-web): OpenGL function loader (modified)
     - extension: GL_ARB_bindless_texture
-- [stb_image.h v2.30](https://github.com/nothings/stb/blob/master/stb_image.h): for loading image data (modified)
-- [stb_image_write.h v1.26](https://github.com/nothings/stb/blob/master/stb_image_write.h): for writing images (modified, unused)
-- [stb_truetype.h v1.26](https://github.com/nothings/stb/blob/master/stb_truetype.h): for loading font data (modified)
 - [dejavu-fonts v2.37](https://github.com/dejavu-fonts/dejavu-fonts): font of choice (modified)
     - dejavu_sans_ansi.ttf (subset: U+0000-00ff)
     - dejavu_sans_bold_ansi.ttf (subset: U+0000-00ff)

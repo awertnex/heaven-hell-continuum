@@ -24,8 +24,9 @@
 #ifndef FSL_API_H
 #define FSL_API_H
 
-#if defined(_WIN32) || defined(_WIN64) || defined(__CYGWIN__) || defined(__MINGW32__)
-#   define FSL_PLATFORM_WIN
+#include "platform.h"
+
+#if FSL_PLATFORM_WIN
 #   define FSL_PLATFORM             "windows"
 #   define FSL_FILE_NAME_LIB        "fossil.dll"
 #   define FSL_EXE                  ".exe"
@@ -35,12 +36,10 @@
 #   define fsl_mkdir(name)          mkdir(name)
 #   define fsl_stat(name, st)       stat(name, st)
 #   define fsl_chmod(name, n)       chmod(name, n)
-#elif defined(__linux__) || defined(__linux)
+#elif FSL_PLATFORM_LINUX
 #   ifndef _GNU_SOURCE
 #       define _GNU_SOURCE
 #   endif /* _GNU_SOURCE */
-
-#   define FSL_PLATFORM_LINUX
 #   define FSL_PLATFORM             "linux"
 #   define FSL_FILE_NAME_LIB        "libfossil.so"
 #   define FSL_EXE                  ""
@@ -50,16 +49,16 @@
 #   define fsl_mkdir(name)          mkdir(name, 0755)
 #   define fsl_stat(name, st)       lstat(name, st)
 #   define fsl_chmod(name, n)       lchmod(name, n)
-#endif /* FSL_PLATFORM */
-
-#if defined(FSL_PLATFORM_WIN)
-#   define FSLAPI __declspec(dllexport) extern
 #else
-#   define FSLAPI __attribute__((visibility("default"))) extern
+#   error "Unknown Platform"
 #endif /* FSL_PLATFORM */
 
-#ifndef FSLAPI
+#if FSL_PLATFORM_WIN
+#   define FSLAPI __declspec(dllexport) extern
+#elif FSL_PLATFORM_LINUX
+#   define FSLAPI __attribute__((visibility("default"))) extern
+#else
 #   define FSLAPI
-#endif /* FSLAPI */
+#endif /* FSL_API */
 
 #endif /* FSL_API_H */

@@ -378,8 +378,8 @@ static void chunk_debug_container_gizmo_click_func(fsl_ui_event event, void *dat
 
     if (core.debug.chunk_gizmo_legend)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Gizmo Legend On\n");
+                "Chunk Gizmo Legend On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Gizmo Legend Off\n");
+                "Chunk Gizmo Legend Off");
 }

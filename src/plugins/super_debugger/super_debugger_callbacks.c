@@ -58,10 +58,10 @@ void super_debugger_button_click_func_toggle_logger(fsl_ui_event event, void *da
 
     if (core.debug.logger)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Logger Panel On\n");
+                "Logger Panel On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Logger Panel Off\n");
+                "Logger Panel Off");
 }
 
 void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, void *data)
@@ -75,10 +75,10 @@ void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, vo
 
     if (core.debug.trans_blocks)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Transparent Blocks On\n");
+                "Transparent Blocks On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Transparent Blocks Off\n");
+                "Transparent Blocks Off");
 }
 
 void super_debugger_button_click_func_toggle_bounding_boxes(fsl_ui_event event, void *data)
@@ -89,10 +89,10 @@ void super_debugger_button_click_func_toggle_bounding_boxes(fsl_ui_event event, 
 
     if (core.debug.bounding_boxes)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Bounding Boxes On\n");
+                "Bounding Boxes On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Bounding Boxes Off\n");
+                "Bounding Boxes Off");
 }
 
 void super_debugger_button_click_func_toggle_chunk_bounds(fsl_ui_event event, void *data)
@@ -106,10 +106,10 @@ void super_debugger_button_click_func_toggle_chunk_bounds(fsl_ui_event event, vo
 
     if (core.debug.chunk_bounds)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Boundaries On\n");
+                "Chunk Boundaries On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Boundaries Off\n");
+                "Chunk Boundaries Off");
 }
 
 void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, void *data)
@@ -123,12 +123,12 @@ void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, voi
 
     if (core.debug.chunk_gizmo)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Gizmo On\n");
+                "Chunk Gizmo On");
     else
     {
         core.debug.chunk_gizmo_legend = 0;
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Gizmo Off\n");
+                "Chunk Gizmo Off");
     }
 }
 
@@ -143,10 +143,10 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(fsl_ui_e
 
     if (core.debug.chunk_scheduler_visualizer)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Scheduler Visualizer On\n");
+                "Chunk Scheduler Visualizer On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Scheduler Visualizer Off\n");
+                "Chunk Scheduler Visualizer Off");
 }
 
 void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *data)
@@ -164,10 +164,10 @@ void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *d
 
     if (shader_err == FSL_ERR_SUCCESS)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Shaders Reloaded!\n");
+                "Shaders Reloaded!");
     else
         LOGERROR(shader_err, FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Failed to Reload Shaders\n");
+                "Failed to Reload Shaders");
 }
 
 void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, void *data)
@@ -180,5 +180,5 @@ void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, v
     core.debug.chunk_draw_version = (core.debug.chunk_draw_version + 1) % 3;
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Chunk Renderer Version Set to: %u\n", core.debug.chunk_draw_version));
+            fsl_logger_stringf("Chunk Renderer Version Set to: %u", core.debug.chunk_draw_version));
 }

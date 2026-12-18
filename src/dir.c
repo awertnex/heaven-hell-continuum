@@ -44,7 +44,7 @@ u32 game_init(void)
     snprintf(DIR_WORLD[DIR_WORLD_PLAYER], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_PLAYERS);
 
     LOGTRACE(FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Checking/Building Main Directories '%s'..\n", FSL_SESSION.bin_root));
+            fsl_logger_stringf("Checking/Building Main Directories '%s'..", FSL_SESSION.bin_root));
 
     for (i = 0; i < DIR_ROOT_COUNT; ++i)
     {
@@ -57,7 +57,7 @@ u32 game_init(void)
     }
 
     LOGTRACE(FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Main Directory Created '%s'\n", FSL_SESSION.bin_root));
+            fsl_logger_stringf("Main Directory Created '%s'", FSL_SESSION.bin_root));
 
     render = fsl_render_get();
 

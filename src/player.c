@@ -694,10 +694,10 @@ void player_toggle_cinematic_motion(hhc_player *p)
 
     if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Cinematic Motion Toggled On\n");
+                "Cinematic Motion Toggled On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Cinematic Motion Toggled Off\n");
+                "Cinematic Motion Toggled Off");
 
     if (p->flag & FLAG_PLAYER_FLYING)
     {
@@ -732,7 +732,7 @@ void player_kill(hhc_player *p)
     player_spawn(p, TRUE);
 
     LOGINFO(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("%s %s\n", p->name, get_death_str(p)));
+            fsl_logger_stringf("%s %s", p->name, get_death_str(p)));
 }
 
 str *get_death_str(hhc_player *p)

@@ -29,6 +29,7 @@
 #include "diagnostics.h"
 #include "engine_info.h"
 #include "limits.h"
+#include "platform.h"
 #include "session.h"
 #include "types.h"
 

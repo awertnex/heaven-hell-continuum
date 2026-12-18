@@ -1,4 +1,4 @@
-# Fossil Engine - v0.27.1-beta
+# Fossil Engine - v0.28.1-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
@@ -29,10 +29,12 @@ see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyA
 ## Engine Modules
 - `common/`: most important module, has common definitions, base data types,
   error codes and API control.
+- `debug/`: assertions and static assertions.
 - `external/`: engine's external dependencies.
 - `file_io/`: file i/o, creating, copying, moving files/directories and
 - `process/`: executing external commands and general process management.
 - `time/`: time functions, get time, delta time, limit framerate.
+- `serialization/`: writing data to and reading data from byte buffers.
 - `string/`: string handling, token-searching and basic hashing algorithms.
 - `math/`: math functions, perlin noise functions and some RNG stuff.
 - `logger/`: engine's logging system, prints to the command line and an

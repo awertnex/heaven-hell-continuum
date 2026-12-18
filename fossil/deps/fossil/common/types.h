@@ -22,35 +22,64 @@
 #ifndef FSL_TYPES_H
 #define FSL_TYPES_H
 
-#include <stdint.h>
+#include "platform.h"
+
+#include "../debug/debug_static_assert.h"
+
+#include <float.h>
+
+#if FSL_PLATFORM_WIN
+typedef unsigned long long fsl_u64;
+typedef signed long long fsl_i64;
+#elif FSL_PLATFORM_LINUX
+typedef unsigned long fsl_u64;
+typedef signed long fsl_i64;
+#endif /* FSL_PLATFORM */
+
+#define FSL_NULL ((void*)0)
 
 #ifndef TRUE
-#   define TRUE     1
+#   define TRUE 1
 #endif /* TRUE */
 
 #ifndef FALSE
-#   define FALSE    0
+#   define FALSE 0
 #endif /* FALSE */
 
 /* ---- data types ---------------------------------------------------------- */
 
-typedef uint8_t     u8;
-typedef uint16_t    u16;
-typedef uint32_t    u32;
-typedef uint64_t    u64;
+typedef unsigned char       u8;
+typedef unsigned short      u16;
+typedef unsigned int        u32;
+typedef fsl_u64             u64;
+typedef signed char         i8;
+typedef signed short        i16;
+typedef signed int          i32;
+typedef fsl_i64             i64;
+typedef float               f32;
+typedef double              f64;
+typedef char                str;
+typedef u8                  b8;
+typedef u32                 b32;
 
-typedef int8_t      i8;
-typedef int16_t     i16;
-typedef int32_t     i32;
-typedef int64_t     i64;
+FSL_STATIC_ASSERT(sizeof(u8) == 1, expected_u8_to_be_1_byte);
+FSL_STATIC_ASSERT(sizeof(u16) == 2, expected_u16_to_be_2_bytes);
+FSL_STATIC_ASSERT(sizeof(u32) == 4, expected_u32_to_be_4_bytes);
+FSL_STATIC_ASSERT(sizeof(u64) == 8, expected_u64_to_be_8_bytes);
+FSL_STATIC_ASSERT(sizeof(i8) == 1, expected_i8_to_be_1_byte);
+FSL_STATIC_ASSERT(sizeof(i16) == 2, expected_i16_to_be_2_bytes);
+FSL_STATIC_ASSERT(sizeof(i32) == 4, expected_i32_to_be_4_bytes);
+FSL_STATIC_ASSERT(sizeof(i64) == 8, expected_i64_to_be_8_bytes);
+FSL_STATIC_ASSERT(sizeof(f32) == 4, expected_f32_to_be_4_bytes);
+FSL_STATIC_ASSERT(sizeof(f64) == 8, expected_f64_to_be_8_bytes);
+FSL_STATIC_ASSERT(sizeof(b8) == 1, expected_b8_to_be_1_byte);
+FSL_STATIC_ASSERT(sizeof(b32) == 4, expected_b32_to_be_4_bytes);
 
-typedef float       f32;
-typedef double      f64;
-
-typedef char        str;
-
-typedef uint8_t     b8;
-typedef uint32_t    b32;
+/*  ensure 'IEEE 754' floating point standard */
+FSL_STATIC_ASSERT(FLT_RADIX == 2, expected_f32_to_be_binary);
+FSL_STATIC_ASSERT(FLT_MANT_DIG == 24, expected_f64_to_be_binary32);
+FSL_STATIC_ASSERT(DBL_MANT_DIG == 53, dexpected_f64_to_be_binary64);
+FSL_STATIC_ASSERT(DBL_MAX_EXP == 1024, expected_f64_to_be_binary64);
 
 typedef enum fsl_data_type
 {

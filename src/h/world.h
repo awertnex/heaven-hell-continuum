@@ -69,7 +69,7 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 world_state_serialize(const hhc_world_info *world, str *file_path);
+u32 world_state_serialize(hhc_world_info *world, str *file_path);
 
 /**
  *  @brief deserialize world state from disk.

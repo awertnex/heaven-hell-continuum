@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### changed
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
-- update engine version to v0.27.1-beta.
+- update engine version to v0.28.1-beta.
 
 ## [0.6.0-beta] 2026-12-10
 
