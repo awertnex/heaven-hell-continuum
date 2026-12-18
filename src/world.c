@@ -22,12 +22,16 @@
 #include "h/dir.h"
 #include "h/main.h"
 #include "h/world.h"
+#include "h/serialization/serialization.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
 
+hhc_player *player_curr = NULL;
 hhc_world_info world_curr = {0};
+
+u64 world_state_serialize_interval = WORLD_STATE_SERIALIZE_INTERVAL;
 
 u32 world_init(str *name, u64 seed, hhc_player *p)
 {
@@ -46,6 +50,7 @@ u32 world_init(str *name, u64 seed, hhc_player *p)
 
     gui_graphs_bake();
 
+    player_curr = p;
     player_set_spawn(p, 8, 8, 8);
     player_spawn(p, TRUE);
 
@@ -160,6 +165,9 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
                 fsl_logger_stringf("Failed to Load World '%s', World Not Found", world_name));
         return *GAME_ERR;
     }
+    snprintf(world->path, FSL_PATH_CAP, "%s", str_temp);
+    fsl_slash_check(world->path);
+    fsl_slash_posix(world->path);
 
     snprintf(str_temp, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
             world_name);
@@ -170,12 +178,12 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
         if (!seed)
             seed = fsl_rand_u64(fsl_time_raw_nsec_get());
 
-        world->state.data.seed = seed;
-        world->state.data.create_time = fsl_time_raw_msec_get();
-        world->state.data.tick = seed % SET_DAY_TICKS_MAX;
-        world->state.data.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
+        world->state.seed = seed;
+        world->state.create_time = fsl_time_raw_msec_get();
+        world->state.tick = seed % SET_DAY_TICKS_MAX;
+        world->state.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
                 WORLD_DRAG_AIR, WORLD_DRAG_AIR, WORLD_DRAG_AIR, 0.0);
-        world->state.data.gravity.z = -FSL_GRAVITY;
+        world->state.gravity.z = -FSL_GRAVITY;
 
         if (world_state_serialize(world, str_temp) != FSL_ERR_SUCCESS)
             goto cleanup;
@@ -195,61 +203,60 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
 cleanup:
 
     memset(world->name, 0, FSL_ID_CAP);
+    memset(world->path, 0, FSL_PATH_CAP);
     return *GAME_ERR;
 }
 
 u32 world_state_serialize(hhc_world_info *world, str *file_path)
 {
-    u32 magic = WORLD_STATE_MAGIC;
-    u32 version = WORLD_STATE_VERSION;
-    u64 mtime = 0;
+    hhc_format_head head = {0};
     u64 file_len_pos = 0;
-    u64 hash = 0;
     u64 hash_pos = 0;
     u8 *data = NULL;
     u64 cursor = 0;
     u32 err_cache = 0;
 
-    if (fsl_mem_alloc((void*)&data, sizeof(hhc_world_state),
+    head.magic = WORLD_STATE_MAGIC;
+    head.version = WORLD_STATE_VERSION;
+
+    if (fsl_mem_alloc((void*)&data, sizeof(hhc_world_state) + sizeof(hhc_format_head),
                 "world_state_serialize().data") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
-    mtime = fsl_time_raw_msec_get();
-
-    cursor += fsl_write_be_u32(data + cursor, magic);
-    cursor += fsl_write_be_u32(data + cursor, version);
-    cursor += fsl_write_be_u64(data + cursor, mtime);
+    head.mtime = fsl_time_raw_msec_get();
+    cursor += fsl_write_be_u32(data + cursor, head.magic);
+    cursor += fsl_write_be_u32(data + cursor, head.version);
+    cursor += fsl_write_be_u64(data + cursor, head.mtime);
     file_len_pos = cursor;
     cursor += 8;
     hash_pos = cursor;
     cursor += 8;
-    cursor += fsl_write_be_u64(data + cursor, world->state.data.id);
-    cursor += fsl_write_be_u32(data + cursor, world->state.data.type);
-    cursor += fsl_write_be_u64(data + cursor, world->state.data.create_time);
-    cursor += fsl_write_be_u64(data + cursor, world->state.data.tick);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.friction.x);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.friction.y);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.friction.z);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.drag.x);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.drag.y);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.drag.z);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.physics_material.bounciness);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.gravity.x);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.gravity.y);
-    cursor += fsl_write_be_f64(data + cursor, world->state.data.gravity.z);
+
+    cursor += fsl_write_be_u64(data + cursor, world->state.id);
+    cursor += fsl_write_be_u32(data + cursor, world->state.type);
+    cursor += fsl_write_be_u64(data + cursor, world->state.create_time);
+    cursor += fsl_write_be_u64(data + cursor, world->state.tick);
+    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.x);
+    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.y);
+    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.z);
+    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.x);
+    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.y);
+    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.z);
+    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.bounciness);
+    cursor += fsl_write_be_f64(data + cursor, world->state.gravity.x);
+    cursor += fsl_write_be_f64(data + cursor, world->state.gravity.y);
+    cursor += fsl_write_be_f64(data + cursor, world->state.gravity.z);
 
     fsl_write_be_u64(data + file_len_pos, cursor);
-    hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
-    fsl_write_be_u64(data + hash_pos, hash);
+    head.hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
+    fsl_write_be_u64(data + hash_pos, head.hash);
 
     if (fsl_file_write(file_path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    world->state.head.magic = magic;
-    world->state.head.version = version;
-    world->state.head.mtime = mtime;
-    world->state.head.file_len = cursor;
-    world->state.head.hash = hash;
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("World State Serialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
+    player_state_serialize(player_curr, world);
 
     fsl_mem_free((void*)&data, cursor, "world_state_serialize().data");
     *GAME_ERR = FSL_ERR_SUCCESS;
@@ -265,11 +272,7 @@ cleanup:
 
 u32 world_state_deserialize(hhc_world_info *world, str *file_path)
 {
-    u32 magic = 0;
-    u32 version = 0;
-    u64 mtime = 0;
-    u64 file_len = 0;
-    u64 hash = 0;
+    hhc_format_head head = {0};
     u8 *data = NULL;
     u64 cursor = 0;
     u64 len = 0;
@@ -279,61 +282,67 @@ u32 world_state_deserialize(hhc_world_info *world, str *file_path)
     if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
         return *GAME_ERR;
 
-    cursor += fsl_read_be_buf_u32(data + cursor, &magic, 1);
-    cursor += fsl_read_be_buf_u32(data + cursor, &version, 1);
-    cursor += fsl_read_be_buf_u64(data + cursor, &mtime, 1);
-    cursor += fsl_read_be_buf_u64(data + cursor, &file_len, 1);
-    cursor += fsl_read_be_buf_u64(data + cursor, &hash, 1);
+    cursor += fsl_read_be_buf_u32(data + cursor, &head.magic, 1);
+    cursor += fsl_read_be_buf_u32(data + cursor, &head.version, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &head.mtime, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &head.file_len, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &head.hash, 1);
 
-    if (magic != WORLD_STATE_MAGIC)
+    if (head.magic != WORLD_STATE_MAGIC)
     {
-        LOGERROR(HHC_ERR_WORLD_STATE_FORMAT_UNKNOWN,
+        LOGERROR(HHC_ERR_STATE_FORMAT_UNKNOWN,
                 FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Failed to Deserialize World State '%s', Format Unknown", world->name));
         goto cleanup;
     }
 
-    if (hash != fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN))
+    if (head.version > WORLD_STATE_VERSION)
     {
-        LOGERROR(HHC_ERR_WORLD_STATE_FORMAT_CORRUPT,
+        LOGERROR(HHC_ERR_STATE_VERSION_UNKNOWN,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                fsl_logger_stringf("Failed to Deserialize World State '%s', Format Version Bigger than Current Supported Version", world->name));
+        goto cleanup;
+    }
+
+    if (head.hash != fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN))
+    {
+        LOGERROR(HHC_ERR_STATE_FORMAT_CORRUPT,
                 FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Failed to Deserialize World State '%s', Format Corrupted", world->name));
         goto cleanup;
     }
 
-    switch (version)
+    switch (head.version)
     {
         case WORLD_STATE_VERSION_1:
-            world->state.head.magic = magic;
-            world->state.head.version = version;
-            world->state.head.mtime = mtime;
-            world->state.head.file_len = file_len;
-            world->state.head.hash = hash;
-            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.data.id, 1);
-            cursor += fsl_read_be_buf_u32(data + cursor, &world->state.data.type, 1);
-            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.data.create_time, 1);
-            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.data.tick, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.friction.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.friction.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.friction.z, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.drag.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.drag.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.drag.z, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.physics_material.bounciness, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.gravity.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.gravity.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.data.gravity.z, 1);
-            world->tick_start = world->state.data.tick;
-            world->days = world->state.data.tick / SET_DAY_TICKS_MAX;
+            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.id, 1);
+            cursor += fsl_read_be_buf_u32(data + cursor, &world->state.type, 1);
+            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.create_time, 1);
+            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.tick, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.bounciness, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.z, 1);
+            world->tick_start = world->state.tick;
+            world->days = world->state.tick / SET_DAY_TICKS_MAX;
             break;
 
         default:
             LOGERROR(FSL_FLAG_LOG_NO_VERBOSE,
-                    HHC_ERR_WORLD_STATE_VERSION_UNKNOWN,
+                    HHC_ERR_STATE_VERSION_UNKNOWN,
                     fsl_logger_stringf("Failed to Deserialize World State '%s', Format Version Unknown", world->name));
             goto cleanup;
             break;
     }
+
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("World State Deserialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
 
     fsl_mem_free((void*)&data, len, "world_state_deserialize().data");
 
@@ -381,9 +390,9 @@ void world_update(hhc_player *p)
     b8 should_the_mouse_move_the_3d_camera =
         !gui_menu_id_get() && !core.flag.super_debug && !(p->flag & FLAG_PLAYER_DEAD);
 
-    world_curr.state.data.tick = world_curr.tick_start +
+    world_curr.state.tick = world_curr.tick_start +
         (u64)((f64)settings.play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
-    world_curr.days = world_curr.state.data.tick / SET_DAY_TICKS_MAX;
+    world_curr.days = world_curr.state.tick / SET_DAY_TICKS_MAX;
 
     player_update(p, 1.0 - exp(-1.0 * render->time_delta_f));
     player_camera_movement_update(p, render->mouse_delta, should_the_mouse_move_the_3d_camera);
@@ -396,4 +405,11 @@ void world_update(hhc_player *p)
 
     fsl_projection_perspective_update(p->camera_hud, &p->camera_hud.projection);
     fsl_projection_perspective_update(p->camera_ui, &p->camera_ui.projection);
+
+    if (fsl_on_time_interval(&world_state_serialize_interval,
+                WORLD_STATE_SERIALIZE_INTERVAL, render->time))
+    {
+        world_state_serialize(&world_curr,
+                fsl_stringf("%s"GAME_FILE_NAME_WORLD_STATE, world_curr.path));
+    }
 }

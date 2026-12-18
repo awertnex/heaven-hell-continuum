@@ -1,10 +1,15 @@
 #include "deps/fossil/common/config.h"
+
 #include "deps/fossil/assets/assets.h"
+#include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/vector.h"
+#include "deps/fossil/memory/memory.h"
 #include "deps/fossil/physics/collision.h"
 #include "deps/fossil/physics/transform.h"
+#include "deps/fossil/serialization/serialization.h"
+#include "deps/fossil/string/string.h"
 #include "deps/fossil/time/time.h"
 
 #include "chunking/chunking.h"
@@ -16,6 +21,8 @@
 #include "h/diagnostics.h"
 #include "h/player.h"
 #include "h/world.h"
+#include "h/serialization/file_format_player_state.h"
+#include "h/serialization/serialization.h"
 
 #include <stdio.h>
 #include <math.h>
@@ -125,7 +132,7 @@ void player_update(hhc_player *p, f64 dt)
     else
     {
         p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z =
-            world_curr.state.data.gravity.z * p->kn.mass;
+            world_curr.state.gravity.z * p->kn.mass;
         p->physics_material.drag.x = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.y = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.z = 0.0;
@@ -151,7 +158,7 @@ void player_update(hhc_player *p, f64 dt)
 
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_ENV],
             p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration,
-            &world_curr.state.data.physics_material, p->kn.mass_inv, dt);
+            &world_curr.state.physics_material, p->kn.mass_inv, dt);
 
     p->kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
     p->transform.pos.x += p->kn.velocity.x * dt;
@@ -620,6 +627,285 @@ void player_target_update(hhc_player *p)
     p->hit = block_hit_get(origin,
             start.x, start.y, start.z, end.x, end.y, end.z,
             settings.reach_distance);
+}
+
+u32 player_state_serialize(hhc_player *player, const void *world_info_struct)
+{
+    hhc_format_head head = {0};
+    const hhc_world_info *world = (const hhc_world_info *)world_info_struct;
+    str path[FSL_PATH_CAP] = {0};
+    u64 file_len_pos = 0;
+    u64 hash_pos = 0;
+    u8 *data = NULL;
+    u64 cursor = 0;
+    u32 err_cache = 0;
+    u32 i = 0;
+
+    head.magic = PLAYER_STATE_MAGIC;
+    head.version = PLAYER_STATE_VERSION;
+
+    if (fsl_mem_alloc((void*)&data, sizeof(hhc_player_state) + sizeof(hhc_format_head),
+                "player_state_serialize().data") != FSL_ERR_SUCCESS)
+        return *GAME_ERR;
+
+    snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
+            world->path, FSL_ID_CAP, player->name);
+
+    head.mtime = fsl_time_raw_msec_get();
+    cursor += fsl_write_be_u32(data + cursor, head.magic);
+    cursor += fsl_write_be_u32(data + cursor, head.version);
+    cursor += fsl_write_be_u64(data + cursor, head.mtime);
+    file_len_pos = cursor;
+    cursor += 8;
+    hash_pos = cursor;
+    cursor += 8;
+
+    cursor += fsl_write_be_u64(data + cursor, player->state.time_world_enter);
+    cursor += fsl_write_be_buf_u8(data + cursor, player->name, FSL_ID_CAP / sizeof(str));
+
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.z);
+
+    cursor += fsl_write_be_f64(data + cursor, player->state.roll.angle);
+    cursor += fsl_write_be_f64(data + cursor, player->state.pitch.angle);
+    cursor += fsl_write_be_f64(data + cursor, player->state.yaw.angle);
+
+    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.friction.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.friction.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.friction.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.drag.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.drag.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.drag.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.bounciness);
+
+    cursor += fsl_write_be_f64(data + cursor, player->state.acceleration_rate);
+
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.speed);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.mass);
+    cursor += fsl_write_be_f64(data + cursor, player->state.kn.mass_inv);
+
+    cursor += fsl_write_be_f64(data + cursor, player->state.health);
+    cursor += fsl_write_be_u32(data + cursor, player->state.camera_mode);
+
+    cursor += fsl_write_be_i32(data + cursor, player->state.ch.x);
+    cursor += fsl_write_be_i32(data + cursor, player->state.ch.y);
+    cursor += fsl_write_be_i32(data + cursor, player->state.ch.z);
+    cursor += fsl_write_be_i64(data + cursor, player->state.spawn.x);
+    cursor += fsl_write_be_i64(data + cursor, player->state.spawn.y);
+    cursor += fsl_write_be_i64(data + cursor, player->state.spawn.z);
+
+    for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
+    {
+        cursor += fsl_write_be_u32(data + cursor, player->state.hotbar_slots[i].id);
+        cursor += fsl_write_be_u32(data + cursor, player->state.hotbar_slots[i].count);
+    }
+
+    for (i = 0; i < CONTAINER_INVENTORY_SLOTS_MAX; ++i)
+    {
+        cursor += fsl_write_be_u32(data + cursor, player->state.inventory_slots[i].id);
+        cursor += fsl_write_be_u32(data + cursor, player->state.inventory_slots[i].count);
+    }
+
+    cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.z);
+    cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.x);
+    cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.y);
+    cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.z);
+
+    fsl_write_be_u64(data + file_len_pos, cursor);
+    head.hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
+    fsl_write_be_u64(data + hash_pos, head.hash);
+
+    if (fsl_file_write(path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("Player State Serialized '%s'", path));
+
+    fsl_mem_free((void*)&data, cursor, "player_state_serialize().data");
+    *GAME_ERR = FSL_ERR_SUCCESS;
+    return *GAME_ERR;
+
+cleanup:
+
+    err_cache = *GAME_ERR;
+    fsl_mem_free((void*)&data, cursor, "player_state_serialize().data");
+    *GAME_ERR = err_cache;
+    return err_cache;
+}
+
+u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
+{
+    hhc_format_head head = {0};
+    const hhc_world_info *world = (const hhc_world_info *)world_info_struct;
+    str path[FSL_PATH_CAP] = {0};
+    u8 *data = NULL;
+    u64 cursor = 0;
+    u64 len = 0;
+    u32 err_cache = 0;
+    u32 i = 0;
+
+    snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
+            world->path, FSL_ID_CAP, player->name);
+
+    len = fsl_file_contents_get(path, (void*)&data, FALSE);
+    if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
+        return *GAME_ERR;
+
+    cursor += fsl_read_be_buf_u32(data + cursor, &head.magic, 1);
+    cursor += fsl_read_be_buf_u32(data + cursor, &head.version, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &head.mtime, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &head.file_len, 1);
+    cursor += fsl_read_be_buf_u64(data + cursor, &head.hash, 1);
+
+    if (head.magic != PLAYER_STATE_MAGIC)
+    {
+        LOGERROR(HHC_ERR_STATE_FORMAT_UNKNOWN,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Unknown", player->name));
+        goto cleanup;
+    }
+
+    if (head.version > PLAYER_STATE_VERSION)
+    {
+        LOGERROR(HHC_ERR_STATE_VERSION_UNKNOWN,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Bigger than Current Supported Version", player->name));
+        goto cleanup;
+    }
+
+    if (head.hash != fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN))
+    {
+        LOGERROR(HHC_ERR_STATE_FORMAT_CORRUPT,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Corrupted", player->name));
+        goto cleanup;
+    }
+
+    switch (head.version)
+    {
+        case PLAYER_STATE_VERSION_1:
+            cursor += fsl_read_be_buf_u64(data + cursor, &player->state.time_world_enter, 1);
+            cursor += fsl_read_be_buf_u8(data + cursor, &player->name, FSL_ID_CAP / sizeof(str));
+
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.z, 1);
+
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.roll.angle, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.pitch.angle, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.yaw.angle, 1);
+
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.friction.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.friction.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.friction.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.drag.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.drag.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.drag.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.bounciness, 1);
+
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.acceleration_rate, 1);
+
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.speed, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.mass, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.mass_inv, 1);
+
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.health, 1);
+            cursor += fsl_read_be_buf_u32(data + cursor, &player->state.camera_mode, 1);
+
+            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.x, 1);
+            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.y, 1);
+            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.z, 1);
+            cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.x, 1);
+            cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.y, 1);
+            cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.z, 1);
+
+            for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
+            {
+                cursor += fsl_read_be_buf_u32(data + cursor, &player->state.hotbar_slots[i].id, 1);
+                cursor += fsl_read_be_buf_u32(data + cursor, &player->state.hotbar_slots[i].count, 1);
+            }
+
+            for (i = 0; i < CONTAINER_INVENTORY_SLOTS_MAX; ++i)
+            {
+                cursor += fsl_read_be_buf_u32(data + cursor, &player->state.inventory_slots[i].id, 1);
+                cursor += fsl_read_be_buf_u32(data + cursor, &player->state.inventory_slots[i].count, 1);
+            }
+
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.z, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.x, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.y, 1);
+            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.z, 1);
+            break;
+
+        default:
+            LOGERROR(FSL_FLAG_LOG_NO_VERBOSE,
+                    HHC_ERR_STATE_VERSION_UNKNOWN,
+                    fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Unknown", world->name));
+            goto cleanup;
+            break;
+    }
+
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("Player State Deserialized '%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin'", world->path, FSL_ID_CAP, player->name));
+
+    fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
+
+    *GAME_ERR = FSL_ERR_SUCCESS;
+    return *GAME_ERR;
+
+cleanup:
+
+    err_cache = *GAME_ERR;
+    fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
+    *GAME_ERR = err_cache;
+    return *GAME_ERR;
 }
 
 void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z)
