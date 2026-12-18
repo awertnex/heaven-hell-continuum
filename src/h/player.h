@@ -11,6 +11,7 @@
 
 #include "raycast.h"
 #include "container.h"
+#include "serialization/file_format_player_state.h"
 
 #define PLAYER_REACH_DISTANCE_MAX   5.0
 
@@ -102,6 +103,7 @@ enum entity_kinematics_index
 
 typedef struct hhc_player
 {
+    hhc_player_state state;
     str name[FSL_ID_CAP];           /* in-game name */
     u64 flag;                       /* enum @ref player_flag */
     fsl_transform_v3f64 transform;
@@ -203,6 +205,25 @@ fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velo
 void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mouse);
 
 void player_target_update(hhc_player *p);
+
+/**
+ *  @brief serialize player state to disk.
+ *
+ *  @param world_info_struct currently open world player is in's data.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+u32 player_state_serialize(hhc_player *player, const void *world_info_struct);
+
+/**
+ *  @brief deserialize player state from disk.
+ *
+ *  @param world_info_struct currently open world player is in's data.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+u32 player_state_deserialize(hhc_player *player, const void *world_info_struct);
+
 void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z);
 void player_set_block(hhc_player *p, i64 x, i64 y, i64 z);
 

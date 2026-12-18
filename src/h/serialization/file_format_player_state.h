@@ -1,0 +1,50 @@
+#ifndef HHC_FILE_FORMAT_PLAYER_STATE_H
+#define HHC_FILE_FORMAT_PLAYER_STATE_H
+
+#include "deps/fossil/common/types.h"
+#include "deps/fossil/common/limits.h"
+
+#include "deps/fossil/math/trigonometry.h"
+#include "deps/fossil/physics/physics_types.h"
+#include "deps/fossil/physics/collision.h"
+
+#include "../container.h"
+
+#define PLAYER_STATE_MAGIC 0xfb02a1cd
+
+/* file format is in big-endian byte order */
+typedef struct hhc_player_state_v1 hhc_player_state;
+typedef struct hhc_player_state_v1 hhc_player_state_v1;
+
+enum player_state_version_index
+{
+    PLAYER_STATE_VERSION_NONE,
+
+    /* first version */
+    PLAYER_STATE_VERSION_1,
+    PLAYER_STATE_VERSION_MAX
+}; /* player_state_version_index */
+
+#define PLAYER_STATE_VERSION (PLAYER_STATE_VERSION_MAX - 1)
+
+struct hhc_player_state_v1
+{
+    u64 time_world_enter; /* time player entered world, in milliseconds */
+    str name[FSL_ID_CAP];
+    fsl_transform_v3f64 transform;
+    angle_f64 roll;
+    angle_f64 pitch;
+    angle_f64 yaw;
+    fsl_physics_material physics_material;
+    f64 acceleration_rate;
+    fsl_kinematics kn;
+    f64 health;
+    u32 camera_mode;
+    v3i32 ch;
+    v3i64 spawn;
+    hhc_container_slot hotbar_slots[CONTAINER_HOTBAR_SLOTS_MAX];
+    hhc_container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
+    fsl_bounding_box bbox;
+}; /* hhc_player_state_v1 */
+
+#endif /* HHC_FILE_FORMAT_PLAYER_STATE_H */
