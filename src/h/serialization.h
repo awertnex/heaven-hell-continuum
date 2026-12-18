@@ -22,6 +22,7 @@ typedef struct hhc_format_head
 
 /* ---- section: world save data -------------------------------------------- */
 
+/* file format is in big-endian byte order */
 typedef struct hhc_world_state      hhc_world_state;
 typedef struct hhc_world_state_v1   hhc_world_state_v1;
 
@@ -55,6 +56,7 @@ struct hhc_world_state
 
 /* ---- section: player save data ------------------------------------------- */
 
+/* file format is in big-endian byte order */
 typedef struct hhc_player_state     hhc_player_state;
 typedef struct hhc_player_state_v1  hhc_player_state_v1;
 
