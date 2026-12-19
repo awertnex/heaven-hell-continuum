@@ -658,6 +658,7 @@ static u32 world_state_deserialize(const str *path)
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.x, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.y, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.z, 1);
+            world->play_time = world_play_time_get();
             world->tick_start = world->state.tick -
                 (u64)((f64)world->play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
             world->days = world->state.tick / SET_DAY_TICKS_MAX;
