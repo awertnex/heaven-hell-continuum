@@ -22,11 +22,12 @@
 #include "h/dir.h"
 #include "h/main.h"
 #include "h/world.h"
+#include "h/time_info.h"
 #include "h/serialization/serialization.h"
 
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
+#include <inttypes.h>
 
 /**
  *  @brief initialize world directory and save to disk.
@@ -70,6 +71,15 @@ static u32 world_state_serialize(const str *path);
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 static u32 world_state_deserialize(const str *path);
+
+/**
+ *  @brief get world play time.
+ *
+ *  @internal
+ *
+ *  @return time played in world unpaused.
+ */
+static hhc_time_info world_play_time_get(void);
 
 /**
  *  @internal
@@ -138,6 +148,9 @@ struct /* world_core */
 
         b8 world_exit;
     } request;
+
+    /* chunks generated required for the world to load, this is an accumulator */
+    u32 chunks_mandatory;
 
 } world_core = {0};
 
@@ -224,6 +237,11 @@ void request_world_load(const str *name, u64 seed, hhc_player *player)
 void request_world_exit(void)
 {
     world_core.request.world_exit = TRUE;
+}
+
+void world_notify_chunk_dump(void)
+{
+    world_core.chunks_mandatory = 0;
 }
 
 static u32 world_load_request_respond(void)
@@ -314,6 +332,44 @@ void world_update(void)
     world_status_func[world_curr.status]();
 }
 
+static hhc_time_info world_play_time_get(void)
+{
+    hhc_time_info info = {0};
+    static b8 pause_last = FALSE;
+    static u64 pause_start = 0;
+    static u64 pause_time = 0;
+
+    if (core.flag.paused && !pause_last)
+    {
+        pause_last = TRUE;
+        pause_start = render->time;
+    }
+
+    if (!core.flag.paused && pause_last)
+    {
+        pause_last = FALSE;
+        pause_time += render->time - pause_start;
+        pause_start = 0;
+    }
+
+    info.time = (render->time - pause_time);
+    if (core.flag.paused)
+        info.time -= (render->time - pause_start);
+
+    info.hours = (((u64)(info.time * FSL_NSEC2SEC) / 60) % 60) / 60;
+    info.minutes = ((u64)(info.time * FSL_NSEC2SEC) / 60) % 60;
+    info.seconds = (u64)(info.time * FSL_NSEC2SEC) % 60;
+    info.milliseconds = (u64)(info.time * FSL_USEC2SEC) % 1000;
+    snprintf(info.str_time, FSL_TIME_STRING_MAX,
+            "%03"PRIu64":%02"PRIu64":%02"PRIu64":%03"PRIu64"",
+            info.hours,
+            info.minutes,
+            info.seconds,
+            info.milliseconds);
+
+    return info;
+}
+
 static u32 world_idle_func(void)
 {
     if (world_core.request.world_load.requested)
@@ -330,16 +386,6 @@ static u32 world_load_func(void)
     if (core.flag.world_loaded)
         goto cleanup;
 
-    if (!player_curr)
-    {
-        world_curr.status = STATUS_WORLD_EXITING;
-
-        LOGERROR(HHC_ERR_NO_WORLD_PLAYER,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Load World '%s', No World Player Registered", world_curr.name));
-        return *GAME_ERR;
-    }
-
     player_state_deserialize(player_curr, &world_curr);
     if (!player_curr->state.time_world_enter)
     {
@@ -351,10 +397,7 @@ static u32 world_load_func(void)
         goto cleanup;
 
     gui_graphs_bake();
-    gui_request_menu_open(MENU_ID_WORLD_LOAD);
-
-    core.flag.hud = TRUE;
-    core.flag.world_loaded = TRUE;
+    gui_request_menu_open(MENU_ID_WORLD_LOAD, FALSE);
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World Loaded '%s'", world_curr.name));
@@ -367,29 +410,28 @@ cleanup:
 
 static u32 world_generate_mandatory_chunks_func(void)
 {
-    static u32 chunk_count = 0;
     u32 limit = 0;
 
     if (!MODE_INTERNAL_LOAD_CHUNKS)
-    {
-        world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
-        return *GAME_ERR;
-    }
+        goto cleanup;
 
-    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance - 1],
-            0, chunk_order.len[8]);
+    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance - 1], 0, chunk_order.len[8]);
+
+    if (world_core.chunks_mandatory >= limit)
+        goto cleanup;
 
     settings.frame_budget = CHUNK_WORK_BUDGET_CRITICAL;
-    chunk_count += chunking_update(player_curr->state.ch,
+    world_core.chunks_mandatory += chunking_update(player_curr->state.ch,
             &player_curr->state.ch_delta, player_curr->hit);
 
-    if (chunk_count >= limit)
-    {
-        world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
-        chunk_count = 0;
-        settings.frame_budget = CHUNK_WORK_BUDGET_DEFAULT;
-    }
+    return *GAME_ERR;
 
+cleanup:
+
+    core.flag.hud = TRUE;
+    core.flag.world_loaded = TRUE;
+    settings.frame_budget = CHUNK_WORK_BUDGET_DEFAULT;
+    world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
     return *GAME_ERR;
 }
 
@@ -414,7 +456,7 @@ static u32 world_enter_func(void)
     if (!core.flag.world_entered)
     {
         core.flag.world_entered = TRUE;
-        gui_request_menu_open(MENU_ID_NONE);
+        gui_request_menu_open(MENU_ID_NONE, TRUE);
     }
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
@@ -439,10 +481,11 @@ static u32 world_update_func(void)
     }
 
     world_curr.state.tick = world_curr.tick_start +
-        (u64)((f64)settings.play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
+        (u64)((f64)world_curr.play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
     world_curr.hour = (world_curr.state.tick % SET_DAY_TICKS_MAX) / 1000;
     world_curr.minute = ((world_curr.state.tick * 60) / 1000) % 60;
     world_curr.days = world_curr.state.tick / SET_DAY_TICKS_MAX;
+    world_curr.play_time = world_play_time_get();
 
     player_update(player_curr, time_delta_get());
     player_camera_movement_update(player_curr, render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
@@ -480,7 +523,7 @@ static u32 world_exit_func(void)
     core.debug.chunk_gizmo_legend = FALSE;
     core.debug.chunk_scheduler_visualizer = FALSE;
 
-    gui_request_menu_open(MENU_ID_TITLE);
+    gui_request_menu_open(MENU_ID_TITLE, TRUE);
     world_curr.status = STATUS_WORLD_IDLE;
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World Exited '%s'", world_curr.name));
@@ -519,6 +562,7 @@ static u32 world_state_serialize(const str *path)
     cursor += fsl_write_be_u64(data + cursor, world->state.id);
     cursor += fsl_write_be_u32(data + cursor, world->state.type);
     cursor += fsl_write_be_u64(data + cursor, world->state.create_time);
+    cursor += fsl_write_be_u64(data + cursor, world->state.play_time);
     cursor += fsl_write_be_u64(data + cursor, world->state.tick);
     cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.x);
     cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.y);
@@ -538,7 +582,7 @@ static u32 world_state_serialize(const str *path)
     if (fsl_file_write(path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World State Serialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
 
     fsl_mem_free((void*)&data, cursor, "world_state_serialize().data");
@@ -602,6 +646,7 @@ static u32 world_state_deserialize(const str *path)
             cursor += fsl_read_be_buf_u64(data + cursor, &world->state.id, 1);
             cursor += fsl_read_be_buf_u32(data + cursor, &world->state.type, 1);
             cursor += fsl_read_be_buf_u64(data + cursor, &world->state.create_time, 1);
+            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.play_time, 1);
             cursor += fsl_read_be_buf_u64(data + cursor, &world->state.tick, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.x, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.y, 1);
@@ -614,7 +659,7 @@ static u32 world_state_deserialize(const str *path)
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.y, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.z, 1);
             world->tick_start = world->state.tick -
-                (u64)((f64)settings.play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
+                (u64)((f64)world->play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
             world->days = world->state.tick / SET_DAY_TICKS_MAX;
             break;
 
@@ -626,7 +671,7 @@ static u32 world_state_deserialize(const str *path)
             break;
     }
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World State Deserialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
 
     fsl_mem_free((void*)&data, len, "world_state_deserialize().data");

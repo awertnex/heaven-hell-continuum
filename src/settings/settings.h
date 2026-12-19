@@ -5,8 +5,6 @@
 
 #include "../chunking/chunk_work.h"
 
-#include "../h/time_info.h"
-
 typedef struct hhc_setting_handle_header
 {
     u32 id; /* setting unique ID */
@@ -60,7 +58,6 @@ typedef struct hhc_settings
     f32 gui_scale;
     f32 font_size;
     u64 target_fps; /* in nanoseconds */
-    hhc_time_info play_time;
 
     /* ---- graphics -------------------------------------------------------- */
 

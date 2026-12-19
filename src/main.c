@@ -978,10 +978,8 @@ int main(int argc, char **argv)
 
     /* ---- main loop ------------------------------------------------------- */
 
-#if MODE_INTERNAL_SKIP_TITLE_MENU
-    gui_menu_open_request_respond();
-    gui_request_menu_open(MENU_ID_WORLD_LOAD);
-#endif /* MODE_INTERNAL_SKIP_TITLE_MENU */
+    if (MODE_INTERNAL_SKIP_TITLE_MENU)
+        main_request_world_load("Poop Consistency Tester", 0);
 
     while (fsl_engine_is_running(&callback_framebuffer_size))
     {
@@ -1003,6 +1001,6 @@ cleanup:
     assets_free();
     chunking_free();
     fsl_engine_close();
-    printf("Time Played: %s\n", settings.play_time.str_time);
+    printf("Time Played: %s\n", world_curr.play_time.str_time);
     return *GAME_ERR;
 }

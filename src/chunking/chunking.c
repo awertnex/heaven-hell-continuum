@@ -1382,6 +1382,7 @@ static void chunk_buf_dump_internal(void)
     }
 
     chunk_buf.cursor = 0;
+    world_notify_chunk_dump();
 }
 
 static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta)

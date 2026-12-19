@@ -38,4 +38,4 @@ Key Binding Defaults:
     Pause:                              Escape
     Command Line:                       Slash
 
-    Toggle Super Debug:                 Tab
+    Toggle Super Debug:                 Grave Accent (`)

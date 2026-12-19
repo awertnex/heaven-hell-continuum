@@ -99,7 +99,6 @@ enum entity_kinematics_index
 {
     ENTITY_KINEMATICS_CONTROL,
     ENTITY_KINEMATICS_CONTROL_FLY,
-    ENTITY_KINEMATICS_CONTROL_FLY_FAST,
     ENTITY_KINEMATICS_ENV,
     ENTITY_KINEMATICS_COUNT
 }; /* entity_kinematica_index */
@@ -114,7 +113,10 @@ typedef struct hhc_player
     fsl_mesh mesh;
 
     fsl_physics_material physics_material;
+    fsl_physics_material physics_material_fly;
+    fsl_physics_material physics_material_fly_natural;
     fsl_physics_force force;        /* raw input signal */
+    fsl_physics_force force_fly;    /* raw input signal when flying */
     fsl_kinematics kn_forces[ENTITY_KINEMATICS_COUNT]; /* forces kinematics */
     f64 acceleration_rate;
     fsl_collision_info collision_info;

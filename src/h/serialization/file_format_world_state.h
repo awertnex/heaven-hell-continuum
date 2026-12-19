@@ -28,6 +28,7 @@ struct hhc_world_state_v1
     u32 type; /* gamemode set at world creation */
     u64 seed;
     u64 create_time; /* world creation time, in milliseconds */
+    u64 play_time; /* time played in world unpaused, in milliseconds */
     u64 tick;
 
     fsl_physics_material physics_material;

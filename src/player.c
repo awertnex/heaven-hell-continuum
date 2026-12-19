@@ -56,7 +56,15 @@ u32 player_init(hhc_player *p, const str *name)
     p->state.transform.scale.y = 1.0;
     p->state.transform.scale.z = 1.0;
     p->eye_height = PLAYER_EYE_HEIGHT;
+
     fsl_kinematics_mass_set(&p->state.kn, 4.0);
+    p->physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
+            PLAYER_DRAG_DEFAULT, PLAYER_DRAG_DEFAULT, 0.0, 0.0);
+    p->physics_material_fly = fsl_physics_material_init(0.0, 0.0, 0.0,
+            PLAYER_DRAG_FLYING, PLAYER_DRAG_FLYING, PLAYER_DRAG_FLYING_V, 0.0);
+    p->physics_material_fly_natural = fsl_physics_material_init(0.0, 0.0, 0.0,
+            PLAYER_DRAG_FLY_NATURAL, PLAYER_DRAG_FLY_NATURAL, PLAYER_DRAG_FLY_NATURAL, 0.0);
+
     p->camera_distance = SET_CAMERA_DISTANCE_MAX;
     p->state.camera_mode = PLAYER_CAMERA_MODE_1ST_PERSON;
 
@@ -96,6 +104,10 @@ u32 player_init(hhc_player *p, const str *name)
 
 void player_update(hhc_player *p, f64 dt)
 {
+    fsl_physics_force *force = &p->force;
+    fsl_physics_material *material = &p->physics_material;
+    fsl_physics_material *material_fly = &p->physics_material_fly;
+
     p->state.flag &= ~FLAG_PLAYER_CAN_JUMP;
     p->acceleration_rate = PLAYER_ACCELERATION_WALK;
     p->camera.fovy = settings.fov;
@@ -104,21 +116,16 @@ void player_update(hhc_player *p, f64 dt)
 
     if (p->state.flag & FLAG_PLAYER_FLYING)
     {
+        force = &p->force_fly;
+        material = &p->physics_material_fly;
         p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z = 0.0;
         p->kn_forces[ENTITY_KINEMATICS_ENV].velocity.z = 0.0;
         p->acceleration_rate = PLAYER_ACCELERATION_FLY;
 
         if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
         {
-            p->physics_material.drag.x = PLAYER_DRAG_FLY_NATURAL;
-            p->physics_material.drag.y = PLAYER_DRAG_FLY_NATURAL;
-            p->physics_material.drag.z = PLAYER_DRAG_FLY_NATURAL;
-        }
-        else
-        {
-            p->physics_material.drag.x = PLAYER_DRAG_FLYING;
-            p->physics_material.drag.y = PLAYER_DRAG_FLYING;
-            p->physics_material.drag.z = PLAYER_DRAG_FLYING_V;
+            material = &p->physics_material_fly_natural;
+            material_fly = &p->physics_material_fly_natural;
         }
 
         p->camera.fovy += 10.0f;
@@ -133,9 +140,6 @@ void player_update(hhc_player *p, f64 dt)
     {
         p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z =
             world_curr.state.gravity.z * p->state.kn.mass;
-        p->physics_material.drag.x = PLAYER_DRAG_DEFAULT;
-        p->physics_material.drag.y = PLAYER_DRAG_DEFAULT;
-        p->physics_material.drag.z = 0.0;
 
         if (p->state.flag & FLAG_PLAYER_SNEAKING)
             p->acceleration_rate = PLAYER_ACCELERATION_SNEAK;
@@ -149,13 +153,14 @@ void player_update(hhc_player *p, f64 dt)
     if (p->state.flag & FLAG_PLAYER_ZOOMER && p->camera.zoom)
         p->camera.fovy = settings.fov - p->camera.zoom;
 
-    p->force.x *= p->acceleration_rate * p->physics_material.drag.x;
-    p->force.y *= p->acceleration_rate * p->physics_material.drag.y;
-    p->force.z *= p->acceleration_rate * p->physics_material.drag.z;
+    force->x *= p->acceleration_rate * material->drag.x;
+    force->y *= p->acceleration_rate * material->drag.y;
+    force->z *= p->acceleration_rate * material->drag.z;
 
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_CONTROL], p->force,
             &p->physics_material, p->state.kn.mass_inv, dt);
-
+    fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_CONTROL_FLY], p->force_fly,
+            material_fly, p->state.kn.mass_inv, dt);
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_ENV],
             p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration,
             &world_curr.state.physics_material, p->state.kn.mass_inv, dt);
@@ -189,6 +194,7 @@ void player_collision_update(hhc_player *p, f64 dt)
     fsl_bounding_box block_box = {0};
     fsl_bounding_box collision_capsule = {0};
     i32 i = 0;
+    i32 j = 0;
     i32 x = 0;
     i32 y = 0;
     i32 z = 0;
@@ -271,10 +277,8 @@ void player_collision_update(hhc_player *p, f64 dt)
 
                         p->state.transform.pos.x += displacement.x * p->collision_info.entry_time +
                             p->collision_info.normal.x * FSL_COLLISION_EPSILON;
-
                         p->state.transform.pos.y += displacement.y * p->collision_info.entry_time +
                             p->collision_info.normal.y * FSL_COLLISION_EPSILON;
-
                         p->state.transform.pos.z += displacement.z * p->collision_info.entry_time +
                             p->collision_info.normal.z * FSL_COLLISION_EPSILON;
 
@@ -284,15 +288,17 @@ void player_collision_update(hhc_player *p, f64 dt)
                             displacement.y -= p->collision_info.dot * p->collision_info.normal.y;
                             displacement.z -= p->collision_info.dot * p->collision_info.normal.z;
 
-                            p->collision_info.dot = fsl_dot_v3f64(p->kn_forces[0].velocity, p->collision_info.normal);
-                            p->kn_forces[0].velocity.x -= p->collision_info.dot * p->collision_info.normal.x;
-                            p->kn_forces[0].velocity.y -= p->collision_info.dot * p->collision_info.normal.y;
-                            p->kn_forces[0].velocity.z -= p->collision_info.dot * p->collision_info.normal.z;
-
-                            p->collision_info.dot = fsl_dot_v3f64(p->kn_forces[1].velocity, p->collision_info.normal);
-                            p->kn_forces[1].velocity.x -= p->collision_info.dot * p->collision_info.normal.x;
-                            p->kn_forces[1].velocity.y -= p->collision_info.dot * p->collision_info.normal.y;
-                            p->kn_forces[1].velocity.z -= p->collision_info.dot * p->collision_info.normal.z;
+                            for (j = 0; j < ENTITY_KINEMATICS_COUNT; ++j)
+                            {
+                                p->collision_info.dot =
+                                    fsl_dot_v3f64(p->kn_forces[j].velocity, p->collision_info.normal);
+                                p->kn_forces[j].velocity.x -=
+                                    p->collision_info.dot * p->collision_info.normal.x;
+                                p->kn_forces[j].velocity.y -=
+                                    p->collision_info.dot * p->collision_info.normal.y;
+                                p->kn_forces[j].velocity.z -=
+                                    p->collision_info.dot * p->collision_info.normal.z;
+                            }
                         }
 
                         p->state.transform.pos.x -= displacement.x * p->collision_info.entry_time;
@@ -736,7 +742,7 @@ u32 player_state_serialize(hhc_player *player, const void *world_info_struct)
     if (fsl_file_write(path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("Player State Serialized '%s'", path));
 
     fsl_mem_free((void*)&data, cursor, "player_state_serialize().data");
@@ -880,7 +886,7 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
             break;
     }
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("Player State Deserialized '%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin'", world->path, FSL_ID_CAP, player->state.name));
 
     fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
