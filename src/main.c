@@ -990,7 +990,6 @@ int main(int argc, char **argv)
         draw_everything();
         super_debugger_draw(render->size);
 
-        printf("Time Played: %s\n", world_curr.play_time.str_time);
         fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world_curr.name);
         fsl_framerate_limit(settings.target_fps, render->time);
         settings_update();
