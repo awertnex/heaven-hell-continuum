@@ -48,35 +48,35 @@ u32 player_init(hhc_player *p, const str *name)
     if (fsl_mesh_load(&p->mesh, "Player", "player", "player.obj", GAME_DIR_NAME_MODELS) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
-    snprintf(p->name, FSL_ID_CAP, "%s", name);
+    snprintf(p->state.name, FSL_ID_CAP, "%s", name);
     p->size.x = 0.6f;
     p->size.y = 0.6f;
     p->size.z = 1.8f;
-    p->transform.scale.x = 1.0;
-    p->transform.scale.y = 1.0;
-    p->transform.scale.z = 1.0;
+    p->state.transform.scale.x = 1.0;
+    p->state.transform.scale.y = 1.0;
+    p->state.transform.scale.z = 1.0;
     p->eye_height = PLAYER_EYE_HEIGHT;
-    fsl_kinematics_mass_set(&p->kn, 4.0);
+    fsl_kinematics_mass_set(&p->state.kn, 4.0);
     p->camera_distance = SET_CAMERA_DISTANCE_MAX;
-    p->camera_mode = PLAYER_CAMERA_MODE_1ST_PERSON;
+    p->state.camera_mode = PLAYER_CAMERA_MODE_1ST_PERSON;
 
-    p->hotbar_slots[0].id = BLOCK_GRASS;
-    p->hotbar_slots[1].id = BLOCK_DIRT;
-    p->hotbar_slots[2].id = BLOCK_STONE;
-    p->hotbar_slots[3].id = BLOCK_SAND;
-    p->hotbar_slots[4].id = BLOCK_GLASS;
-    p->hotbar_slots[5].id = BLOCK_WOOD_OAK_LOG;
-    p->hotbar_slots[6].id = BLOCK_WOOD_BIRCH_LOG;
-    p->hotbar_slots[7].id = BLOCK_WOOD_CHERRY_LOG;
+    p->state.hotbar_slots[0].id = BLOCK_GRASS;
+    p->state.hotbar_slots[1].id = BLOCK_DIRT;
+    p->state.hotbar_slots[2].id = BLOCK_STONE;
+    p->state.hotbar_slots[3].id = BLOCK_SAND;
+    p->state.hotbar_slots[4].id = BLOCK_GLASS;
+    p->state.hotbar_slots[5].id = BLOCK_WOOD_OAK_LOG;
+    p->state.hotbar_slots[6].id = BLOCK_WOOD_BIRCH_LOG;
+    p->state.hotbar_slots[7].id = BLOCK_WOOD_CHERRY_LOG;
 
-    p->hotbar_slots[0].count = 1;
-    p->hotbar_slots[1].count = 1;
-    p->hotbar_slots[2].count = 1;
-    p->hotbar_slots[3].count = 1;
-    p->hotbar_slots[4].count = 1;
-    p->hotbar_slots[5].count = 1;
-    p->hotbar_slots[6].count = 1;
-    p->hotbar_slots[7].count = 1;
+    p->state.hotbar_slots[0].count = 1;
+    p->state.hotbar_slots[1].count = 3;
+    p->state.hotbar_slots[2].count = 1;
+    p->state.hotbar_slots[3].count = 1;
+    p->state.hotbar_slots[4].count = 1;
+    p->state.hotbar_slots[5].count = 1;
+    p->state.hotbar_slots[6].count = 1;
+    p->state.hotbar_slots[7].count = 1;
 
     p->camera.fovy = settings.fov;
     p->camera.fovy_smooth = 0.0f;
@@ -96,19 +96,19 @@ u32 player_init(hhc_player *p, const str *name)
 
 void player_update(hhc_player *p, f64 dt)
 {
-    p->flag &= ~FLAG_PLAYER_CAN_JUMP;
+    p->state.flag &= ~FLAG_PLAYER_CAN_JUMP;
     p->acceleration_rate = PLAYER_ACCELERATION_WALK;
     p->camera.fovy = settings.fov;
 
     /* ---- player flags ---------------------------------------------------- */
 
-    if (p->flag & FLAG_PLAYER_FLYING)
+    if (p->state.flag & FLAG_PLAYER_FLYING)
     {
         p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z = 0.0;
         p->kn_forces[ENTITY_KINEMATICS_ENV].velocity.z = 0.0;
         p->acceleration_rate = PLAYER_ACCELERATION_FLY;
 
-        if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
+        if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
         {
             p->physics_material.drag.x = PLAYER_DRAG_FLY_NATURAL;
             p->physics_material.drag.y = PLAYER_DRAG_FLY_NATURAL;
@@ -123,7 +123,7 @@ void player_update(hhc_player *p, f64 dt)
 
         p->camera.fovy += 10.0f;
 
-        if (p->flag & FLAG_PLAYER_SPRINTING)
+        if (p->state.flag & FLAG_PLAYER_SPRINTING)
         {
             p->acceleration_rate = PLAYER_ACCELERATION_FLY_FAST;
             p->camera.fovy += 10.0f;
@@ -132,21 +132,21 @@ void player_update(hhc_player *p, f64 dt)
     else
     {
         p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration.z =
-            world_curr.state.gravity.z * p->kn.mass;
+            world_curr.state.gravity.z * p->state.kn.mass;
         p->physics_material.drag.x = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.y = PLAYER_DRAG_DEFAULT;
         p->physics_material.drag.z = 0.0;
 
-        if (p->flag & FLAG_PLAYER_SNEAKING)
+        if (p->state.flag & FLAG_PLAYER_SNEAKING)
             p->acceleration_rate = PLAYER_ACCELERATION_SNEAK;
-        else if (p->flag & FLAG_PLAYER_SPRINTING)
+        else if (p->state.flag & FLAG_PLAYER_SPRINTING)
         {
             p->acceleration_rate = PLAYER_ACCELERATION_SPRINT;
             p->camera.fovy += 5.0f;
         }
     }
 
-    if (p->flag & FLAG_PLAYER_ZOOMER && p->camera.zoom)
+    if (p->state.flag & FLAG_PLAYER_ZOOMER && p->camera.zoom)
         p->camera.fovy = settings.fov - p->camera.zoom;
 
     p->force.x *= p->acceleration_rate * p->physics_material.drag.x;
@@ -154,20 +154,20 @@ void player_update(hhc_player *p, f64 dt)
     p->force.z *= p->acceleration_rate * p->physics_material.drag.z;
 
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_CONTROL], p->force,
-            &p->physics_material, p->kn.mass_inv, dt);
+            &p->physics_material, p->state.kn.mass_inv, dt);
 
     fsl_kinematics_update_v3f64(&p->kn_forces[ENTITY_KINEMATICS_ENV],
             p->kn_forces[ENTITY_KINEMATICS_ENV].acceleration,
-            &world_curr.state.physics_material, p->kn.mass_inv, dt);
+            &world_curr.state.physics_material, p->state.kn.mass_inv, dt);
 
-    p->kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
-    p->transform.pos.x += p->kn.velocity.x * dt;
-    p->transform.pos.y += p->kn.velocity.y * dt;
-    p->transform.pos.z += p->kn.velocity.z * dt;
+    p->state.kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
+    p->state.transform.pos.x += p->state.kn.velocity.x * dt;
+    p->state.transform.pos.y += p->state.kn.velocity.y * dt;
+    p->state.transform.pos.z += p->state.kn.velocity.z * dt;
 
-    p->kn.speed = fsl_len_v3f64(p->kn.velocity);
-    if (p->kn.speed > FSL_EPSILON)
-        p->camera.fovy += p->kn.speed * 0.03f;
+    p->state.kn.speed = fsl_len_v3f64(p->state.kn.velocity);
+    if (p->state.kn.speed > FSL_EPSILON)
+        p->camera.fovy += p->state.kn.speed * 0.03f;
     p->camera.fovy = fsl_clamp_f32(p->camera.fovy, 1.0f, SET_FOV_MAX);
     p->camera.fovy_smooth = fsl_lerp_exp_f32(p->camera.fovy_smooth, p->camera.fovy,
                 SET_LERP_SPEED_FOV_MODE, dt);
@@ -199,13 +199,13 @@ void player_collision_update(hhc_player *p, f64 dt)
     b8 resolved = TRUE;
     u32 max_axis = 0;
 
-    velocity.x = p->kn.velocity.x;
-    velocity.y = p->kn.velocity.y;
-    velocity.z = p->kn.velocity.z;
+    velocity.x = p->state.kn.velocity.x;
+    velocity.y = p->state.kn.velocity.y;
+    velocity.z = p->state.kn.velocity.z;
     displacement.x = velocity.x * dt;
     displacement.y = velocity.y * dt;
     displacement.z = velocity.z * dt;
-    collision_capsule = make_collision_capsule(p->bbox, p->ch, displacement);
+    collision_capsule = make_collision_capsule(p->state.bbox, p->state.ch, displacement);
     MIN.x = (i32)collision_capsule.pos.x;
     MIN.y = (i32)collision_capsule.pos.y;
     MIN.z = (i32)collision_capsule.pos.z;
@@ -261,21 +261,21 @@ void player_collision_update(hhc_player *p, f64 dt)
                     block_box.size.y = 1.0;
                     block_box.size.z = 1.0;
 
-                    p->collision_info = fsl_swept_aabb_get(p->bbox, block_box, displacement);
+                    p->collision_info = fsl_swept_aabb_get(p->state.bbox, block_box, displacement);
 #if 0 /* TODO: fix Swept AABB collision resolution getting stuck in blocks */
                     if (p->collision_info.hit)
 #endif /* temp disable */
-                    if (fsl_is_intersect_aabb(p->bbox, block_box))
+                    if (fsl_is_intersect_aabb(p->state.bbox, block_box))
                     {
                         /* ---- resolution ---------------------------------- */
 
-                        p->transform.pos.x += displacement.x * p->collision_info.entry_time +
+                        p->state.transform.pos.x += displacement.x * p->collision_info.entry_time +
                             p->collision_info.normal.x * FSL_COLLISION_EPSILON;
 
-                        p->transform.pos.y += displacement.y * p->collision_info.entry_time +
+                        p->state.transform.pos.y += displacement.y * p->collision_info.entry_time +
                             p->collision_info.normal.y * FSL_COLLISION_EPSILON;
 
-                        p->transform.pos.z += displacement.z * p->collision_info.entry_time +
+                        p->state.transform.pos.z += displacement.z * p->collision_info.entry_time +
                             p->collision_info.normal.z * FSL_COLLISION_EPSILON;
 
                         if (p->collision_info.slide)
@@ -295,32 +295,32 @@ void player_collision_update(hhc_player *p, f64 dt)
                             p->kn_forces[1].velocity.z -= p->collision_info.dot * p->collision_info.normal.z;
                         }
 
-                        p->transform.pos.x -= displacement.x * p->collision_info.entry_time;
-                        p->transform.pos.y -= displacement.y * p->collision_info.entry_time;
-                        p->transform.pos.z -= displacement.z * p->collision_info.entry_time;
+                        p->state.transform.pos.x -= displacement.x * p->collision_info.entry_time;
+                        p->state.transform.pos.y -= displacement.y * p->collision_info.entry_time;
+                        p->state.transform.pos.z -= displacement.z * p->collision_info.entry_time;
 
-                        p->kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
+                        p->state.kn.velocity = fsl_kinematics_velocity_get(p->kn_forces, ENTITY_KINEMATICS_COUNT);
 
                         if (p->collision_info.normal.z > 0.0)
                         {
-                            if (!(p->flag & FLAG_PLAYER_CINEMATIC_MOTION))
-                                p->flag &= ~FLAG_PLAYER_FLYING;
-                            p->flag |= FLAG_PLAYER_CAN_JUMP;
+                            if (!(p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION))
+                                p->state.flag &= ~FLAG_PLAYER_FLYING;
+                            p->state.flag |= FLAG_PLAYER_CAN_JUMP;
 
                             block_physics_material = &hhc_block_buf[GET_BLOCK_ID(*block)].physics_material;
                         }
 
                         player_bounding_box_update(p);
 
-                        speed = p->kn.speed;
-                        p->kn.speed = fsl_len_v3f64(p->kn.velocity);
+                        speed = p->state.kn.speed;
+                        p->state.kn.speed = fsl_len_v3f64(p->state.kn.velocity);
 #if MODE_INTERNAL_DIE
-                        speed -= p->kn.speed;
+                        speed -= p->state.kn.speed;
                         if (speed > PLAYER_COLLISION_DAMAGE_THRESHOLD)
                         {
-                            p->health -= speed;
+                            p->state.health -= speed;
 
-                            if (p->health <= 0.0 && !(p->flag & FLAG_PLAYER_DEAD))
+                            if (p->state.health <= 0.0 && !(p->state.flag & FLAG_PLAYER_DEAD))
                             {
                                 max_axis = fsl_max_axis_v3f64(p->collision_info.normal);
                                 if (max_axis == 1 || max_axis == 2)
@@ -348,12 +348,12 @@ void player_collision_update(hhc_player *p, f64 dt)
 
 void player_bounding_box_update(hhc_player *p)
 {
-    p->bbox.pos.x = p->transform.pos.x - p->size.x * 0.5f;
-    p->bbox.pos.y = p->transform.pos.y - p->size.y * 0.5f;
-    p->bbox.pos.z = p->transform.pos.z;
-    p->bbox.size.x = p->size.x;
-    p->bbox.size.y = p->size.y;
-    p->bbox.size.z = p->size.z;
+    p->state.bbox.pos.x = p->state.transform.pos.x - p->size.x * 0.5f;
+    p->state.bbox.pos.y = p->state.transform.pos.y - p->size.y * 0.5f;
+    p->state.bbox.pos.z = p->state.transform.pos.z;
+    p->state.bbox.size.x = p->size.x;
+    p->state.bbox.size.y = p->size.y;
+    p->state.bbox.size.z = p->size.z;
 }
 
 fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velocity)
@@ -433,74 +433,74 @@ static void player_world_overflow_update(hhc_player *p)
         (f64)(WORLD_DIAMETER_VERTICAL * CHUNK_DIAMETER)
     };
 
-    if (!fsl_is_in_bounds_v3f64(p->transform.pos, world_volume_min, world_volume_max))
+    if (!fsl_is_in_bounds_v3f64(p->state.transform.pos, world_volume_min, world_volume_max))
         player_spawn(p, FALSE);
 
     /* ---- world margin tagging -------------------------------------------- */
 
-    if (p->transform.pos.x > margin)
-        p->flag |= FLAG_PLAYER_OVERFLOW_X | FLAG_PLAYER_OVERFLOW_PX;
-    else if (p->transform.pos.x < -margin)
+    if (p->state.transform.pos.x > margin)
+        p->state.flag |= FLAG_PLAYER_OVERFLOW_X | FLAG_PLAYER_OVERFLOW_PX;
+    else if (p->state.transform.pos.x < -margin)
     {
-        p->flag |= FLAG_PLAYER_OVERFLOW_X;
-        p->flag &= ~FLAG_PLAYER_OVERFLOW_PX;
+        p->state.flag |= FLAG_PLAYER_OVERFLOW_X;
+        p->state.flag &= ~FLAG_PLAYER_OVERFLOW_PX;
     }
-    else p->flag &= ~(FLAG_PLAYER_OVERFLOW_X | FLAG_PLAYER_OVERFLOW_PX);
+    else p->state.flag &= ~(FLAG_PLAYER_OVERFLOW_X | FLAG_PLAYER_OVERFLOW_PX);
 
-    if (p->transform.pos.y > margin)
-        p->flag |= FLAG_PLAYER_OVERFLOW_Y | FLAG_PLAYER_OVERFLOW_PY;
-    else if (p->transform.pos.y < -margin)
+    if (p->state.transform.pos.y > margin)
+        p->state.flag |= FLAG_PLAYER_OVERFLOW_Y | FLAG_PLAYER_OVERFLOW_PY;
+    else if (p->state.transform.pos.y < -margin)
     {
-        p->flag |= FLAG_PLAYER_OVERFLOW_Y;
-        p->flag &= ~FLAG_PLAYER_OVERFLOW_PY;
+        p->state.flag |= FLAG_PLAYER_OVERFLOW_Y;
+        p->state.flag &= ~FLAG_PLAYER_OVERFLOW_PY;
     }
-    else p->flag &= ~(FLAG_PLAYER_OVERFLOW_Y | FLAG_PLAYER_OVERFLOW_PY);
+    else p->state.flag &= ~(FLAG_PLAYER_OVERFLOW_Y | FLAG_PLAYER_OVERFLOW_PY);
 
-    if (p->transform.pos.z > margin_v)
-        p->flag |= FLAG_PLAYER_OVERFLOW_Z | FLAG_PLAYER_OVERFLOW_PZ;
-    else if (p->transform.pos.z < -margin_v)
+    if (p->state.transform.pos.z > margin_v)
+        p->state.flag |= FLAG_PLAYER_OVERFLOW_Z | FLAG_PLAYER_OVERFLOW_PZ;
+    else if (p->state.transform.pos.z < -margin_v)
     {
-        p->flag |= FLAG_PLAYER_OVERFLOW_Z;
-        p->flag &= ~FLAG_PLAYER_OVERFLOW_PZ;
+        p->state.flag |= FLAG_PLAYER_OVERFLOW_Z;
+        p->state.flag &= ~FLAG_PLAYER_OVERFLOW_PZ;
     }
-    else p->flag &= ~(FLAG_PLAYER_OVERFLOW_Z | FLAG_PLAYER_OVERFLOW_PZ);
+    else p->state.flag &= ~(FLAG_PLAYER_OVERFLOW_Z | FLAG_PLAYER_OVERFLOW_PZ);
 
     /* ---- overflow edge teleportation ------------------------------------- */
 
-    if (p->transform.pos.x > edge)
+    if (p->state.transform.pos.x > edge)
     {
-        p->transform.pos.x -= diameter;
-        p->ch_delta.x -= WORLD_DIAMETER;
+        p->state.transform.pos.x -= diameter;
+        p->state.ch_delta.x -= WORLD_DIAMETER;
     }
-    if (p->transform.pos.x < -edge)
+    if (p->state.transform.pos.x < -edge)
     {
-        p->transform.pos.x += diameter;
-        p->ch_delta.x += WORLD_DIAMETER;
+        p->state.transform.pos.x += diameter;
+        p->state.ch_delta.x += WORLD_DIAMETER;
     }
-    if (p->transform.pos.y > edge)
+    if (p->state.transform.pos.y > edge)
     {
-        p->transform.pos.y -= diameter;
-        p->ch_delta.y -= WORLD_DIAMETER;
+        p->state.transform.pos.y -= diameter;
+        p->state.ch_delta.y -= WORLD_DIAMETER;
     }
-    if (p->transform.pos.y < -edge)
+    if (p->state.transform.pos.y < -edge)
     {
-        p->transform.pos.y += diameter;
-        p->ch_delta.y += WORLD_DIAMETER;
+        p->state.transform.pos.y += diameter;
+        p->state.ch_delta.y += WORLD_DIAMETER;
     }
-    if (p->transform.pos.z > edge_v)
+    if (p->state.transform.pos.z > edge_v)
     {
-        p->transform.pos.z -= diamerer_v;
-        p->ch_delta.z -= WORLD_DIAMETER_VERTICAL;
+        p->state.transform.pos.z -= diamerer_v;
+        p->state.ch_delta.z -= WORLD_DIAMETER_VERTICAL;
     }
-    if (p->transform.pos.z < -edge_v)
+    if (p->state.transform.pos.z < -edge_v)
     {
-        p->transform.pos.z += diamerer_v;
-        p->ch_delta.z += WORLD_DIAMETER_VERTICAL;
+        p->state.transform.pos.z += diamerer_v;
+        p->state.ch_delta.z += WORLD_DIAMETER_VERTICAL;
     }
 
-    p->ch.x = (i32)fsl_floor_f32(p->transform.pos.x / CHUNK_DIAMETER);
-    p->ch.y = (i32)fsl_floor_f32(p->transform.pos.y / CHUNK_DIAMETER);
-    p->ch.z = (i32)fsl_floor_f32(p->transform.pos.z / CHUNK_DIAMETER);
+    p->state.ch.x = (i32)fsl_floor_f32(p->state.transform.pos.x / CHUNK_DIAMETER);
+    p->state.ch.y = (i32)fsl_floor_f32(p->state.transform.pos.y / CHUNK_DIAMETER);
+    p->state.ch.z = (i32)fsl_floor_f32(p->state.transform.pos.z / CHUNK_DIAMETER);
 }
 
 void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mouse)
@@ -511,39 +511,39 @@ void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mous
     v3f64 eye_pos = {0};
 
     sensitivity = settings.mouse_sensitivity;
-    eye_pos.x = p->transform.pos.x;
-    eye_pos.y = p->transform.pos.y;
-    eye_pos.z = p->transform.pos.z + p->eye_height;
+    eye_pos.x = p->state.transform.pos.x;
+    eye_pos.y = p->state.transform.pos.y;
+    eye_pos.z = p->state.transform.pos.z + p->eye_height;
 
     if (use_mouse)
     {
-        if (p->flag & FLAG_PLAYER_ZOOMER)
+        if (p->state.flag & FLAG_PLAYER_ZOOMER)
             zoom = p->camera.zoom;
 
         if (p->camera_mode != PLAYER_CAMERA_MODE_STALKER)
             sensitivity = settings.mouse_sensitivity / (zoom / FSL_CAMERA_ZOOM_SENSITIVITY + 1.0); /* TODO: wtf is this shit? fix it or get rid of it */
 
-        p->transform.rot.y += mouse_delta.y * sensitivity;
-        p->transform.rot.z += mouse_delta.x * sensitivity;
+        p->state.transform.rot.y += mouse_delta.y * sensitivity;
+        p->state.transform.rot.z += mouse_delta.x * sensitivity;
 
-        p->transform.rot.y = fsl_clamp_f64(p->transform.rot.y, -FSL_CAMERA_ANGLE_MAX, FSL_CAMERA_ANGLE_MAX);
-        p->transform.rot.z = fmod(p->transform.rot.z, FSL_CAMERA_RANGE_MAX);
-        if (p->transform.rot.z < 0.0)
-            p->transform.rot.z += FSL_CAMERA_RANGE_MAX;
+        p->state.transform.rot.y = fsl_clamp_f64(p->state.transform.rot.y, -FSL_CAMERA_ANGLE_MAX, FSL_CAMERA_ANGLE_MAX);
+        p->state.transform.rot.z = fmod(p->state.transform.rot.z, FSL_CAMERA_RANGE_MAX);
+        if (p->state.transform.rot.z < 0.0)
+            p->state.transform.rot.z += FSL_CAMERA_RANGE_MAX;
     }
 
-    SROL = sin(p->transform.rot.x * FSL_DEG2RAD);
-    CROL = cos(p->transform.rot.x * FSL_DEG2RAD);
-    SPCH = sin(p->transform.rot.y * FSL_DEG2RAD);
-    CPCH = cos(p->transform.rot.y * FSL_DEG2RAD);
-    SYAW = sin(p->transform.rot.z * FSL_DEG2RAD);
-    CYAW = cos(p->transform.rot.z * FSL_DEG2RAD);
-    p->roll.sin = SYAW;
-    p->roll.cos = CYAW;
-    p->pitch.sin = SPCH;
-    p->pitch.cos = CPCH;
-    p->yaw.sin = SYAW;
-    p->yaw.cos = CYAW;
+    SROL = sin(p->state.transform.rot.x * FSL_DEG2RAD);
+    CROL = cos(p->state.transform.rot.x * FSL_DEG2RAD);
+    SPCH = sin(p->state.transform.rot.y * FSL_DEG2RAD);
+    CPCH = cos(p->state.transform.rot.y * FSL_DEG2RAD);
+    SYAW = sin(p->state.transform.rot.z * FSL_DEG2RAD);
+    CYAW = cos(p->state.transform.rot.z * FSL_DEG2RAD);
+    p->state.roll.sin = SYAW;
+    p->state.roll.cos = CYAW;
+    p->state.pitch.sin = SPCH;
+    p->state.pitch.cos = CPCH;
+    p->state.yaw.sin = SYAW;
+    p->state.yaw.cos = CYAW;
     p->camera.roll.sin = SROL;
     p->camera.roll.cos = CROL;
     p->camera.pitch.sin = SPCH;
@@ -555,32 +555,32 @@ void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mous
     {
         case PLAYER_CAMERA_MODE_1ST_PERSON:
             fsl_camera_movement_update(&p->camera,
-                    p->transform.pos.x,
-                    p->transform.pos.y,
-                    p->transform.pos.z + p->eye_height,
-                    p->transform.rot.x,
-                    p->transform.rot.y,
-                    p->transform.rot.z);
+                    p->state.transform.pos.x,
+                    p->state.transform.pos.y,
+                    p->state.transform.pos.z + p->eye_height,
+                    p->state.transform.rot.x,
+                    p->state.transform.rot.y,
+                    p->state.transform.rot.z);
             break;
 
         case PLAYER_CAMERA_MODE_3RD_PERSON:
             fsl_camera_movement_update(&p->camera,
-                    p->transform.pos.x - CYAW * CPCH * p->camera_distance,
-                    p->transform.pos.y + SYAW * CPCH * p->camera_distance,
-                    p->transform.pos.z + p->eye_height + SPCH * p->camera_distance,
-                    p->transform.rot.x,
-                    p->transform.rot.y,
-                    p->transform.rot.z);
+                    p->state.transform.pos.x - CYAW * CPCH * p->camera_distance,
+                    p->state.transform.pos.y + SYAW * CPCH * p->camera_distance,
+                    p->state.transform.pos.z + p->eye_height + SPCH * p->camera_distance,
+                    p->state.transform.rot.x,
+                    p->state.transform.rot.y,
+                    p->state.transform.rot.z);
             break;
 
         case PLAYER_CAMERA_MODE_3RD_PERSON_FRONT:
             fsl_camera_movement_update(&p->camera,
-                    p->transform.pos.x + CYAW * CPCH * p->camera_distance,
-                    p->transform.pos.y - SYAW * CPCH * p->camera_distance,
-                    p->transform.pos.z + p->eye_height - SPCH * p->camera_distance,
-                    p->transform.rot.x,
-                    -p->transform.rot.y,
-                    p->transform.rot.z + FSL_CAMERA_RANGE_MAX / 2.0);
+                    p->state.transform.pos.x + CYAW * CPCH * p->camera_distance,
+                    p->state.transform.pos.y - SYAW * CPCH * p->camera_distance,
+                    p->state.transform.pos.z + p->eye_height - SPCH * p->camera_distance,
+                    p->state.transform.rot.x,
+                    -p->state.transform.rot.y,
+                    p->state.transform.rot.z + FSL_CAMERA_RANGE_MAX / 2.0);
             break;
 
         case PLAYER_CAMERA_MODE_STALKER:
@@ -614,15 +614,15 @@ void player_target_update(hhc_player *p)
     v3f64 start = {0};
     v3f64 end = {0};
 
-    origin.x = p->transform.pos.x;
-    origin.y = p->transform.pos.y;
-    origin.z = p->transform.pos.z;
-    start.x = p->transform.pos.x;
-    start.y = p->transform.pos.y;
-    start.z = p->transform.pos.z + p->eye_height;
-    end.x = start.x + p->yaw.cos * p->pitch.cos;
-    end.y = start.y - p->yaw.sin * p->pitch.cos;
-    end.z = start.z - p->pitch.sin;
+    origin.x = p->state.transform.pos.x;
+    origin.y = p->state.transform.pos.y;
+    origin.z = p->state.transform.pos.z;
+    start.x = p->state.transform.pos.x;
+    start.y = p->state.transform.pos.y;
+    start.z = p->state.transform.pos.z + p->eye_height;
+    end.x = start.x + p->state.yaw.cos * p->state.pitch.cos;
+    end.y = start.y - p->state.yaw.sin * p->state.pitch.cos;
+    end.z = start.z - p->state.pitch.sin;
 
     p->hit = block_hit_get(origin,
             start.x, start.y, start.z, end.x, end.y, end.z,
@@ -649,7 +649,7 @@ u32 player_state_serialize(hhc_player *player, const void *world_info_struct)
         return *GAME_ERR;
 
     snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
-            world->path, FSL_ID_CAP, player->name);
+            world->path, FSL_ID_CAP, player->state.name);
 
     head.mtime = fsl_time_raw_msec_get();
     cursor += fsl_write_be_u32(data + cursor, head.magic);
@@ -661,7 +661,8 @@ u32 player_state_serialize(hhc_player *player, const void *world_info_struct)
     cursor += 8;
 
     cursor += fsl_write_be_u64(data + cursor, player->state.time_world_enter);
-    cursor += fsl_write_be_buf_u8(data + cursor, player->name, FSL_ID_CAP / sizeof(str));
+    cursor += fsl_write_be_buf_u8(data + cursor, player->state.name, FSL_ID_CAP / sizeof(str));
+    cursor += fsl_write_be_u64(data + cursor, player->state.flag);
 
     cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.x);
     cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.y);
@@ -686,16 +687,6 @@ u32 player_state_serialize(hhc_player *player, const void *world_info_struct)
     cursor += fsl_write_be_f64(data + cursor, player->state.pitch.angle);
     cursor += fsl_write_be_f64(data + cursor, player->state.yaw.angle);
 
-    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.friction.x);
-    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.friction.y);
-    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.friction.z);
-    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.drag.x);
-    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.drag.y);
-    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.drag.z);
-    cursor += fsl_write_be_f64(data + cursor, player->state.physics_material.bounciness);
-
-    cursor += fsl_write_be_f64(data + cursor, player->state.acceleration_rate);
-
     cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.x);
     cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.y);
     cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.z);
@@ -712,6 +703,9 @@ u32 player_state_serialize(hhc_player *player, const void *world_info_struct)
     cursor += fsl_write_be_i32(data + cursor, player->state.ch.x);
     cursor += fsl_write_be_i32(data + cursor, player->state.ch.y);
     cursor += fsl_write_be_i32(data + cursor, player->state.ch.z);
+    cursor += fsl_write_be_i32(data + cursor, player->state.ch_delta.x);
+    cursor += fsl_write_be_i32(data + cursor, player->state.ch_delta.y);
+    cursor += fsl_write_be_i32(data + cursor, player->state.ch_delta.z);
     cursor += fsl_write_be_i64(data + cursor, player->state.spawn.x);
     cursor += fsl_write_be_i64(data + cursor, player->state.spawn.y);
     cursor += fsl_write_be_i64(data + cursor, player->state.spawn.z);
@@ -769,7 +763,7 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
     u32 i = 0;
 
     snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
-            world->path, FSL_ID_CAP, player->name);
+            world->path, FSL_ID_CAP, player->state.name);
 
     len = fsl_file_contents_get(path, (void*)&data, FALSE);
     if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
@@ -785,7 +779,7 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
     {
         LOGERROR(HHC_ERR_STATE_FORMAT_UNKNOWN,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Unknown", player->name));
+                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Unknown", player->state.name));
         goto cleanup;
     }
 
@@ -793,7 +787,7 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
     {
         LOGERROR(HHC_ERR_STATE_VERSION_UNKNOWN,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Bigger than Current Supported Version", player->name));
+                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Bigger than Current Supported Version", player->state.name));
         goto cleanup;
     }
 
@@ -801,7 +795,7 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
     {
         LOGERROR(HHC_ERR_STATE_FORMAT_CORRUPT,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Corrupted", player->name));
+                fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Corrupted", player->state.name));
         goto cleanup;
     }
 
@@ -809,7 +803,8 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
     {
         case PLAYER_STATE_VERSION_1:
             cursor += fsl_read_be_buf_u64(data + cursor, &player->state.time_world_enter, 1);
-            cursor += fsl_read_be_buf_u8(data + cursor, &player->name, FSL_ID_CAP / sizeof(str));
+            cursor += fsl_read_be_buf_u8(data + cursor, &player->state.name, FSL_ID_CAP / sizeof(str));
+            cursor += fsl_read_be_buf_u64(data + cursor, &player->state.flag, 1);
 
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.x, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.y, 1);
@@ -834,16 +829,6 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.pitch.angle, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.yaw.angle, 1);
 
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.friction.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.friction.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.friction.z, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.drag.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.drag.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.drag.z, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.physics_material.bounciness, 1);
-
-            cursor += fsl_read_be_buf_f64(data + cursor, &player->state.acceleration_rate, 1);
-
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.x, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.y, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.z, 1);
@@ -860,6 +845,9 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
             cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.x, 1);
             cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.y, 1);
             cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.z, 1);
+            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch_delta.x, 1);
+            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch_delta.y, 1);
+            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch_delta.z, 1);
             cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.x, 1);
             cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.y, 1);
             cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.z, 1);
@@ -893,7 +881,7 @@ u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
     }
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("Player State Deserialized '%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin'", world->path, FSL_ID_CAP, player->name));
+            fsl_logger_stringf("Player State Deserialized '%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin'", world->path, FSL_ID_CAP, player->state.name));
 
     fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
 
@@ -910,12 +898,12 @@ cleanup:
 
 void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z)
 {
-    p->transform.pos.x = x;
-    p->transform.pos.y = y;
-    p->transform.pos.z = z;
-    p->kn.velocity.x = 0.0;
-    p->kn.velocity.y = 0.0;
-    p->kn.velocity.z = 0.0;
+    p->state.transform.pos.x = x;
+    p->state.transform.pos.y = y;
+    p->state.transform.pos.z = z;
+    p->state.kn.velocity.x = 0.0;
+    p->state.kn.velocity.y = 0.0;
+    p->state.kn.velocity.z = 0.0;
     p->kn_forces[0].velocity.x = 0.0;
     p->kn_forces[0].velocity.y = 0.0;
     p->kn_forces[0].velocity.z = 0.0;
@@ -926,99 +914,99 @@ void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z)
 
 void player_set_block(hhc_player *p, i64 x, i64 y, i64 z)
 {
-    p->transform.pos.x = (f64)x + 0.5;
-    p->transform.pos.y = (f64)y + 0.5;
-    p->transform.pos.z = (f64)z + 0.5;
+    p->state.transform.pos.x = (f64)x + 0.5;
+    p->state.transform.pos.y = (f64)y + 0.5;
+    p->state.transform.pos.z = (f64)z + 0.5;
 }
 
 void player_set_spawn(hhc_player *p, i64 x, i64 y, i64 z)
 {
-    p->spawn.x = x;
-    p->spawn.y = y;
-    p->spawn.z = z;
+    p->state.spawn.x = x;
+    p->state.spawn.y = y;
+    p->state.spawn.z = z;
 }
 
 void player_spawn(hhc_player *p, b8 hard)
 {
     player_set_pos(p,
-            p->spawn.x + 0.5,
-            p->spawn.y + 0.5,
-            p->spawn.z + 0.5);
+            p->state.spawn.x + 0.5,
+            p->state.spawn.y + 0.5,
+            p->state.spawn.z + 0.5);
 
     if (hard)
     {
-        p->health = 100.0;
-        p->flag &= ~(FLAG_PLAYER_FLYING | FLAG_PLAYER_HUNGRY | FLAG_PLAYER_DEAD);
+        p->state.health = 100.0;
+        p->state.flag &= ~(FLAG_PLAYER_FLYING | FLAG_PLAYER_HUNGRY | FLAG_PLAYER_DEAD);
     }
 }
 
 void player_toggle_flying(hhc_player *p)
 {
-    p->flag ^= FLAG_PLAYER_FLYING;
+    p->state.flag ^= FLAG_PLAYER_FLYING;
 
-    if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
+    if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
     {
-        if (p->flag & FLAG_PLAYER_FLYING)
+        if (p->state.flag & FLAG_PLAYER_FLYING)
         {
-            p->transform.pos.z += PLAYER_EYE_HEIGHT - p->size.x / 2.0;
+            p->state.transform.pos.z += PLAYER_EYE_HEIGHT - p->size.x / 2.0;
             p->size.z = p->size.x;
             p->eye_height = p->size.x / 2.0f;
         }
         else
         {
-            p->transform.pos.z -= PLAYER_EYE_HEIGHT - p->size.x / 2.0;
+            p->state.transform.pos.z -= PLAYER_EYE_HEIGHT - p->size.x / 2.0;
             p->size.z = 1.8f;
             p->eye_height = PLAYER_EYE_HEIGHT;
         }
-        p->transform.scale.z = p->size.z / 1.8;
+        p->state.transform.scale.z = p->size.z / 1.8;
     }
 }
 
 void player_toggle_cinematic_motion(hhc_player *p)
 {
-    p->flag ^= FLAG_PLAYER_CINEMATIC_MOTION;
+    p->state.flag ^= FLAG_PLAYER_CINEMATIC_MOTION;
 
-    if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
+    if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                 "Cinematic Motion Toggled On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                 "Cinematic Motion Toggled Off");
 
-    if (p->flag & FLAG_PLAYER_FLYING)
+    if (p->state.flag & FLAG_PLAYER_FLYING)
     {
-        if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
+        if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
         {
-            p->transform.pos.z += PLAYER_EYE_HEIGHT - p->size.x / 2.0;
+            p->state.transform.pos.z += PLAYER_EYE_HEIGHT - p->size.x / 2.0;
             p->size.z = p->size.x;
             p->eye_height = p->size.x / 2.0f;
         }
         else
         {
-            p->transform.pos.z -= PLAYER_EYE_HEIGHT - p->size.x / 2.0;
+            p->state.transform.pos.z -= PLAYER_EYE_HEIGHT - p->size.x / 2.0;
             p->size.z = 1.8f;
             p->eye_height = PLAYER_EYE_HEIGHT;
         }
-        p->transform.scale.z = p->size.z / 1.8;
+        p->state.transform.scale.z = p->size.z / 1.8;
     }
 }
 
 void player_kill(hhc_player *p)
 {
-    p->health = 0.0;
-    p->flag |= FLAG_PLAYER_DEAD;
-    p->flag &= ~FLAG_PLAYER_CAN_JUMP;
+    p->state.health = 0.0;
+    p->state.flag |= FLAG_PLAYER_DEAD;
+    p->state.flag &= ~FLAG_PLAYER_CAN_JUMP;
 
-    if (p->flag & FLAG_PLAYER_FLYING)
+    if (p->state.flag & FLAG_PLAYER_FLYING)
         player_toggle_cinematic_motion(p);
 
-    if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
+    if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
         player_toggle_cinematic_motion(p);
 
     player_spawn(p, TRUE);
 
     LOGINFO(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("%s %s", p->name, get_death_str(p)));
+            fsl_logger_stringf("%s %s", p->state.name, get_death_str(p)));
 }
 
 str *get_death_str(hhc_player *p)

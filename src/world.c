@@ -45,17 +45,22 @@ u32 world_init(str *name, u64 seed, hhc_player *p)
     if (world_load(&world_curr, name, seed) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
-    if (chunking_init(&p->ch_delta) != FSL_ERR_SUCCESS)
+    player_curr = p;
+    player_state_deserialize(p, &world_curr);
+    if (!p->state.time_world_enter)
+    {
+        p->state.time_world_enter = fsl_time_raw_msec_get();
+        player_state_serialize(p, &world_curr);
+    }
+
+    if (chunking_init(&p->state.ch_delta) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
     gui_graphs_bake();
 
-    player_curr = p;
-    player_set_spawn(p, 8, 8, 8);
-    player_spawn(p, TRUE);
-
     core.flag.hud = TRUE;
     core.flag.world_loaded = TRUE;
+    core.flag.world_dirty = FALSE;
     gui_request_menu_open(MENU_ID_NONE);
 
     *GAME_ERR = FSL_ERR_SUCCESS;
@@ -165,6 +170,7 @@ u32 world_load(hhc_world_info *world, const str *world_name, u64 seed)
                 fsl_logger_stringf("Failed to Load World '%s', World Not Found", world_name));
         return *GAME_ERR;
     }
+
     snprintf(world->path, FSL_PATH_CAP, "%s", str_temp);
     fsl_slash_check(world->path);
     fsl_slash_posix(world->path);
@@ -256,7 +262,6 @@ u32 world_state_serialize(hhc_world_info *world, str *file_path)
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World State Serialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
-    player_state_serialize(player_curr, world);
 
     fsl_mem_free((void*)&data, cursor, "world_state_serialize().data");
     *GAME_ERR = FSL_ERR_SUCCESS;
@@ -329,7 +334,8 @@ u32 world_state_deserialize(hhc_world_info *world, str *file_path)
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.x, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.y, 1);
             cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.z, 1);
-            world->tick_start = world->state.tick;
+            world->tick_start = world->state.tick -
+                (u64)((f64)settings.play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
             world->days = world->state.tick / SET_DAY_TICKS_MAX;
             break;
 
@@ -365,6 +371,8 @@ void world_exit(void)
         return;
 
     core.flag.world_loaded = FALSE;
+    core.flag.world_dirty = FALSE;
+    core.flag.chunks_ready = FALSE;
 
     core.debug.trans_blocks = FALSE;
     core.debug.chunk_bounds = FALSE;
@@ -375,6 +383,8 @@ void world_exit(void)
     world_state_serialize(&world_curr,
             fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
                 world_curr.name));
+    if (player_curr)
+        player_state_serialize(player_curr, &world_curr);
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World Exited '%s'", world_curr.name));
@@ -388,19 +398,22 @@ void world_update(hhc_player *p)
      * so we pass this to the camera function.
      */
     b8 should_the_mouse_move_the_3d_camera =
-        !gui_menu_id_get() && !core.flag.super_debug && !(p->flag & FLAG_PLAYER_DEAD);
+        !gui_menu_id_get() && !core.flag.super_debug && !(p->state.flag & FLAG_PLAYER_DEAD);
 
     world_curr.state.tick = world_curr.tick_start +
         (u64)((f64)settings.play_time.time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
+    world_curr.hour = (world_curr.state.tick % SET_DAY_TICKS_MAX) / 1000;
+    world_curr.minute = ((world_curr.state.tick * 60) / 1000) % 60;
     world_curr.days = world_curr.state.tick / SET_DAY_TICKS_MAX;
 
-    player_update(p, 1.0 - exp(-1.0 * render->time_delta_f));
+    if (core.flag.chunks_ready)
+        player_update(p, 1.0 - exp(-1.0 * render->time_delta_f));
     player_camera_movement_update(p, render->mouse_delta, should_the_mouse_move_the_3d_camera);
 
     if (MODE_INTERNAL_LOAD_CHUNKS &&
             fsl_dir_is_exists(fsl_stringf("%s"GAME_DIR_WORLD_NAME_CHUNKS,
                     world_curr.path), TRUE) == FSL_ERR_SUCCESS)
-        chunking_update(p->ch, &p->ch_delta, p->hit);
+        chunking_update(p->state.ch, &p->state.ch_delta, p->hit);
     player_target_update(p);
 
     fsl_projection_perspective_update(p->camera_hud, &p->camera_hud.projection);
@@ -411,5 +424,9 @@ void world_update(hhc_player *p)
     {
         world_state_serialize(&world_curr,
                 fsl_stringf("%s"GAME_FILE_NAME_WORLD_STATE, world_curr.path));
+        if (player_curr)
+            player_state_serialize(player_curr, &world_curr);
     }
+
+    core.flag.world_dirty = FALSE;
 }

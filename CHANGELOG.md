@@ -12,8 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
-#### changed
-- add world saving.
+#### added
+- add world state saving.
+- add player state saving.
 - add internal play-time counter. (only counts if in a world and unpaused.)
 
 #### changed

@@ -30,18 +30,18 @@ enum player_state_version_index
 struct hhc_player_state_v1
 {
     u64 time_world_enter; /* time player entered world, in milliseconds */
-    str name[FSL_ID_CAP];
+    str name[FSL_ID_CAP];           /* in-game name */
+    u64 flag;                       /* enum @ref player_flag */
     fsl_transform_v3f64 transform;
     angle_f64 roll;
     angle_f64 pitch;
     angle_f64 yaw;
-    fsl_physics_material physics_material;
-    f64 acceleration_rate;
-    fsl_kinematics kn;
+    fsl_kinematics kn;              /* final calculated kinematics */
     f64 health;
     u32 camera_mode;
-    v3i32 ch;
-    v3i64 spawn;
+    v3i32 ch;                       /* current chunk (named `ch` to avoid symbol clash with @ref chunk) */
+    v3i32 ch_delta;                 /* previous chunk (named `ch` to avoid symbol clash with @ref chunk) */
+    v3i64 spawn;                    /* spawn point */
     hhc_container_slot hotbar_slots[CONTAINER_HOTBAR_SLOTS_MAX];
     hhc_container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
     fsl_bounding_box bbox;
