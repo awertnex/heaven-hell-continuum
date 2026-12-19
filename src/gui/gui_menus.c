@@ -715,7 +715,6 @@ void gui_menu_open_request_respond(void)
         case MENU_ID_TITLE:
             gui_menu_stack_push_internal(menu_id);
             core.flag.paused = TRUE;
-            world_exit();
             use_cursor = TRUE;
             break;
 
@@ -747,7 +746,6 @@ void gui_menu_open_request_respond(void)
 
         case MENU_ID_WORLD_LOAD:
             gui_menu_stack_push_internal(menu_id);
-            core.request.world_load = TRUE;
             break;
 
         case MENU_ID_INVENTORY:

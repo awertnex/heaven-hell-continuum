@@ -14,9 +14,23 @@
 
 #define WORLD_STATE_SERIALIZE_INTERVAL (FSL_SEC2NSEC * 5) /* every 5 seconds, in nanoseconds */
 
+typedef u32 hhc_world_status;
+enum world_status_index
+{
+    STATUS_WORLD_IDLE,
+    STATUS_WORLD_LOADING,
+    STATUS_WORLD_GENERATING_MANDATORY_CHUNKS,
+    STATUS_WORLD_SAVING,
+    STATUS_WORLD_ENTERING,
+    STATUS_WORLD_UPDATE,
+    STATUS_WORLD_EXITING,
+    STATUS_WORLD_COUNT
+}; /* world_status_index */
+
 typedef struct hhc_world_info
 {
     hhc_world_state state;
+    hhc_world_status status;
     str name[FSL_ID_CAP];
     str path[FSL_PATH_CAP];
     u64 tick_start;
@@ -33,60 +47,32 @@ typedef struct hhc_world_info
 extern hhc_world_info world_curr;
 
 /**
- *  @brief initialize, create and load world.
+ *  @brief send a world-load request.
+ *
+ *  @param name world name to load, if world doesn't exist, the world can be
+ *  created at request response time.
+ *
+ *  @param seed world seed requested, if world doesn't exist, this seed will be
+ *  considered.
+ *
+ *  @param player player to request registry to enter the world.
  *
  *  @remark if `seed` is 0, a random seed will be generated.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 world_init(str *name, u64 seed, hhc_player *p);
+void request_world_load(const str *name, u64 seed, hhc_player *player);
 
 /**
- *  @brief initialize world directory structure.
+ *  @brief send a world-exit request.
  *
- *  create world directories needed on disk.
- *
- *  @remark called automatically from @ref world_init().
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ *  sends a request to unregister player from the world and exit to title menu.
  */
-u32 world_dir_init(const str *world_name);
+void request_world_exit(void);
 
 /**
- *  @brief load world and initialize files if not present.
+ *  @brief update world state.
  *
- *  loads world data into memory if present and generate and write to disk if
- *  not.
- *
- *  @param seed if file 'seed.txt' not present, it will be created and `seed`
- *  will be written to it.
- *
- *  @remark if `seed` is 0, a random seed will be generated.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ *  listens and responds to world requests and updates world accordingly.
  */
-u32 world_load(hhc_world_info *world, const str *world_name, u64 seed);
-
-/**
- *  @brief serialize world state to disk.
- *
- *  @param path path to world's directory.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
- */
-u32 world_state_serialize(hhc_world_info *world, str *file_path);
-
-/**
- *  @brief deserialize world state from disk.
- *
- *  @param path path to world's directory.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
- */
-u32 world_state_deserialize(hhc_world_info *world, str *file_path);
-
-void world_exit(void);
-
-void world_update(hhc_player *p);
+void world_update(void);
 
 #endif /* HHC_WORLD_H */

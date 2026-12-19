@@ -9,6 +9,7 @@
 #define HHC_ERR_STATE_FORMAT_UNKNOWN 515
 #define HHC_ERR_STATE_VERSION_UNKNOWN 516
 #define HHC_ERR_STATE_FORMAT_CORRUPT 517
+#define HHC_ERR_NO_WORLD_PLAYER     518
 
 /**
  *  @brief global pointer to error variable.

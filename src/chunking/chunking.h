@@ -125,7 +125,7 @@ enum chunk_flag
 }; /* chunk_flag */
 
 typedef u8 hhc_chunk_status;
-enum chunk_status
+enum chunk_status_index
 {
     STATUS_CHUNK_IDLE,
     STATUS_CHUNK_LOADING,
@@ -138,7 +138,7 @@ enum chunk_status
     STATUS_CHUNK_DONE_NON_VISIBLE,
     STATUS_CHUNK_DONE_AIR,
     STATUS_CHUNK_COUNT
-}; /* chunk_status */
+}; /* chunk_status_index */
 
 struct hhc_chunk
 {

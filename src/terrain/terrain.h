@@ -34,10 +34,6 @@ typedef struct hhc_terrain_sample
     f64 value;
 } hhc_terrain_sample;
 
-typedef chunk_work_cost (*sampler_noise_axis_update_func)(fsl_torus_sampler_context *ctx, u8 axis);
-typedef chunk_work_cost (*sampler_noise_bake_func)(fsl_torus_sampler_context *ctx);
-typedef chunk_work_cost (*terrain_shape_func)(hhc_terrain_sample *terrain, fsl_torus_sampler_context *ctx);
-
 /**
  *  @brief initialize default terrain settings and biome parameters.
  */
