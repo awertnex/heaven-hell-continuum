@@ -22,6 +22,11 @@
  */
 #define FLAG_MENU_USE_PLAYER_CAMERA (1 << 2)
 
+/**
+ *  menu can respond to user input.
+ */
+#define FLAG_MENU_USE_INPUT (1 << 3)
+
 /* ---- section: signatures ------------------------------------------------- */
 
 void gui_menus_init(void);
@@ -74,9 +79,12 @@ void gui_menu_back_request_respond(void);
 /**
  *  @brief send a menu open request.
  *
+ *  @param hard request to open a menu ignoring whether it listens to user input
+ *  or not.
+ *
  *  @remark passing @ref MENU_ID_NONE pauses the game.
  */
-void gui_request_menu_open(hhc_menu_id menu_index);
+void gui_request_menu_open(hhc_menu_id menu_index, b8 hard);
 
 /**
  *  @brief process a menu open request.

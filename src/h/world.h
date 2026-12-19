@@ -3,6 +3,7 @@
 
 #include "deps/fossil/common/types.h"
 
+#include "time_info.h"
 #include "serialization/file_format_world_state.h"
 
 #include "player.h"
@@ -37,6 +38,7 @@ typedef struct hhc_world_info
     u64 hour;
     u64 minute;
     u64 days;
+    hhc_time_info play_time;
 } hhc_world_info;
 
 /**
@@ -67,6 +69,12 @@ void request_world_load(const str *name, u64 seed, hhc_player *player);
  *  sends a request to unregister player from the world and exit to title menu.
  */
 void request_world_exit(void);
+
+/**
+ *  @brief send a chunk-dump notification to the world module.
+ *
+ */
+void world_notify_chunk_dump(void);
 
 /**
  *  @brief update world state.

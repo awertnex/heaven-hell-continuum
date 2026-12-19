@@ -68,7 +68,7 @@ void ui_button_click_func_menu_title_quit(fsl_ui_event event, void *data)
 void ui_button_click_func_menu_settings(fsl_ui_event event, void *data)
 {
     ui_button_click_func(event, data);
-    gui_request_menu_open(MENU_ID_SETTINGS);
+    gui_request_menu_open(MENU_ID_SETTINGS, FALSE);
 }
 
 void ui_button_click_func_menu_settings_vsync(fsl_ui_event event, void *data)
@@ -121,13 +121,13 @@ void ui_button_click_func_menu_settings_ssao(fsl_ui_event event, void *data)
 void ui_button_click_func_menu_settings_cancel(fsl_ui_event event, void *data)
 {
     ui_button_click_func(event, data);
-    gui_request_menu_open(MENU_ID_NONE);
+    gui_request_menu_open(MENU_ID_NONE, FALSE);
 }
 
 void ui_button_click_func_menu_pause_resume(fsl_ui_event event, void *data)
 {
     ui_button_click_func(event, data);
-    gui_request_menu_open(MENU_ID_NONE);
+    gui_request_menu_open(MENU_ID_NONE, FALSE);
 }
 
 void ui_button_click_func_menu_pause_quit_to_title(fsl_ui_event event, void *data)

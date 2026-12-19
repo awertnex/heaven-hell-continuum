@@ -56,26 +56,32 @@ static str str_menu_id_name_internal[MENU_ID_COUNT][FSL_ID_CAP] =
 static u32 gui_menu_capability_def_internal[MENU_ID_COUNT] =
 {
     /* none */
-    FLAG_MENU_USE_PLAYER_CAMERA,
+    FLAG_MENU_USE_PLAYER_CAMERA |
+        FLAG_MENU_USE_INPUT,
 
     /* title */
     FLAG_MENU_USE_CURSOR |
-        FLAG_MENU_CAN_PAUSE,
+        FLAG_MENU_CAN_PAUSE |
+        FLAG_MENU_USE_INPUT,
 
     /* settings */
     FLAG_MENU_USE_CURSOR |
-        FLAG_MENU_CAN_PAUSE,
+        FLAG_MENU_CAN_PAUSE |
+        FLAG_MENU_USE_INPUT,
 
     /* pause */
     FLAG_MENU_USE_CURSOR |
-        FLAG_MENU_CAN_PAUSE,
+        FLAG_MENU_CAN_PAUSE |
+        FLAG_MENU_USE_INPUT,
 
     /* world_load */
-    FLAG_MENU_CAN_PAUSE,
+    FLAG_MENU_USE_CURSOR |
+        FLAG_MENU_CAN_PAUSE,
 
     /* inventory */
     FLAG_MENU_USE_CURSOR |
-        FLAG_MENU_CAN_PAUSE
+        FLAG_MENU_CAN_PAUSE |
+        FLAG_MENU_USE_INPUT
 };
 
 static u32 gui_menu_level_def_internal[MENU_ID_COUNT] = {0};
@@ -317,7 +323,7 @@ void gui_menus_init(void)
     gui_menu_title_update();
     gui_menu_settings_update();
     gui_menu_pause_update();
-    gui_request_menu_open(MENU_ID_TITLE);
+    gui_request_menu_open(MENU_ID_TITLE, FALSE);
 }
 
 void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
@@ -640,7 +646,7 @@ void gui_menu_back_request_respond(void)
         return;
 
     core.request.menu_back = FALSE;
-    gui_request_menu_open(MENU_ID_NONE);
+    gui_request_menu_open(MENU_ID_NONE, FALSE);
 }
 
 static void gui_menu_stack_push_internal(hhc_menu_id menu_id)
@@ -666,8 +672,10 @@ static void gui_menu_stack_pop_internal(void)
     --menu_stack_internal.i;
 }
 
-void gui_request_menu_open(hhc_menu_id menu_index)
+void gui_request_menu_open(hhc_menu_id menu_index, b8 hard)
 {
+    hhc_menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
+
     if (menu_index < MENU_ID_NONE || menu_index >= MENU_ID_COUNT)
     {
         LOGERROR(FSL_ERR_OUT_OF_BOUNDS,
@@ -675,6 +683,9 @@ void gui_request_menu_open(hhc_menu_id menu_index)
                 fsl_logger_stringf("Failed to Send 'Menu Open' Request for Menu '%u', Index Out of Bounds", menu_index));
         return;
     }
+
+    if (!hard && !(gui_menu_capability_def_internal[menu_curr] & FLAG_MENU_USE_INPUT))
+        return;
 
     menu_core_internal.request.menu_open = TRUE;
     menu_core_internal.request.menu_open_id = menu_index;

@@ -15,15 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### added
 - add world state saving.
 - add player state saving.
-- add internal play-time counter. (only counts if in a world and unpaused.)
+- add world load and world exit request handling via functions
+  `request_world_load()` and `request_world_exit()`.
 - add loading of mandatory chunk region around player when entering world.
+- add internal play-time counter. (only counts if in a world and unpaused.)
 
 #### changed
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
 - update engine version to v0.28.1-beta.
 - make world loading and unloading pipeline tidier and managed internally.
-- add world load and world exit request handling via functions
-  `request_world_load()` and `request_world_exit()`.
+- separate player kinematics accumulators for when walking vs flying.
 
 ## [0.6.0-beta] 2026-12-10
 

@@ -119,11 +119,13 @@ void input_init(void)
     bind_right = fsl_key_bind_init(FSL_KEY_RIGHT, 0, 0, 0, 0);
     bind_down = fsl_key_bind_init(FSL_KEY_DOWN, 0, 0, 0, 0);
     bind_up = fsl_key_bind_init(FSL_KEY_UP, 0, 0, 0, 0);
-    bind_toggle_super_debug = fsl_key_bind_init(FSL_KEY_TAB, 0, 0, 0, 0);
+    bind_toggle_super_debug = fsl_key_bind_init(FSL_KEY_GRAVE_ACCENT, 0, 0, 0, 0);
 }
 
 void input_update(hhc_player *p)
 {
+    fsl_physics_force noforce = {0};
+    fsl_physics_force *force = &p->force;
     u32 i = 0;
     f64 px = 0.0;
     f64 nx = 0.0;
@@ -136,10 +138,10 @@ void input_update(hhc_player *p)
     f64 syaw = sin(p->state.transform.rot.z * FSL_DEG2RAD);
     f64 cyaw = cos(p->state.transform.rot.z * FSL_DEG2RAD);
 
+    p->force = noforce;
+    p->force_fly = noforce;
     p->kn_forces[ENTITY_KINEMATICS_CONTROL].acceleration.z = 0.0;
-    p->force.x = 0.0;
-    p->force.y = 0.0;
-    p->force.z = 0.0;
+    p->kn_forces[ENTITY_KINEMATICS_CONTROL_FLY].acceleration.z = 0.0;
 
     if (!(p->state.flag & FLAG_PLAYER_DEAD))
     {
@@ -190,33 +192,50 @@ void input_update(hhc_player *p)
 
         /* ---- apply input ------------------------------------------------- */
 
-        if (p->state.flag & FLAG_PLAYER_FLYING && p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
+        if (p->state.flag & FLAG_PLAYER_FLYING)
         {
-            p->force.x =
-                (px - nx) * cyaw * cpch +
-                (py - ny) * -cos(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
-                (pz - nz) * cyaw * spch;
-            p->force.y =
-                (px - nx) * -syaw * cpch +
-                (py - ny) * sin(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
-                (pz - nz) * -syaw * spch;
-            p->force.z =
-                (px - nx) * -spch +
-                (pz - nz) * cpch;
+            force = &p->force_fly;
+            p->physics_material.drag.z = PLAYER_DRAG_DEFAULT;
+            if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
+            {
+                force->x =
+                    (px - nx) * cyaw * cpch +
+                    (py - ny) * -cos(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
+                    (pz - nz) * cyaw * spch;
+                force->y =
+                    (px - nx) * -syaw * cpch +
+                    (py - ny) * sin(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
+                    (pz - nz) * -syaw * spch;
+                force->z =
+                    (px - nx) * -spch +
+                    (pz - nz) * cpch;
+            }
+            else
+            {
+                force->x =
+                    (px - nx) * cyaw +
+                    (py - ny) * -cos(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
+                force->y =
+                    (px - nx) * -syaw +
+                    (py - ny) * sin(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
+                force->z =
+                    pz - nz;
+            }
         }
         else
         {
-            p->force.x =
+            p->physics_material.drag.z = 0.0;
+            force->x =
                 (px - nx) * cyaw +
                 (py - ny) * -cos(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
-            p->force.y =
+            force->y =
                 (px - nx) * -syaw +
                 (py - ny) * sin(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
-            p->force.z =
+            force->z =
                 pz - nz;
         }
 
-        p->force = fsl_normalize_v3f64(p->force);
+        *force = fsl_normalize_v3f64(*force);
 
         /* ---- gameplay ---------------------------------------------------- */
 
@@ -245,12 +264,12 @@ void input_update(hhc_player *p)
         }
 
         if (fsl_is_key_press(bind_inventory))
-            gui_request_menu_open(MENU_ID_INVENTORY);
+            gui_request_menu_open(MENU_ID_INVENTORY, FALSE);
 
         /* ---- miscellaneous ----------------------------------------------- */
 
         if (fsl_is_key_press(bind_pause))
-            gui_request_menu_open(MENU_ID_PAUSE);
+            gui_request_menu_open(MENU_ID_PAUSE, FALSE);
 
         if (fsl_is_key_press(bind_toggle_hud))
             core.flag.hud ^= 1;
@@ -323,12 +342,8 @@ void input_update(hhc_player *p)
         core.flag.super_debug ^= 1;
 
         if (core.flag.super_debug)
-        {
             gui_cursor_enable();
-        }
         else
-        {
             gui_cursor_disable();
-        }
     }
 }
