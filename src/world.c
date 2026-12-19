@@ -355,7 +355,6 @@ static u32 world_load_func(void)
 
     core.flag.hud = TRUE;
     core.flag.world_loaded = TRUE;
-    core.flag.world_dirty = TRUE;
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World Loaded '%s'", world_curr.name));
@@ -368,12 +367,29 @@ cleanup:
 
 static u32 world_generate_mandatory_chunks_func(void)
 {
-    if (core.flag.world_loaded)
-        goto cleanup;
+    static u32 chunk_count = 0;
+    u32 limit = 0;
 
-cleanup:
+    if (!MODE_INTERNAL_LOAD_CHUNKS)
+    {
+        world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
+        return *GAME_ERR;
+    }
 
-    world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
+    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance - 1],
+            0, chunk_order.len[8]);
+
+    settings.frame_budget = CHUNK_WORK_BUDGET_CRITICAL;
+    chunk_count += chunking_update(player_curr->state.ch,
+            &player_curr->state.ch_delta, player_curr->hit);
+
+    if (chunk_count >= limit)
+    {
+        world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
+        chunk_count = 0;
+        settings.frame_budget = CHUNK_WORK_BUDGET_DEFAULT;
+    }
+
     return *GAME_ERR;
 }
 
@@ -413,8 +429,8 @@ static u32 world_update_func(void)
     /* player camera shouldn't move when a menu is open,
      * so we pass this to the camera function.
      */
-    b8 should_the_mouse_move_the_3d_camera =
-        !gui_menu_id_get() && !core.flag.super_debug && !(player_curr->state.flag & FLAG_PLAYER_DEAD);
+    b8 should_the_mouse_move_the_fucking_3d_camera = /* TODO: please make UI context management */
+        !gui_menu_id_get() && !core.flag.super_debug;
 
     if (world_core.request.world_exit)
     {
@@ -428,9 +444,8 @@ static u32 world_update_func(void)
     world_curr.minute = ((world_curr.state.tick * 60) / 1000) % 60;
     world_curr.days = world_curr.state.tick / SET_DAY_TICKS_MAX;
 
-    if (core.flag.chunks_ready)
-        player_update(player_curr, 1.0 - exp(-1.0 * render->time_delta_f));
-    player_camera_movement_update(player_curr, render->mouse_delta, should_the_mouse_move_the_3d_camera);
+    player_update(player_curr, time_delta_get());
+    player_camera_movement_update(player_curr, render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
 
     if (MODE_INTERNAL_LOAD_CHUNKS)
         chunking_update(player_curr->state.ch, &player_curr->state.ch_delta, player_curr->hit);
@@ -447,7 +462,6 @@ static u32 world_update_func(void)
             player_state_serialize(player_curr, &world_curr);
     }
 
-    core.flag.world_dirty = FALSE;
     return *GAME_ERR;
 }
 
@@ -459,8 +473,6 @@ static u32 world_exit_func(void)
 
     core.flag.world_loaded = FALSE;
     core.flag.world_entered = FALSE;
-    core.flag.world_dirty = FALSE;
-    core.flag.chunks_ready = FALSE;
 
     core.debug.trans_blocks = FALSE;
     core.debug.chunk_bounds = FALSE;
@@ -629,4 +641,3 @@ cleanup:
     *GAME_ERR = err_cache;
     return *GAME_ERR;
 }
-

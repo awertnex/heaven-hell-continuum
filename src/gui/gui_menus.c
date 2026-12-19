@@ -13,7 +13,6 @@
 #include "../h/assets.h"
 #include "../h/config_internal.h"
 #include "../h/game_info.h"
-#include "../h/world.h"
 
 #include "gui.h"
 #include "gui_callbacks.h"
