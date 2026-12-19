@@ -10,7 +10,7 @@ struct hhc_core
     struct /* request */
     {
         b8 menu_back;
-        b8 world_load;
+        b8 world_exit;
     } request;
 
     struct /* flag */
@@ -22,6 +22,7 @@ struct hhc_core
         b8 fullscreen;
         b8 fps_cap;
         b8 world_loaded;
+        b8 world_entered;
         b8 world_dirty;
         b8 chunks_initialized;
         b8 chunks_ready;
@@ -151,5 +152,7 @@ typedef struct hhc_spotlight
 extern fsl_render *render;
 extern struct hhc_core core;
 extern struct hhc_uniform uniform;
+
+void main_request_world_load(const str *name, u64 seed);
 
 #endif /* HHC_MAIN_H */

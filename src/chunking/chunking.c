@@ -621,6 +621,13 @@ void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hi
     v3i32 chunk_delta = {0};
     i32 render_distance = 0;
 
+    if (fsl_dir_is_exists(fsl_stringf("%s"GAME_DIR_WORLD_NAME_CHUNKS,
+                    world_curr.path), TRUE) != FSL_ERR_SUCCESS)
+        return;
+
+    if (chunk_tab.p[chunk_tab.index] && chunk_tab.p[chunk_tab.index]->status >= STATUS_CHUNK_DONE)
+        core.flag.chunks_ready = TRUE;
+
     if (settings.flag.render_distance_dirty)
     {
         settings.flag.render_distance_dirty = FALSE;
@@ -1650,7 +1657,6 @@ skip_push:
     }
 
     chunk_sched.priority = i;
-    core.flag.chunks_ready = TRUE;
     return;
 
 cleanup:

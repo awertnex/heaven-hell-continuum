@@ -5,6 +5,9 @@
 
 #include "../settings/settings.h"
 
+#include "../h/main.h"
+#include "../h/world.h"
+
 #include "gui.h"
 #include "gui_callbacks.h"
 #include "gui_menus.h"
@@ -48,8 +51,7 @@ void ui_button_release_func(fsl_ui_event event, void *data)
 void ui_button_click_func_menu_title_singleplayer(fsl_ui_event event, void *data) /* TODO: make this function */
 {
     ui_button_click_func(event, data);
-
-    gui_request_menu_open(MENU_ID_WORLD_LOAD);
+    main_request_world_load("Poop Consistency Tester", 0);
 }
 
 void ui_button_click_func_menu_title_multiplayer(fsl_ui_event event, void *data) /* TODO: make this function */
@@ -131,6 +133,5 @@ void ui_button_click_func_menu_pause_resume(fsl_ui_event event, void *data)
 void ui_button_click_func_menu_pause_quit_to_title(fsl_ui_event event, void *data)
 {
     ui_button_click_func(event, data);
-
-    gui_request_menu_open(MENU_ID_TITLE);
+    request_world_exit();
 }

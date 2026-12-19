@@ -1,4 +1,3 @@
-#include "deps/fossil/common/common_values.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/common/engine_info.h"
@@ -234,6 +233,11 @@ static void bind_shader_uniforms(void)
         glGetUniformLocation(hhc_shader_buf[SHADER_BOUNDING_BOX].asset.id, "box_color");
 }
 
+void main_request_world_load(const str *name, u64 seed)
+{
+    request_world_load(name, seed, &player);
+}
+
 static void draw_skybox(void)
 {
     f32 delay_in_hours = 6.0f;
@@ -403,7 +407,7 @@ static void draw_hud(void)
                 FSL_SEC2NSEC / SET_TEXT_REFRESH_INTERVAL, render->time))
         settings.fps = 1 / render->time_delta_f;
 
-    if (!core.flag.hud || !core.flag.world_loaded)
+    if (!core.flag.hud || !core.flag.world_entered)
         return;
 
     if (!core.flag.debug)
@@ -699,7 +703,7 @@ static void draw_menus(void)
                 SET_MARGIN, SET_MARGIN, 0, 0, 0,
                 COLOR_TEXT_MOSS);
 
-        if (core.flag.world_loaded)
+        if (core.flag.world_entered)
         {
             fsl_text_push(fsl_stringf(
                         "XYZ         [%5.2lf %5.2lf %5.2lf]\n"
@@ -709,7 +713,7 @@ static void draw_menus(void)
                         "PITCH/YAW   [%5.2f][%5.2f]\n"
                         "ACCELERATION[%5.2f %5.2f %5.2f]\n"
                         "VELOCITY    [%5.2f %5.2f %5.2f]\n"
-                        ".stateSPEED       [%5.2f]\n\n",
+                        "SPEED       [%5.2f]\n\n",
                         player.state.transform.pos.x,
                         player.state.transform.pos.y,
                         player.state.transform.pos.z,
@@ -871,7 +875,7 @@ static void draw_debug_gizmo_axis(void)
 
 static void draw_everything(void)
 {
-    if (core.flag.world_loaded)
+    if (core.flag.world_entered)
     {
         draw_skybox();
         draw_world();
@@ -972,18 +976,9 @@ int main(int argc, char **argv)
         input_update(&player);
         gui_update(render->size);
 
-        if (core.flag.world_loaded)
-            world_update(&player);
+        world_update();
         draw_everything();
-
         super_debugger_draw(render->size);
-
-        if (core.request.world_load)
-        {
-            core.request.world_load = FALSE;
-            if (world_init("Poop Consistency Tester", 0, &player) != FSL_ERR_SUCCESS)
-                gui_request_menu_open(MENU_ID_TITLE);
-        }
 
         fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world_curr.name);
         fsl_framerate_limit(settings.target_fps, render->time);
