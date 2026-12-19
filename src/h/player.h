@@ -98,6 +98,8 @@ typedef enum hhc_player_death_reason
 enum entity_kinematics_index
 {
     ENTITY_KINEMATICS_CONTROL,
+    ENTITY_KINEMATICS_CONTROL_FLY,
+    ENTITY_KINEMATICS_CONTROL_FLY_FAST,
     ENTITY_KINEMATICS_ENV,
     ENTITY_KINEMATICS_COUNT
 }; /* entity_kinematica_index */

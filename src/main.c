@@ -238,6 +238,17 @@ void main_request_world_load(const str *name, u64 seed)
     request_world_load(name, seed, &player);
 }
 
+f64 time_delta_get(void)
+{
+    f64 delta = 1.0 - exp(-1.0 * render->time_delta_f);
+    f64 delta_legal = delta * (f64)!gui_menu_id_get();
+    static f64 delta_legal_smooth = 0.0;
+
+    delta_legal_smooth = fsl_lerp_exp_f64(delta_legal_smooth, delta_legal,
+            SET_LERP_SPEED_TIME_DELTA, delta);
+    return delta_legal_smooth;
+}
+
 static void draw_skybox(void)
 {
     f32 delay_in_hours = 6.0f;
@@ -684,7 +695,8 @@ static void draw_menus(void)
 
     fsl_text_start(hhc_font_buf[FONT_MONO_BOLD], settings.font_size, 0, FALSE);
 
-    if (core.flag.hud)
+    if ((core.flag.hud && core.flag.debug) ||
+            (core.flag.hud && !GAME_RELEASE_BUILD))
     {
         fsl_text_push(fsl_stringf("FPS         [%u]\n", settings.fps),
                 SET_MARGIN, SET_MARGIN, 0, 0, 0,

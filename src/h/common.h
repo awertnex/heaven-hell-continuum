@@ -24,6 +24,7 @@
 #define SET_GUI_SCALE_DEFAULT           SET_GUI_SCALE_2
 #define SET_LERP_SPEED_DEFAULT          25.0f
 #define SET_LERP_SPEED_FOV_MODE         16.0f
+#define SET_LERP_SPEED_TIME_DELTA       14.0f
 #define SET_COLLISION_CAPSULE_PADDING   1.0f
 #define SET_TEXT_REFRESH_INTERVAL       6 /* unit: fps */
 #define SET_CONSOLE_SCROLL_SPEED        4

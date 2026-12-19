@@ -358,7 +358,7 @@ u32 chunking_init(v3i32 *player_chunk_delta);
  *  @update everything about chunks during gameplay.
  *
  *  1. load dirty chunks into @ref chunk_sched based on their distance from
-       the player.
+ *     the player.
  *
  *  2. if @ref core.flag.chunk_buf_dirty, shift @ref chunk_tab to compensate for
  *     player crossing a chunk boundary.
@@ -370,8 +370,10 @@ u32 chunking_init(v3i32 *player_chunk_delta);
  *     index to @ref chunk_tab.
  *
  *  5. un-dirty @ref core.flag.chunk_buf_dirty when done.
+ *
+ *  @return number of chunks generated on function invocation.
  */
-void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit);
+u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit);
 
 void chunking_free(void);
 

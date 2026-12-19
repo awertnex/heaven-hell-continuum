@@ -178,20 +178,22 @@ static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
  *  @param budget frame budget given to chunks to consume.
  *
  *  @internal
+ *
+ *  @return number of chunks generated on function invocation.
  */
-static void chunk_scheduler_update_internal(chunk_work_budget budget);
+static u32 chunk_scheduler_update_internal(chunk_work_budget budget);
 
 /*
- *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
- *
  *  @internal
+ *
+ *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
  */
 static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk);
 
 /*
- *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
- *
  *  @internal
+ *
+ *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
  */
 static chunk_work_cost chunk_scheduler_pop_internal(hhc_chunk *chunk);
 
@@ -616,17 +618,15 @@ static u32 chunk_bucket_load_internal(void)
     return *GAME_ERR;
 }
 
-void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit)
+u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit)
 {
     v3i32 chunk_delta = {0};
     i32 render_distance = 0;
+    u32 result = 0;
 
     if (fsl_dir_is_exists(fsl_stringf("%s"GAME_DIR_WORLD_NAME_CHUNKS,
                     world_curr.path), TRUE) != FSL_ERR_SUCCESS)
-        return;
-
-    if (chunk_tab.p[chunk_tab.index] && chunk_tab.p[chunk_tab.index]->status >= STATUS_CHUNK_DONE)
-        core.flag.chunks_ready = TRUE;
+        return result;
 
     if (settings.flag.render_distance_dirty)
     {
@@ -644,11 +644,11 @@ void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hi
     chunk_delta.y = player_chunk.y - player_chunk_delta->y;
     chunk_delta.z = player_chunk.z - player_chunk_delta->z;
 
-    if ((!chunk_delta.x && !chunk_delta.y && !chunk_delta.z) || core.flag.world_dirty)
+    if (!chunk_delta.x && !chunk_delta.y && !chunk_delta.z)
     {
-        chunk_scheduler_update_internal(settings.frame_budget);
+        result += chunk_scheduler_update_internal(settings.frame_budget);
         chunk_debug_chunk_gizmo_bake();
-        return;
+        return result;
     }
 
     render_distance = chunk_sphere_radius_get_internal(settings.render_distance);
@@ -664,6 +664,8 @@ void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hi
     }
 
     chunk_buf_update_internal(player_chunk_delta);
+
+    return result;
 }
 
 void chunking_free(void)
@@ -1571,7 +1573,7 @@ perform_shift:
 
 /* ---- section: implementation: chunk scheduler ---------------------------- */
 
-static void chunk_scheduler_update_internal(chunk_work_budget budget)
+static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 {
     hhc_chunk_receipt noreceipt = {0};
     hhc_chunk_receipt receipt = {0};
@@ -1580,6 +1582,7 @@ static void chunk_scheduler_update_internal(chunk_work_budget budget)
     hhc_chunk *chunk = NULL;
     hhc_chunk_bucket *bucket = NULL;
     u32 bucket_end = 0;
+    u32 result = 0;
 
     if (chunk_sched.count >= end)
         goto skip_push;
@@ -1652,16 +1655,19 @@ skip_push:
                 {
                     budget -= chunk_scheduler_pop_internal(chunk);
                 }
+                if (chunk->status >= STATUS_CHUNK_DONE)
+                    ++result;
             } while (bucket->pop != bucket->push && bucket->count && budget > 0);
         }
     }
 
     chunk_sched.priority = i;
-    return;
+    return result;
 
 cleanup:
 
     chunk_sched.priority = 0;
+    return result;
 }
 
 static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk)

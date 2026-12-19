@@ -10,7 +10,6 @@ struct hhc_core
     struct /* request */
     {
         b8 menu_back;
-        b8 world_exit;
     } request;
 
     struct /* flag */
@@ -23,9 +22,7 @@ struct hhc_core
         b8 fps_cap;
         b8 world_loaded;
         b8 world_entered;
-        b8 world_dirty;
         b8 chunks_initialized;
-        b8 chunks_ready;
     } flag;
 
     struct /* debug */
@@ -154,5 +151,12 @@ extern struct hhc_core core;
 extern struct hhc_uniform uniform;
 
 void main_request_world_load(const str *name, u64 seed);
+
+/**
+ *  @brief get smooth and processed delta time.
+ *
+ *  @return delta time, or 0.0 if game is paused.
+ */
+f64 time_delta_get(void);
 
 #endif /* HHC_MAIN_H */
