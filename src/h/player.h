@@ -75,7 +75,8 @@ enum player_flag
     FLAG_PLAYER_OVERFLOW_PZ =       1 << 15
 }; /* player_flag */
 
-typedef enum hhc_player_camera_mode
+typedef u32 hhc_player_camera_mode;
+enum player_camera_mode_index
 {
     PLAYER_CAMERA_MODE_1ST_PERSON,
     PLAYER_CAMERA_MODE_3RD_PERSON,
@@ -83,7 +84,7 @@ typedef enum hhc_player_camera_mode
     PLAYER_CAMERA_MODE_STALKER,
     PLAYER_CAMERA_MODE_SPECTATOR,
     PLAYER_CAMERA_MODE_COUNT
-} hhc_player_camera_mode;
+}; /* player_camera_mode_index */
 
 typedef enum hhc_player_death_reason
 {
@@ -104,23 +105,17 @@ enum entity_kinematics_index
 typedef struct hhc_player
 {
     hhc_player_state state;
-    str name[FSL_ID_CAP];           /* in-game name */
-    u64 flag;                       /* enum @ref player_flag */
-    fsl_transform_v3f64 transform;
     v3f32 size;                     /* size (for collision detection) */
     v3f64 target;                   /* arm */
 
-    angle_f64 roll, pitch, yaw;
     f32 eye_height;                 /* eye-level (camera height) */
     fsl_mesh mesh;
 
     fsl_physics_material physics_material;
     fsl_physics_force force;        /* raw input signal */
-    f64 acceleration_rate;
     fsl_kinematics kn_forces[ENTITY_KINEMATICS_COUNT]; /* forces kinematics */
-    fsl_kinematics kn;              /* final calculated kinematics */
+    f64 acceleration_rate;
     fsl_collision_info collision_info;
-    f64 health;
 
     fsl_camera camera;
 
@@ -139,16 +134,7 @@ typedef struct hhc_player
     f32 camera_distance;            /* for camera collision detection */
     hhc_player_camera_mode camera_mode;
 
-    v3i32 ch;                       /* current chunk (named `ch` to avoid symbol clash with @ref chunk) */
-    v3i32 ch_delta;                 /* previous chunk (named `ch` to avoid symbol clash with @ref chunk) */
     block_hit hit;                  /* information about the currently targeted block */
-
-    v3i64 spawn;                    /* spawn point */
-
-    hhc_container_slot hotbar_slots[CONTAINER_HOTBAR_SLOTS_MAX];
-    hhc_container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
-
-    fsl_bounding_box bbox;
     hhc_player_death_reason death;
 } hhc_player;
 

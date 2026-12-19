@@ -115,7 +115,7 @@ static void callback_scroll(GLFWwindow *window, double xoffset, double yoffset)
 
     if (core.flag.super_debug)
         super_debugger_logger_scroll((i32)yoffset);
-    else if (player.flag & FLAG_PLAYER_ZOOMER)
+    else if (player.state.flag & FLAG_PLAYER_ZOOMER)
         player.camera.zoom =
             fsl_clamp_f64(player.camera.zoom + yoffset * FSL_CAMERA_ZOOM_SPEED, 0.0f, FSL_CAMERA_ZOOM_MAX);
     else
@@ -416,11 +416,11 @@ static void draw_hud(void)
 
     for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
     {
-        if (player.hotbar_slots[i].id)
+        if (player.state.hotbar_slots[i].id)
         {
             item_bar_item_stride = i * 17.0f * scale + (f32)render->size.x / 2.0f - 84.5f * scale;
 
-            gui_draw_ui_item(player.hotbar_slots[i].id,
+            gui_draw_ui_item(player.state.hotbar_slots[i].id,
                     item_bar_item_stride, 4.0f * scale, render->size);
         }
     }
@@ -439,16 +439,16 @@ static void draw_world(void)
 
     glLineWidth(settings.line_width);
 
-    flashlight.pos.x = player.transform.pos.x - player.yaw.sin * 0.3f;
-    flashlight.pos.y = player.transform.pos.y - player.yaw.cos * 0.3f;
-    flashlight.pos.z = player.transform.pos.z + player.eye_height - 0.3f;
-    flashlight.direction.x = player.yaw.cos * player.pitch.cos;
-    flashlight.direction.y = -player.yaw.sin * player.pitch.cos;
-    flashlight.direction.z = -player.pitch.sin;
+    flashlight.pos.x = player.state.transform.pos.x - player.state.yaw.sin * 0.3f;
+    flashlight.pos.y = player.state.transform.pos.y - player.state.yaw.cos * 0.3f;
+    flashlight.pos.z = player.state.transform.pos.z + player.eye_height - 0.3f;
+    flashlight.direction.x = player.state.yaw.cos * player.state.pitch.cos;
+    flashlight.direction.y = -player.state.yaw.sin * player.state.pitch.cos;
+    flashlight.direction.z = -player.state.pitch.sin;
     flashlight.cutoff = fsl_cos_f32(35.0f * FSL_DEG2RAD);
     flashlight.feather_factor = 0.2f;
 
-    if (player.flag & FLAG_PLAYER_FLASHLIGHT)
+    if (player.state.flag & FLAG_PLAYER_FLASHLIGHT)
     {
         flashlight_flicker =
             fsl_perlin_noise_1d((f32)render->time * FSL_NSEC2SEC, 2.0f, 4.0f, 0) +
@@ -572,9 +572,9 @@ static void draw_world(void)
     {
         fsl_mesh_draw(&player.mesh, &player.camera,
                 hhc_texture_buf[TEXTURE_SUN].asset.id,
-                player.transform.pos.x, player.transform.pos.y, player.transform.pos.z,
-                0.0f, 0.0f, player.transform.rot.z,
-                player.transform.scale.x, player.transform.scale.y, player.transform.scale.z);
+                player.state.transform.pos.x, player.state.transform.pos.y, player.state.transform.pos.z,
+                0.0f, 0.0f, player.state.transform.rot.z,
+                player.state.transform.scale.x, player.state.transform.scale.y, player.state.transform.scale.z);
     }
 
     /* ---- draw player target bounding box --------------------------------- */
@@ -609,9 +609,9 @@ static void draw_world(void)
     if (core.debug.chunk_bounds)
     {
         glUniform3f(uniform.bounding_box.position,
-                (f32)player.ch.x * CHUNK_DIAMETER,
-                (f32)player.ch.y * CHUNK_DIAMETER,
-                (f32)player.ch.z * CHUNK_DIAMETER);
+                (f32)player.state.ch.x * CHUNK_DIAMETER,
+                (f32)player.state.ch.y * CHUNK_DIAMETER,
+                (f32)player.state.ch.z * CHUNK_DIAMETER);
         glUniform3f(uniform.bounding_box.size,
                 CHUNK_DIAMETER, CHUNK_DIAMETER, CHUNK_DIAMETER);
         glUniform4f(uniform.bounding_box.color, 0.9f, 0.6f, 0.3f, 1.0f);
@@ -625,9 +625,9 @@ static void draw_world(void)
     if (core.debug.bounding_boxes)
     {
         glUniform3f(uniform.bounding_box.position,
-                player.bbox.pos.x, player.bbox.pos.y, player.bbox.pos.z);
+                player.state.bbox.pos.x, player.state.bbox.pos.y, player.state.bbox.pos.z);
         glUniform3f(uniform.bounding_box.size,
-                player.bbox.size.x, player.bbox.size.y, player.bbox.size.z);
+                player.state.bbox.size.x, player.state.bbox.size.y, player.state.bbox.size.z);
         glUniform4f(uniform.bounding_box.color, 1.0f, 0.3f, 0.2f, 1.0f);
 
         glBindVertexArray(hhc_mesh_buf[MESH_CUBE_OF_HAPPINESS].vao);
@@ -693,8 +693,8 @@ static void draw_menus(void)
         fsl_text_push(fsl_stringf("\n"
                     "CLOCK       [%02"PRIu64":%02"PRIu64"]\n"
                     "DAYS        [%"PRIu64"]\n",
-                    (world_curr.state.tick % SET_DAY_TICKS_MAX) / 1000,
-                    ((world_curr.state.tick * 60) / 1000) % 60,
+                    world_curr.hour,
+                    world_curr.minute,
                     world_curr.days),
                 SET_MARGIN, SET_MARGIN, 0, 0, 0,
                 COLOR_TEXT_MOSS);
@@ -709,62 +709,62 @@ static void draw_menus(void)
                         "PITCH/YAW   [%5.2f][%5.2f]\n"
                         "ACCELERATION[%5.2f %5.2f %5.2f]\n"
                         "VELOCITY    [%5.2f %5.2f %5.2f]\n"
-                        "SPEED       [%5.2f]\n\n",
-                        player.transform.pos.x,
-                        player.transform.pos.y,
-                        player.transform.pos.z,
-                        floor(player.transform.pos.x),
-                        floor(player.transform.pos.y),
-                        floor(player.transform.pos.z),
-                        player.ch.x, player.ch.y, player.ch.z,
-                        fsl_floor_f32((f32)player.ch.x / CHUNK_REGION_DIAMETER),
-                        fsl_floor_f32((f32)player.ch.y / CHUNK_REGION_DIAMETER),
-                        fsl_floor_f32((f32)player.ch.z / CHUNK_REGION_DIAMETER),
-                        player.transform.rot.y,
-                        player.transform.rot.z,
-                        player.kn.acceleration.x,
-                        player.kn.acceleration.y,
-                        player.kn.acceleration.z,
-                        player.kn.velocity.x,
-                        player.kn.velocity.y,
-                        player.kn.velocity.z,
-                        player.kn.speed),
+                        ".stateSPEED       [%5.2f]\n\n",
+                        player.state.transform.pos.x,
+                        player.state.transform.pos.y,
+                        player.state.transform.pos.z,
+                        floor(player.state.transform.pos.x),
+                        floor(player.state.transform.pos.y),
+                        floor(player.state.transform.pos.z),
+                        player.state.ch.x, player.state.ch.y, player.state.ch.z,
+                        fsl_floor_f32((f32)player.state.ch.x / CHUNK_REGION_DIAMETER),
+                        fsl_floor_f32((f32)player.state.ch.y / CHUNK_REGION_DIAMETER),
+                        fsl_floor_f32((f32)player.state.ch.z / CHUNK_REGION_DIAMETER),
+                        player.state.transform.rot.y,
+                        player.state.transform.rot.z,
+                        player.state.kn.acceleration.x,
+                        player.state.kn.acceleration.y,
+                        player.state.kn.acceleration.z,
+                        player.state.kn.velocity.x,
+                        player.state.kn.velocity.y,
+                        player.state.kn.velocity.z,
+                        player.state.kn.speed),
                         SET_MARGIN, SET_MARGIN, 0, 0, 0,
                         COLOR_TEXT_DEFAULT);
 
             fsl_text_push(fsl_stringf(
                         "OVERFLOW    [%s %s %s]\r",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_X) ?
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PX) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_X) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PX) ?
                         "        " : "        " : "NONE",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Y) ?
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PY) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Y) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PY) ?
                         "        " : "        " : "NONE",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Z) ?
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PZ) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Z) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PZ) ?
                         "        " : "        " : "NONE"),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     COLOR_DIAGNOSTIC_NONE);
 
             fsl_text_push(fsl_stringf(
                         "             %s %s %s\r",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_X) &&
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PX) ? "POSITIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Y) &&
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PY) ? "POSITIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Z) &&
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "POSITIVE" : "    "),
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_X) &&
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PX) ? "POSITIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Y) &&
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PY) ? "POSITIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Z) &&
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "POSITIVE" : "    "),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     FSL_DIAGNOSTIC_COLOR_SUCCESS);
 
             fsl_text_push(fsl_stringf(
                         "             %s %s %s\n",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_X) &&
-                        !(player.flag & FLAG_PLAYER_OVERFLOW_PX) ? "NEGATIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Y) &&
-                        !(player.flag & FLAG_PLAYER_OVERFLOW_PY) ? "NEGATIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Z) &&
-                        !(player.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "NEGATIVE" : "    "),
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_X) &&
+                        !(player.state.flag & FLAG_PLAYER_OVERFLOW_PX) ? "NEGATIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Y) &&
+                        !(player.state.flag & FLAG_PLAYER_OVERFLOW_PY) ? "NEGATIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Z) &&
+                        !(player.state.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "NEGATIVE" : "    "),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     FSL_DIAGNOSTIC_COLOR_ERROR);
 

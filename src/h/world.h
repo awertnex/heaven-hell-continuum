@@ -20,6 +20,8 @@ typedef struct hhc_world_info
     str name[FSL_ID_CAP];
     str path[FSL_PATH_CAP];
     u64 tick_start;
+    u64 hour;
+    u64 minute;
     u64 days;
 } hhc_world_info;
 

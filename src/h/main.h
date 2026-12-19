@@ -22,7 +22,9 @@ struct hhc_core
         b8 fullscreen;
         b8 fps_cap;
         b8 world_loaded;
+        b8 world_dirty;
         b8 chunks_initialized;
+        b8 chunks_ready;
     } flag;
 
     struct /* debug */

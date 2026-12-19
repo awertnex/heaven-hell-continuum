@@ -637,7 +637,7 @@ void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hi
     chunk_delta.y = player_chunk.y - player_chunk_delta->y;
     chunk_delta.z = player_chunk.z - player_chunk_delta->z;
 
-    if (!(chunk_delta.x || chunk_delta.y || chunk_delta.z))
+    if ((!chunk_delta.x && !chunk_delta.y && !chunk_delta.z) || core.flag.world_dirty)
     {
         chunk_scheduler_update_internal(settings.frame_budget);
         chunk_debug_chunk_gizmo_bake();
@@ -1578,7 +1578,7 @@ static void chunk_scheduler_update_internal(chunk_work_budget budget)
         goto skip_push;
 
     if (budget <= 0)
-        return;
+        goto cleanup;
 
     for (i = 0; i < end && chunk_sched.count < end && budget > 0; ++i)
     {
@@ -1601,7 +1601,7 @@ static void chunk_scheduler_update_internal(chunk_work_budget budget)
 skip_push:
 
     if (!chunk_sched.count || budget <= 0)
-        return;
+        goto cleanup;
 
     end = chunk_sched.buckets_max;
     for (i = 0; i < end && chunk_sched.count && budget > 0; ++i)
@@ -1650,6 +1650,12 @@ skip_push:
     }
 
     chunk_sched.priority = i;
+    core.flag.chunks_ready = TRUE;
+    return;
+
+cleanup:
+
+    chunk_sched.priority = 0;
 }
 
 static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk)
