@@ -60,10 +60,8 @@ void chunk_debug_tools_free(void);
 
 /**
  *  @brief update chunk gizmo UI elements.
- *
- *  @param gizmo if `NULL`, internal gizmo is updated.
  */
-void chunk_debug_chunk_gizmo_ui_update(fsl_ui_element *gizmo, i32 pos_x, i32 pos_y);
+void chunk_debug_chunk_gizmo_ui_update(void);
 
 /**
  *  @brief draw chunk gizmo.
@@ -79,8 +77,10 @@ void chunk_debug_chunk_gizmo_write(const hhc_chunk *chunk);
 
 /**
  *  @brief upload entire chunk gizmo buffer to VRAM.
+ *
+ *  @param hard force update even in background.
  */
-void chunk_debug_chunk_gizmo_bake(void);
+void chunk_debug_chunk_gizmo_bake(b8 hard);
 
 /**
  *  @brief draw chunk scheduler visualizer.

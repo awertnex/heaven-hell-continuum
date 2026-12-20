@@ -88,7 +88,7 @@ void ui_button_click_func_menu_settings_gui_scale(fsl_ui_event event, void *data
     settings_gui_scale_advance();
     gui_bake();
     super_debugger_bake();
-    chunk_debug_chunk_gizmo_ui_update(NULL, render->size.x, 0);
+    chunk_debug_chunk_gizmo_ui_update();
 
     if (data)
         fsl_ui_element_text_string_set(data,

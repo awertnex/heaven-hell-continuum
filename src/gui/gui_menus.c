@@ -35,7 +35,7 @@
 #define MENU_SETTINGS_BUTTON_ROW_COUNT 5
 #define MENU_PAUSE_BUTTON_ROW_COUNT 3
 
-#define MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT 200
+#define MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT 250
 
 #define MENU_SUB_TEXT_FONT_SIZE 8
 
@@ -223,9 +223,11 @@ void gui_menus_init(void)
 
     /* container menu world-load */
     p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER];
-    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_RECTANGLE);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
-    fsl_ui_element_size_set(p, 10, 0, 0, MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X);
+    fsl_ui_element_size_set(p, 0, 0,
+            MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2,
+            MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 0, 0);
 
@@ -333,15 +335,14 @@ void gui_menus_init(void)
             MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT,
             MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_alignment_set(p, 0, 0);
     fsl_ui_element_attach(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER],
             &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO]);
 
     /* menu world-load label */
     p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
-    fsl_ui_element_position_set(p, 0, 0, 0, 0, 0, MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, 0, MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 0, 0);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
@@ -590,7 +591,9 @@ void gui_menu_pause_update(void)
 
 void gui_menu_world_load_update(void)
 {
-    chunk_debug_chunk_gizmo_ui_update(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO], 0, 0);
+    chunk_debug_chunk_gizmo_bake(TRUE);
+    fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER],
+            0, render->size.y / 2, 0, 0, 0, MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 6);
 }
 
 void gui_menus_draw(void)
@@ -634,7 +637,6 @@ void gui_menus_draw(void)
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER]);
             chunk_debug_chunk_gizmo_draw(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO],
                     &world_curr.player->camera_hud);
-            fsl_ui_start(FALSE);
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL]);
             break;
 
@@ -646,6 +648,8 @@ void gui_menus_draw(void)
         default:
             break;
     }
+
+    fsl_ui_start(FALSE);
 
     if (menu_main)
     {

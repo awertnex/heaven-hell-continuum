@@ -414,6 +414,12 @@ static u32 world_generate_mandatory_chunks_func(void)
     u32 limit = 0;
     i32 percentage = 0;
 
+    /* player camera shouldn't move when a menu is open,
+     * so we pass this to the camera function.
+     */
+    b8 should_the_mouse_move_the_fucking_3d_camera = /* TODO: please make UI context management */
+        !core.flag.super_debug;
+
     if (!MODE_INTERNAL_LOAD_CHUNKS)
         goto cleanup;
 
@@ -427,7 +433,8 @@ static u32 world_generate_mandatory_chunks_func(void)
             &world_curr.player->state.ch_delta, world_curr.player->hit);
     percentage = (i32)(((f32)world_core.chunks_mandatory / limit) * 100.0f);
 
-    player_camera_movement_update(world_curr.player, render->mouse_delta, TRUE);
+    player_camera_movement_update(world_curr.player, render->mouse_delta,
+            should_the_mouse_move_the_fucking_3d_camera);
     fsl_projection_perspective_update(world_curr.player->camera_ui,
             &world_curr.player->camera_ui.projection);
 
