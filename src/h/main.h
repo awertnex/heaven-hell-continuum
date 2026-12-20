@@ -7,11 +7,6 @@
 
 struct hhc_core
 {
-    struct /* request */
-    {
-        b8 menu_back;
-    } request;
-
     struct /* flag */
     {
         b8 paused;

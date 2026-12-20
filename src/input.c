@@ -338,12 +338,5 @@ void input_update(hhc_player *p)
     /* ---- debug ----------------------------------------------------------- */
 
     if (fsl_is_key_press(bind_toggle_super_debug))
-    {
         core.flag.super_debug ^= 1;
-
-        if (core.flag.super_debug)
-            gui_cursor_enable();
-        else
-            gui_cursor_disable();
-    }
 }

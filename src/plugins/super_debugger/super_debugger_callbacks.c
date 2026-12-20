@@ -68,7 +68,7 @@ void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, vo
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.trans_blocks ^= 1;
@@ -99,7 +99,7 @@ void super_debugger_button_click_func_toggle_chunk_bounds(fsl_ui_event event, vo
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_bounds ^= 1;
@@ -116,7 +116,7 @@ void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, voi
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_gizmo ^= 1;
@@ -136,7 +136,7 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(fsl_ui_e
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_scheduler_visualizer ^= 1;
@@ -164,7 +164,7 @@ void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *d
 
     if (shader_err == FSL_ERR_SUCCESS)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Shaders Reloaded!");
+                "Shaders Reloaded");
     else
         LOGERROR(shader_err, FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                 "Failed to Reload Shaders");
@@ -174,7 +174,7 @@ void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, v
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_draw_version = (core.debug.chunk_draw_version + 1) % 3;

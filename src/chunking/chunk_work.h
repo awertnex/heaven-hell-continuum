@@ -4,8 +4,8 @@
 #include "deps/fossil/common/types.h"
 #include "deps/fossil/common/limits.h"
 
-#define CHUNK_WORK_BUDGET_DEFAULT 300000000
-#define CHUNK_WORK_BUDGET_CRITICAL 800000000
+#define CHUNK_WORK_BUDGET_DEFAULT   300000000ul
+#define CHUNK_WORK_BUDGET_CRITICAL  2000000000ul
 #define CHUNK_WORK_PAYCUT 1.4
 #define CHUNK_RECEIPT_LINE_CAP 36
 #define CHUNK_RECEIPT_CAP (CHUNK_RECEIPT_LINE_CAP * 32)
