@@ -71,11 +71,13 @@ static void callback_key(GLFWwindow *window, int key, int scancode, int action, 
 static void callback_scroll(GLFWwindow *window, double xoffset, double yoffset);
 
 static void bind_shader_uniforms(void);
+void world_draw_start(b8 clear);
 static void draw_skybox(void);
-static void draw_hud(void);
 static void draw_world(void);
-static void draw_menus(void);
+static void draw_world_ssao(void);
+static void draw_hud(void);
 static void draw_debug_gizmo_axis(void);
+static void draw_debug_info(void);
 static void draw_everything(void);
 
 static void callback_framebuffer_size(i32 size_x, i32 size_y)
@@ -249,6 +251,16 @@ f64 time_delta_get(void)
     return delta_legal_smooth;
 }
 
+void world_draw_start(b8 clear)
+{
+    if (settings.anti_aliasing)
+        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
+    else
+        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
+    if (clear)
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
 static void draw_skybox(void)
 {
     f32 delay_in_hours = 6.0f;
@@ -299,12 +311,6 @@ static void draw_skybox(void)
     translation = fsl_identity_m4f32();
     rotation_yaw = fsl_identity_m4f32();
     rotation_pitch = fsl_identity_m4f32();
-
-    if (settings.anti_aliasing)
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
-    else
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glUseProgram(hhc_shader_buf[SHADER_SKYBOX].asset.id);
 
@@ -408,39 +414,6 @@ static void draw_skybox(void)
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-static void draw_hud(void)
-{
-    u32 i = 0;
-    f32 scale = settings.gui_scale;
-    f32 item_bar_item_stride = 0.0f;
-
-    if (fsl_on_time_interval(&refresh_interval.fps_string,
-                FSL_SEC2NSEC / SET_TEXT_REFRESH_INTERVAL, render->time))
-        settings.fps = 1 / render->time_delta_f;
-
-    if (!core.flag.hud || !core.flag.world_entered)
-        return;
-
-    if (!core.flag.debug)
-        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_CROSSHAIR]);
-
-    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR]);
-    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED]);
-
-    gui_start_ui_items(render->size);
-
-    for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
-    {
-        if (player.state.hotbar_slots[i].id)
-        {
-            item_bar_item_stride = i * 17.0f * scale + (f32)render->size.x / 2.0f - 84.5f * scale;
-
-            gui_draw_ui_item(player.state.hotbar_slots[i].id,
-                    item_bar_item_stride, 4.0f * scale, render->size);
-        }
-    }
-}
-
 static void draw_world(void)
 {
     static hhc_spotlight flashlight = {0};
@@ -539,14 +512,10 @@ static void draw_world(void)
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
     glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
             render->size.x, render->size.y, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+}
 
-    if (settings.anti_aliasing)
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
-    else
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
-
-    /* ---- screen-space ambient occlusion ---------------------------------- */
-
+static void draw_world_ssao(void)
+{
     glDisable(GL_DEPTH_TEST);
 
     glUseProgram(hhc_shader_buf[SHADER_SCREEN_SPACE_AMBIENT_OCCLUSION].asset.id);
@@ -667,31 +636,44 @@ static void draw_world(void)
     }
 }
 
-static void draw_menus(void)
+static void draw_hud(void)
+{
+    u32 i = 0;
+    f32 scale = settings.gui_scale;
+    f32 item_bar_item_stride = 0.0f;
+
+    if (fsl_on_time_interval(&refresh_interval.fps_string,
+                FSL_SEC2NSEC / SET_TEXT_REFRESH_INTERVAL, render->time))
+        settings.fps = 1 / render->time_delta_f;
+
+    if (!core.flag.hud || !core.flag.world_entered)
+        return;
+
+    if (!core.flag.debug)
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_CROSSHAIR]);
+
+    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR]);
+    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED]);
+
+    gui_start_ui_items(render->size);
+
+    for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
+    {
+        if (player.state.hotbar_slots[i].id)
+        {
+            item_bar_item_stride = i * 17.0f * scale + (f32)render->size.x / 2.0f - 84.5f * scale;
+
+            gui_draw_ui_item(player.state.hotbar_slots[i].id,
+                    item_bar_item_stride, 4.0f * scale, render->size);
+        }
+    }
+}
+
+static void draw_debug_info(void)
 {
     static str engine_version[FSL_ID_CAP] = {0};
     fsl_asset_metadata metadata = {0};
     u16 block_id = 0;
-
-    fsl_ui_start(TRUE);
-    draw_hud();
-
-    if (core.flag.hud && core.flag.debug && !core.flag.paused)
-    {
-        fsl_ui_start(FALSE);
-        draw_debug_gizmo_axis();
-
-        fsl_ui_start(FALSE);
-        gui_graphs_draw();
-    }
-
-    fsl_ui_start(FALSE);
-    gui_menus_draw();
-
-    /* ---- draw debug info ------------------------------------------------- */
-
-    if (core.debug.chunk_gizmo && !core.flag.paused)
-        chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
 
     fsl_text_start(hhc_font_buf[FONT_MONO_BOLD], settings.font_size, 0, FALSE);
 
@@ -859,9 +841,6 @@ static void draw_menus(void)
 
         fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
     }
-
-    fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
-    fsl_ui_stop();
 }
 
 static void draw_debug_gizmo_axis(void)
@@ -889,17 +868,42 @@ static void draw_everything(void)
 {
     glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    if (core.flag.world_entered)
-    {
-        draw_skybox();
-        draw_world();
-    }
-
     glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    draw_menus();
+    if (core.flag.world_entered)
+    {
+
+        world_draw_start(TRUE);
+        draw_skybox();
+
+        world_draw_start(FALSE);
+        draw_world();
+
+        world_draw_start(FALSE);
+        draw_world_ssao();
+    }
+
+    fsl_ui_start(TRUE);
+    draw_hud();
+    fsl_ui_start(FALSE);
+    gui_menus_draw();
+    draw_debug_info();
+
+    if (core.flag.hud && core.flag.debug && !core.flag.paused)
+    {
+        fsl_ui_start(FALSE);
+        draw_debug_gizmo_axis();
+
+        fsl_ui_start(FALSE);
+        gui_graphs_draw();
+    }
+
+    if (core.debug.chunk_gizmo && !core.flag.paused)
+        chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
+
+    fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
+    fsl_ui_stop();
 
     /* ---- post-processing ------------------------------------------------- */
 
