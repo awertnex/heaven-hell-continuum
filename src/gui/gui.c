@@ -145,7 +145,6 @@ void gui_update(v2i32 render_size)
     if (settings.flag.gui_scale_dirty)
         gui_bake();
 
-    gui_menu_back_request_respond();
     gui_menu_open_request_respond();
 }
 

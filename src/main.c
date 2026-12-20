@@ -89,7 +89,7 @@ static void callback_framebuffer_size(i32 size_x, i32 size_y)
         fsl_fbo_realloc(&hhc_fbo_buf[i], render->size.x, render->size.y);
     g_buffer_init(&g_buf, render->size.x, render->size.y);
 
-    chunk_debug_chunk_gizmo_ui_update();
+    chunk_debug_chunk_gizmo_ui_update(NULL, render->size.x, 0);
 }
 
 static void callback_key(GLFWwindow *window, int key, int scancode, int action, int mods)
@@ -691,7 +691,7 @@ static void draw_menus(void)
     /* ---- draw debug info ------------------------------------------------- */
 
     if (core.debug.chunk_gizmo && !core.flag.paused)
-        chunk_debug_chunk_gizmo_draw(&player.camera_hud);
+        chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
 
     fsl_text_start(hhc_font_buf[FONT_MONO_BOLD], settings.font_size, 0, FALSE);
 
@@ -1001,6 +1001,5 @@ cleanup:
     assets_free();
     chunking_free();
     fsl_engine_close();
-    printf("Time Played: %s\n", world_curr.play_time.str_time);
     return *GAME_ERR;
 }

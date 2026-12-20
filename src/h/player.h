@@ -203,7 +203,7 @@ void player_target_update(hhc_player *p);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 player_state_serialize(hhc_player *player, const void *world_info_struct);
+u32 player_state_serialize(const void *world_info_struct);
 
 /**
  *  @brief deserialize player state from disk.
@@ -212,7 +212,7 @@ u32 player_state_serialize(hhc_player *player, const void *world_info_struct);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 player_state_deserialize(hhc_player *player, const void *world_info_struct);
+u32 player_state_deserialize(const void *world_info_struct);
 
 void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z);
 void player_set_block(hhc_player *p, i64 x, i64 y, i64 z);

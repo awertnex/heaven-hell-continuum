@@ -635,10 +635,11 @@ void player_target_update(hhc_player *p)
             settings.reach_distance);
 }
 
-u32 player_state_serialize(hhc_player *player, const void *world_info_struct)
+u32 player_state_serialize(const void *world_info_struct)
 {
     hhc_format_head head = {0};
     const hhc_world_info *world = (const hhc_world_info *)world_info_struct;
+    hhc_player *player = world->player;
     str path[FSL_PATH_CAP] = {0};
     u64 file_len_pos = 0;
     u64 hash_pos = 0;
@@ -757,10 +758,11 @@ cleanup:
     return err_cache;
 }
 
-u32 player_state_deserialize(hhc_player *player, const void *world_info_struct)
+u32 player_state_deserialize(const void *world_info_struct)
 {
     hhc_format_head head = {0};
     const hhc_world_info *world = (const hhc_world_info *)world_info_struct;
+    hhc_player *player = world->player;
     str path[FSL_PATH_CAP] = {0};
     u8 *data = NULL;
     u64 cursor = 0;

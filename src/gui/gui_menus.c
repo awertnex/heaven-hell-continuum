@@ -4,6 +4,7 @@
 #include "deps/fossil/engine/engine.h"
 #include "deps/fossil/logger/logger.h"
 #include "deps/fossil/string/string.h"
+#include "deps/fossil/ui/ui.h"
 #include "deps/fossil/ui/ui_element.h"
 #include "deps/fossil/ui/ui_event.h"
 
@@ -13,10 +14,13 @@
 #include "../h/assets.h"
 #include "../h/config_internal.h"
 #include "../h/game_info.h"
+#include "../h/world.h"
 
 #include "gui.h"
 #include "gui_callbacks.h"
 #include "gui_menus.h"
+
+#include "../plugins/chunking_debug_tools/chunking_debug_tools.h"
 
 #include <stdio.h>
 
@@ -30,6 +34,8 @@
 #define MENU_TITLE_BUTTON_ROW_COUNT 3
 #define MENU_SETTINGS_BUTTON_ROW_COUNT 5
 #define MENU_PAUSE_BUTTON_ROW_COUNT 3
+
+#define MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT 200
 
 #define MENU_SUB_TEXT_FONT_SIZE 8
 
@@ -56,6 +62,7 @@ static str str_menu_id_name_internal[MENU_ID_COUNT][FSL_ID_CAP] =
 static u32 gui_menu_capability_def_internal[MENU_ID_COUNT] =
 {
     /* none */
+    FLAG_MENU_HIDE_CURSOR |
     FLAG_MENU_USE_PLAYER_CAMERA |
         FLAG_MENU_USE_INPUT,
 
@@ -75,8 +82,9 @@ static u32 gui_menu_capability_def_internal[MENU_ID_COUNT] =
         FLAG_MENU_USE_INPUT,
 
     /* world_load */
-    FLAG_MENU_USE_CURSOR |
-        FLAG_MENU_CAN_PAUSE,
+    FLAG_MENU_HIDE_CURSOR |
+        FLAG_MENU_CAN_PAUSE |
+        FLAG_MENU_USE_PLAYER_CAMERA,
 
     /* inventory */
     FLAG_MENU_USE_CURSOR |
@@ -110,6 +118,7 @@ static struct /* menu_core_internal */
         hhc_menu_id menu_open_id;
     } request;
 
+    hhc_gui_cursor_state gui_cursor;
 } menu_core_internal = {0};
 
 static v2i32 menu_button_size = {256, 32};
@@ -176,29 +185,11 @@ void gui_menus_init(void)
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
     fsl_ui_element_tint_hex_set(p, 0x131516ff);
 
-    /* container menu title buttons */
-    p = &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER];
-    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
-    fsl_ui_element_position_set(p, render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
-    fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_title_container_height);
-    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_alignment_set(p, 0, 0);
-
     /* dim rectangle menu settings */
     p = &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_RECTANGLE);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
     fsl_ui_element_tint_hex_set(p, 0x0000004c);
-
-    /* container menu settings buttons */
-    p = &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER];
-    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
-    fsl_ui_element_position_set(p, render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
-    fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_settings_container_height);
-    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_alignment_set(p, 0, 0);
 
     /* dim rectangle menu pause */
     p = &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_RECTANGLE_DIM];
@@ -206,12 +197,35 @@ void gui_menus_init(void)
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
     fsl_ui_element_tint_hex_set(p, 0x0000004c);
 
+    /* container menu title buttons */
+    p = &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
+    fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_title_container_height);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_alignment_set(p, 0, 0);
+
+    /* container menu settings buttons */
+    p = &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
+    fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_settings_container_height);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_alignment_set(p, 0, 0);
+
     /* container menu pause buttons */
     p = &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
-    fsl_ui_element_position_set(p, render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
     fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_pause_container_height);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_alignment_set(p, 0, 0);
+
+    /* container menu world-load */
+    p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_RECTANGLE);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
+    fsl_ui_element_size_set(p, 10, 0, 0, MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 0, 0);
 
@@ -311,6 +325,33 @@ void gui_menus_init(void)
             &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT],
             "Quit to Title", 0, 0);
 
+    /* menu world-load chunk gizmo */
+    p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CUSTOM);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X);
+    fsl_ui_element_size_set(p, 0, 0,
+            MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT,
+            MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_alignment_set(p, 0, 0);
+    fsl_ui_element_attach(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER],
+            &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO]);
+
+    /* menu world-load label */
+    p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, 0, MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_alignment_set(p, 0, 0);
+    fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_size_set(p, 0, menu_button_font_size);
+    fsl_ui_element_text_shadow_set(p, TRUE,
+            FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW, 0, 0);
+    fsl_ui_element_text_shadow_tint_hex_set(p, UI_TINT_TEXT_BUTTON_SHADOW);
+    fsl_ui_element_attach(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER], p);
+
     /* ---- setup menu levels ----------------------------------------------- */
 
     gui_menu_level_def_internal[MENU_ID_NONE] = 0;
@@ -323,6 +364,7 @@ void gui_menus_init(void)
     gui_menu_title_update();
     gui_menu_settings_update();
     gui_menu_pause_update();
+    gui_menu_world_load_update();
     gui_request_menu_open(MENU_ID_TITLE, FALSE);
 }
 
@@ -546,10 +588,16 @@ void gui_menu_pause_update(void)
                 align[j].x, align[j].y);
 }
 
+void gui_menu_world_load_update(void)
+{
+    chunk_debug_chunk_gizmo_ui_update(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO], 0, 0);
+}
+
 void gui_menus_draw(void)
 {
-    u32 i = 0;
+    hhc_menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
     b8 menu_main = FALSE;
+    u32 i = 0;
 
     switch (menu_stack_internal.buf[menu_stack_internal.i])
     {
@@ -581,6 +629,13 @@ void gui_menus_draw(void)
             break;
 
         case MENU_ID_WORLD_LOAD:
+            gui_menu_world_load_update();
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER]);
+            chunk_debug_chunk_gizmo_draw(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO],
+                    &world_curr.player->camera_hud);
+            fsl_ui_start(FALSE);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL]);
             break;
 
         case MENU_ID_INVENTORY:
@@ -602,25 +657,40 @@ void gui_menus_draw(void)
         fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_GAME_NAME]);
         fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION]);
     }
+
+    if (core.flag.super_debug)
+        gui_cursor_enable();
+    else if (gui_menu_capability_def_internal[menu_curr] & FLAG_MENU_HIDE_CURSOR)
+        gui_cursor_disable();
+    else if (gui_menu_capability_def_internal[menu_curr] & FLAG_MENU_USE_CURSOR)
+        gui_cursor_enable();
+}
+
+void gui_menu_world_load_label_status_text_string_set(const str *string)
+{
+    fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL], string);
 }
 
 /* ---- section: implementation: menu state --------------------------------- */
 
 void gui_cursor_enable(void)
 {
-    i32 input_mode = glfwGetInputMode(render->window, GLFW_CURSOR);
-
+    if (menu_core_internal.gui_cursor == STATE_GUI_CURSOR_ENABLED)
+        return;
     glfwSetInputMode(render->window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-    if (input_mode != GLFW_CURSOR_NORMAL)
-        gui_cursor_center();
+    gui_cursor_center();
+    menu_core_internal.gui_cursor = STATE_GUI_CURSOR_ENABLED;
 }
 
 void gui_cursor_disable(void)
 {
-    if (!gui_menu_id_get() && !core.flag.super_debug)
+    if (menu_core_internal.gui_cursor == STATE_GUI_CURSOR_DISABLED)
+        return;
+    if (!core.flag.super_debug)
     {
         gui_cursor_center();
         glfwSetInputMode(render->window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        menu_core_internal.gui_cursor = STATE_GUI_CURSOR_DISABLED;
     }
 }
 
@@ -633,20 +703,6 @@ void gui_cursor_center(void)
 hhc_menu_id gui_menu_id_get(void)
 {
     return menu_stack_internal.buf[menu_stack_internal.i];
-}
-
-void gui_request_menu_back(void)
-{
-    core.request.menu_back = TRUE;
-}
-
-void gui_menu_back_request_respond(void)
-{
-    if (!core.request.menu_back)
-        return;
-
-    core.request.menu_back = FALSE;
-    gui_request_menu_open(MENU_ID_NONE, FALSE);
 }
 
 static void gui_menu_stack_push_internal(hhc_menu_id menu_id)
@@ -684,16 +740,15 @@ void gui_request_menu_open(hhc_menu_id menu_index, b8 hard)
         return;
     }
 
-    if (!hard && !(gui_menu_capability_def_internal[menu_curr] & FLAG_MENU_USE_INPUT))
-        return;
-
-    menu_core_internal.request.menu_open = TRUE;
-    menu_core_internal.request.menu_open_id = menu_index;
+    if (hard || (gui_menu_capability_def_internal[menu_curr] & FLAG_MENU_USE_INPUT))
+    {
+        menu_core_internal.request.menu_open = TRUE;
+        menu_core_internal.request.menu_open_id = menu_index;
+    }
 }
 
 void gui_menu_open_request_respond(void)
 {
-    b8 use_cursor = FALSE;
     b8 menu_is_open = menu_stack_internal.i ? TRUE : FALSE;
     b8 menu_main = FALSE;
     hhc_menu_id menu_id = menu_core_internal.request.menu_open_id;
@@ -725,13 +780,11 @@ void gui_menu_open_request_respond(void)
         case MENU_ID_TITLE:
             gui_menu_stack_push_internal(menu_id);
             core.flag.paused = TRUE;
-            use_cursor = TRUE;
             break;
 
         case MENU_ID_SETTINGS:
             gui_menu_stack_push_internal(menu_id);
             core.flag.paused = TRUE;
-            use_cursor = TRUE;
             break;
 
         case MENU_ID_PAUSE:
@@ -747,7 +800,6 @@ void gui_menu_open_request_respond(void)
                 {
                     gui_menu_stack_push_internal(menu_id);
                     core.flag.paused = TRUE;
-                    use_cursor = TRUE;
                 }
             }
             else if (menu_is_open && menu_stack_internal.i > 1)
@@ -765,20 +817,12 @@ void gui_menu_open_request_respond(void)
                     gui_menu_stack_pop_internal();
             }
             else
-            {
                 gui_menu_stack_push_internal(menu_id);
-                use_cursor = TRUE;
-            }
             break;
 
         default:
             break;
     }
-
-    if (use_cursor)
-        gui_cursor_enable();
-    else
-        gui_cursor_disable();
 
     if (MODE_INTERNAL_PRINT_MENU_STACK)
         gui_menu_stack_print();

@@ -2,6 +2,7 @@
 #define HHC_CHUNKING_DEBUG_TOOLS_H
 
 #include "deps/fossil/assets/asset_types.h"
+#include "deps/fossil/ui/ui_types.h"
 
 #include "../../chunking/chunking.h"
 
@@ -59,13 +60,17 @@ void chunk_debug_tools_free(void);
 
 /**
  *  @brief update chunk gizmo UI elements.
+ *
+ *  @param gizmo if `NULL`, internal gizmo is updated.
  */
-void chunk_debug_chunk_gizmo_ui_update(void);
+void chunk_debug_chunk_gizmo_ui_update(fsl_ui_element *gizmo, i32 pos_x, i32 pos_y);
 
 /**
  *  @brief draw chunk gizmo.
+ *
+ *  @param gizmo if `NULL`, internal gizmo is drawn.
  */
-void chunk_debug_chunk_gizmo_draw(const fsl_camera *camera);
+void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camera);
 
 /**
  *  @brief write single entry to chunk gizmo buffer.
