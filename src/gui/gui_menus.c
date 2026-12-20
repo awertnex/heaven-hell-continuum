@@ -616,7 +616,10 @@ void gui_menus_draw(void)
         case MENU_ID_SETTINGS:
             menu_main = TRUE;
             gui_menu_settings_update();
-            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM]);
+            if (core.flag.world_entered)
+                fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM]);
+            else
+                fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM]);
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER]);
             for (i = UI_ELEMENT_MENU_SETTINGS_FIRST; i < UI_ELEMENT_MENU_SETTINGS_MAX; ++i)
                 fsl_ui_element_draw(&hhc_ui_element[i]);

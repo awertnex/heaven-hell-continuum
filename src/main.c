@@ -873,7 +873,6 @@ static void draw_everything(void)
 
     if (core.flag.world_entered)
     {
-
         world_draw_start(TRUE);
         draw_skybox();
 

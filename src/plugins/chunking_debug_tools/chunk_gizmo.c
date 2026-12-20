@@ -104,7 +104,6 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     }
 
     if (!memory_arena_chunk_debug_internal.buf ||
-
             fsl_mem_arena_push(&memory_arena_chunk_debug_internal, &chunk_gizmo.handle,
                 chunk_count * entry_stride,
                 "chunk_gizmo_init_internal().chunk_gizmo.handle") != FSL_ERR_SUCCESS)
