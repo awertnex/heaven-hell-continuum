@@ -647,7 +647,7 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit
     if (!chunk_delta.x && !chunk_delta.y && !chunk_delta.z)
     {
         result += chunk_scheduler_update_internal(settings.frame_budget);
-        chunk_debug_chunk_gizmo_bake();
+        chunk_debug_chunk_gizmo_bake(FALSE);
         return result;
     }
 
