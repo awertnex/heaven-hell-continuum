@@ -60,6 +60,21 @@ typedef struct hhc_chunk_gizmo
 
 fsl_ui_element ui_element_gizmo[UI_ELEMENT_COUNT] = {0};
 fsl_ui_element ui_element_color[CHUNK_DEBUG_COLOR_COUNT] = {0};
+fsl_ui_element ui_element_color_label[CHUNK_DEBUG_COLOR_COUNT] = {0};
+
+str *str_chunk_gizmo_legend_label[CHUNK_DEBUG_COLOR_COUNT] =
+{
+    "none",
+    "loading",
+    "generating base-terrain",
+    "meshing",
+    "lighting",
+    "ao",
+    "finishing",
+    "done",
+    "done non-visible",
+    "done air"
+};
 
 f32 chunk_gizmo_layer_position[CHUNK_DEBUG_COLOR_COUNT] = {0};
 
@@ -194,7 +209,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_position_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0, 0, 0,
             CHUNK_GIZMO_PIXEL_HEIGHT / 2, CHUNK_GIZMO_PIXEL_HEIGHT);
     fsl_ui_element_size_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT / 2 + SET_MARGIN * 2,
+            CHUNK_GIZMO_PIXEL_HEIGHT * 0.75 + SET_MARGIN * 2,
             (CHUNK_DEBUG_COLOR_COUNT - 1) * 6 + (CHUNK_DEBUG_COLOR_COUNT - 2) * 3 + SET_MARGIN * 2);
     fsl_ui_element_scale_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
             settings.gui_scale, settings.gui_scale);
@@ -206,12 +221,10 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     /* elements: legend color rectangles */
     for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
     {
-        fsl_ui_element_init(&ui_element_color[i],
-                FSL_UI_ELEMENT_TYPE_RECTANGLE);
+        fsl_ui_element_init(&ui_element_color[i], FSL_UI_ELEMENT_TYPE_RECTANGLE);
         fsl_ui_element_position_set(&ui_element_color[i], 0, 0, 0, 0,
                 SET_MARGIN, SET_MARGIN + 9 * (i - 1));
-        fsl_ui_element_size_set(&ui_element_color[i], 0, 0,
-                6, 6);
+        fsl_ui_element_size_set(&ui_element_color[i], 0, 0, 6, 6);
         fsl_ui_element_scale_set(&ui_element_color[i],
                 settings.gui_scale, settings.gui_scale);
         fsl_ui_element_tint_rgba_set(&ui_element_color[i],
@@ -221,6 +234,18 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
                 (f32)chunk_debug_color[i].w / 0xff);
         fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
                 &ui_element_color[i]);
+
+        fsl_ui_element_init(&ui_element_color_label[i], FSL_UI_ELEMENT_TYPE_LABEL);
+        fsl_ui_element_flags_add(&ui_element_color_label[i], FSL_FLAG_UI_CENTER_Y);
+        fsl_ui_element_position_set(&ui_element_color_label[i], 0, 0, 0, 0, 9, 0);
+        fsl_ui_element_scale_set(&ui_element_color_label[i],
+                settings.gui_scale, settings.gui_scale);
+        fsl_ui_element_alignment_set(&ui_element_color_label[i], -1, 0);
+        fsl_ui_element_tint_hex_set(&ui_element_color_label[i], 0xbcbcbcff);
+        fsl_ui_element_attach(&ui_element_color[i], &ui_element_color_label[i]);
+        fsl_ui_element_text_font_size_set(&ui_element_color_label[i], 0, 8);
+        fsl_ui_element_text_string_set(&ui_element_color_label[i],
+                str_chunk_gizmo_legend_label[i], NULL);
     }
 
     /* ---- region.end: chunk gizmo UI layout ------------------------------- */
@@ -289,6 +314,9 @@ void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camer
 
             for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
                 fsl_ui_element_draw(&ui_element_color[i]);
+
+            for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+                fsl_ui_element_draw(&ui_element_color_label[i]);
         }
     }
 }

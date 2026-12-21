@@ -1,8 +1,7 @@
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/noise.h"
 #include "deps/fossil/math/vector.h"
-
-#include <math.h>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"

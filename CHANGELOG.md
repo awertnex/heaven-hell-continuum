@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### changed
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
-- update engine version to v0.28.1-beta.
+- update engine version to v0.29.0-beta.
 - make world loading and unloading pipeline tidier and managed internally.
 - separate player kinematics accumulators for when walking vs flying.
 

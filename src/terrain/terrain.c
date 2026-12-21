@@ -7,8 +7,6 @@
 #include "biome.h"
 #include "terrain.h"
 
-#include <stdio.h>
-
 #define TERRAIN_SEED_DEFAULT 0
 
 /* terrain shape */

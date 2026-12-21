@@ -1,4 +1,4 @@
-#include "deps/fossil/common/api.h" /* for _GNU_SOURCE */
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/math/math.h"
 
 #include "biome.h"

@@ -1,5 +1,7 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/session.h"
 #include "deps/fossil/common/limits.h"
+
 #include "deps/fossil/assets/assets.h"
 #include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
@@ -510,7 +512,7 @@ static u32 world_update_func(void)
             render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
 
     if (MODE_INTERNAL_LOAD_CHUNKS)
-        chunking_update(world_curr.player->state.ch,
+        world_core.chunks_mandatory += chunking_update(world_curr.player->state.ch,
                 &world_curr.player->state.ch_delta,
                 world_curr.player->hit);
     player_target_update(world_curr.player);

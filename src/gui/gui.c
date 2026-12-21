@@ -1,9 +1,11 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
 
 #include "deps/fossil/assets/asset_types.h"
 #include "deps/fossil/assets/assets.h"
 #include "deps/fossil/assets/mesh/mesh.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/shaders/shaders.h"
@@ -17,9 +19,6 @@
 
 #include "gui.h"
 #include "gui_menus.h"
-
-#include <stdio.h>
-#include <math.h>
 
 #define UI_ITEM_PITCH -25.0f
 #define UI_ITEM_YAW 50.0f
@@ -124,7 +123,6 @@ u32 gui_init(v2i32 render_size)
 
     gui_menus_init();
     gui_graphs_init();
-    gui_update(render_size);
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;

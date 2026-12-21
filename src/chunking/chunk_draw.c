@@ -7,8 +7,6 @@
 #include "chunking.h"
 #include "chunking_internal.h"
 
-#include <stddef.h>
-
 typedef struct hhc_draw_arrays_indirect_command
 {
     u32 count;

@@ -1,5 +1,6 @@
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/types.h"
+
 #include "deps/fossil/assets/assets.h"
 #include "deps/fossil/engine/engine_assets.h"
 #include "deps/fossil/logger/logger.h"

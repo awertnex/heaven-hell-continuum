@@ -1,5 +1,6 @@
 #include "deps/fossil/input/input.h"
 #include "deps/fossil/logger/logger.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 
 #include "chunking/chunking.h"
@@ -10,8 +11,6 @@
 #include "h/input.h"
 #include "h/player.h"
 #include "h/world.h"
-
-#include <math.h>
 
 /* ---- movement ------------------------------------------------------------ */
 
