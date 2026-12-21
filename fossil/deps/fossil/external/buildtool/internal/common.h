@@ -52,7 +52,7 @@
 
 #   define bt_stat(name, stats) lstat(name, stats)
 #   define bt_chmod(name, mod) lchmod(name, mod)
-#   define bt_mkdir(name) mkdir(name, 755)
+#   define bt_mkdir(name) mkdir(name, 0755)
 #endif /* PLATFORM */
 
 #if defined(__STDC_VERSION__)

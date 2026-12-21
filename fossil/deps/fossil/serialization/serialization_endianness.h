@@ -31,25 +31,6 @@
 #   else
 #       error "Unknown CPU Endianness"
 #   endif
-
-#   define fsl_bswap_16(x) \
-    ((((x) & 0x00ff) << 0x08) | \
-     ((x) >> 0x08))
-#   define fsl_bswap_32(x) \
-    ((((x) & 0x000000ffu) << 0x18) | \
-     (((x) & 0x0000ff00u) << 0x08) | \
-     (((x) & 0x00ff0000u) >> 0x08) | \
-     ((x) >> 0x18))
-#   define fsl_bswap_64(x) \
-    ((((x) & 0x00000000000000ffull) << 0x38) | \
-     (((x) & 0x000000000000ff00ull) << 0x28) | \
-     (((x) & 0x0000000000ff0000ull) << 0x18) | \
-     (((x) & 0x00000000ff000000ull) << 0x08) | \
-     (((x) & 0x000000ff00000000ull) >> 0x08) | \
-     (((x) & 0x0000ff0000000000ull) >> 0x18) | \
-     (((x) & 0x00ff000000000000ull) >> 0x28) | \
-     ((x) >> 0x38))
-
 #elif FSL_PLATFORM_LINUX
 #   if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
 #       define FSL_LITTLE_ENDIAN 1
@@ -58,16 +39,17 @@
 #   else
 #       error "Unknown CPU Endianness"
 #   endif
+#endif /* FSL_PLATFORM_ENDIANNESS */
 
-#   define fsl_bswap_16(x) \
+#define fsl_bswap_16(x) \
     ((((x) & 0x00ff) << 0x08) | \
      ((x) >> 0x08))
-#   define fsl_bswap_32(x) \
+#define fsl_bswap_32(x) \
     ((((x) & 0x000000ffu) << 0x18) | \
      (((x) & 0x0000ff00u) << 0x08) | \
      (((x) & 0x00ff0000u) >> 0x08) | \
      ((x) >> 0x18))
-#   define fsl_bswap_64(x) \
+#define fsl_bswap_64(x) \
     ((((x) & 0x00000000000000fful) << 0x38) | \
      (((x) & 0x000000000000ff00ul) << 0x28) | \
      (((x) & 0x0000000000ff0000ul) << 0x18) | \
@@ -76,8 +58,6 @@
      (((x) & 0x0000ff0000000000ul) >> 0x18) | \
      (((x) & 0x00ff000000000000ul) >> 0x28) | \
      ((x) >> 0x38))
-
-#endif /* FSL_PLATFORM_ENDIANNESS */
 
 #define fsl_htobe8(x) (x)
 #define fsl_htole8(x) (x)

@@ -30,7 +30,9 @@
 
 #include "external/buildtool/buildtool.h"
 
-#if defined(FSL_PLATFORM_WIN)
+#if FSL_PLATFORM_WIN
+
+#   define FSL_DEPLOYMENT "win64"
 
     /**
      *  @brief for the engine itself.
@@ -54,6 +56,8 @@
     };
 
 #else
+
+#   define FSL_DEPLOYMENT "linux-x86_64"
 
     /**
      *  @brief for the engine itself.

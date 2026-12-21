@@ -23,6 +23,7 @@
 #ifndef FSL_MATH_H
 #define FSL_MATH_H
 
+#include "../common/feature_macros.h"
 #include "../common/api.h"
 #include "../common/types.h"
 
@@ -33,52 +34,54 @@
 #define FSL_GRAVITY     9.7803267715
 #define FSL_EPSILON     1e-5
 
-/* these definitions need the header <math.h> */
-#if FSL_PLATFORM_WIN
-#   define FSL_INFINITY         HUGE_VAL
-#   define fsl_sin_f32(n)       (f32)sin((f64)(n))
-#   define fsl_cos_f32(n)       (f32)cos((f64)(n))
-#   define fsl_tan_f32(n)       (f32)tan((f64)(n))
-#   define fsl_sinh_f32(n)      (f32)sinh((f64)(n))
-#   define fsl_cosh_f32(n)      (f32)cosh((f64)(n))
-#   define fsl_tanh_f32(n)      (f32)tanh((f64)(n))
-#   define fsl_asin_f32(n)      (f32)asin((f64)(n))
-#   define fsl_acos_f32(n)      (f32)acos((f64)(n))
-#   define fsl_atan_f32(n)      (f32)atan((f64)(n))
-#   define fsl_atan2_f32(x, y)  (f32)atan2((f64)(x), (f64)(y))
-#   define fsl_exp_f32(n)       (f32)exp((f64)(n))
-#   define fsl_log_f32(n)       (f32)log((f64)(n))
-#   define fsl_log10_f32(n)     (f32)log10((f64)(n))
-#   define fsl_pow_f32(x, y)    (f32)pow((f64)(x), (f64)(y))
-#   define fsl_sqrt_f32(n)      (f32)sqrt((f64)(n))
-#   define fsl_fabs_f32(n)      (f32)fabs((f64)(n))
-#   define fsl_floor_f32(n)     (f32)floor((f64)(n))
-#   define fsl_ceil_f32(n)      (f32)ceil((f64)(n))
-#   define fsl_round_f32(n)     (f32)round((f64)(n))
-#   define fsl_fmod_f32(n, max) (f32)fmod((f64)(n), (f64)(max))
-#else
-#   define FSL_INFINITY         INFINITY
-#   define fsl_sin_f32(n)       sinf(n)
-#   define fsl_cos_f32(n)       cosf(n)
-#   define fsl_tan_f32(n)       tanf(n)
-#   define fsl_sinh_f32(n)      sinhf(n)
-#   define fsl_cosh_f32(n)      coshf(n)
-#   define fsl_tanh_f32(n)      tanhf(n)
-#   define fsl_asin_f32(n)      asinf(n)
-#   define fsl_acos_f32(n)      acosf(n)
-#   define fsl_atan_f32(n)      atanf(n)
-#   define fsl_atan2_f32(x, y)  atan2f(x, y)
-#   define fsl_exp_f32(n)       expf(n)
-#   define fsl_log_f32(n)       logf(n)
-#   define fsl_log10_f32(n)     log10f(n)
-#   define fsl_pow_f32(x, y)    powf(x, y)
-#   define fsl_sqrt_f32(n)      sqrtf(n)
-#   define fsl_fabs_f32(n)      fabsf(n)
-#   define fsl_floor_f32(n)     floorf(n)
-#   define fsl_ceil_f32(n)      ceilf(n)
-#   define fsl_round_f32(n)     roundf(n)
-#   define fsl_fmod_f32(n, max) fmodf(n, max)
-#endif /* FLS_PLATFORM */
+#ifdef FSL_MATH_INCLUDE_ALL
+#   include <math.h>
+#   if FSL_PLATFORM_WIN
+#       define FSL_INFINITY         HUGE_VAL
+#       define fsl_sin_f32(n)       (f32)sin((f64)(n))
+#       define fsl_cos_f32(n)       (f32)cos((f64)(n))
+#       define fsl_tan_f32(n)       (f32)tan((f64)(n))
+#       define fsl_sinh_f32(n)      (f32)sinh((f64)(n))
+#       define fsl_cosh_f32(n)      (f32)cosh((f64)(n))
+#       define fsl_tanh_f32(n)      (f32)tanh((f64)(n))
+#       define fsl_asin_f32(n)      (f32)asin((f64)(n))
+#       define fsl_acos_f32(n)      (f32)acos((f64)(n))
+#       define fsl_atan_f32(n)      (f32)atan((f64)(n))
+#       define fsl_atan2_f32(x, y)  (f32)atan2((f64)(x), (f64)(y))
+#       define fsl_exp_f32(n)       (f32)exp((f64)(n))
+#       define fsl_log_f32(n)       (f32)log((f64)(n))
+#       define fsl_log10_f32(n)     (f32)log10((f64)(n))
+#       define fsl_pow_f32(x, y)    (f32)pow((f64)(x), (f64)(y))
+#       define fsl_sqrt_f32(n)      (f32)sqrt((f64)(n))
+#       define fsl_fabs_f32(n)      (f32)fabs((f64)(n))
+#       define fsl_floor_f32(n)     (f32)floor((f64)(n))
+#       define fsl_ceil_f32(n)      (f32)ceil((f64)(n))
+#       define fsl_round_f32(n)     (f32)round((f64)(n))
+#       define fsl_fmod_f32(n, max) (f32)fmod((f64)(n), (f64)(max))
+#   else
+#       define FSL_INFINITY         INFINITY
+#       define fsl_sin_f32(n)       sinf(n)
+#       define fsl_cos_f32(n)       cosf(n)
+#       define fsl_tan_f32(n)       tanf(n)
+#       define fsl_sinh_f32(n)      sinhf(n)
+#       define fsl_cosh_f32(n)      coshf(n)
+#       define fsl_tanh_f32(n)      tanhf(n)
+#       define fsl_asin_f32(n)      asinf(n)
+#       define fsl_acos_f32(n)      acosf(n)
+#       define fsl_atan_f32(n)      atanf(n)
+#       define fsl_atan2_f32(x, y)  atan2f(x, y)
+#       define fsl_exp_f32(n)       expf(n)
+#       define fsl_log_f32(n)       logf(n)
+#       define fsl_log10_f32(n)     log10f(n)
+#       define fsl_pow_f32(x, y)    powf(x, y)
+#       define fsl_sqrt_f32(n)      sqrtf(n)
+#       define fsl_fabs_f32(n)      fabsf(n)
+#       define fsl_floor_f32(n)     floorf(n)
+#       define fsl_ceil_f32(n)      ceilf(n)
+#       define fsl_round_f32(n)     roundf(n)
+#       define fsl_fmod_f32(n, max) fmodf(n, max)
+#   endif /* FLS_PLATFORM */
+#endif /* FSL_USE_MATH_LIB_H */
 
 FSLAPI u8 fsl_clamp_u8(u8 n, u8 min, u8 max);
 FSLAPI i8 fsl_clamp_i8(i8 n, i8 min, i8 max);
