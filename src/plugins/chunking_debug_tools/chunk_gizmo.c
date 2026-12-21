@@ -209,7 +209,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_position_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0, 0, 0,
             CHUNK_GIZMO_PIXEL_HEIGHT / 2, CHUNK_GIZMO_PIXEL_HEIGHT);
     fsl_ui_element_size_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT * 0.75 + SET_MARGIN * 2,
+            CHUNK_GIZMO_PIXEL_HEIGHT * 0.7 + SET_MARGIN * 2,
             (CHUNK_DEBUG_COLOR_COUNT - 1) * 6 + (CHUNK_DEBUG_COLOR_COUNT - 2) * 3 + SET_MARGIN * 2);
     fsl_ui_element_scale_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
             settings.gui_scale, settings.gui_scale);

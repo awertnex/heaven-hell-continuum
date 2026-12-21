@@ -269,7 +269,7 @@ static void draw_skybox(void)
     m4f32 rotation_yaw = {0};
     m4f32 rotation_pitch = {0};
 
-    skybox_data.time = fsl_fmod_f32((f64)world_curr.state.tick / SET_DAY_TICKS_MAX, 1.0f);
+    skybox_data.time = fsl_fmod_f32((f64)world_curr.tick / SET_DAY_TICKS_MAX, 1.0f);
     skybox_data.time = fsl_fmod_f32(skybox_data.time * 2.0f - delay_in_hours / 12.0f, 2.0f);
     skybox_data.sun_rotation.x = cos(skybox_data.time * FSL_PI);
     skybox_data.sun_rotation.y = cos(skybox_data.time * FSL_PI) * 0.3f;

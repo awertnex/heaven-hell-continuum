@@ -34,12 +34,13 @@ typedef struct hhc_world_info
     hhc_world_status status;
     str name[FSL_ID_CAP];
     str path[FSL_PATH_CAP];
-    u64 play_time_start;
+    hhc_time_info time; /* time played in world unpaused, in milliseconds */
+    u64 time_open; /* time world was opened in current game session, in milliseconds */
     u64 tick_start;
+    u64 tick;
     u64 hour;
     u64 minute;
     u64 days;
-    hhc_time_info play_time;
     hhc_player *player;
 } hhc_world_info;
 
