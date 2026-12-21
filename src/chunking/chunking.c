@@ -2,6 +2,7 @@
 
 #include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/vector.h"
 #include "deps/fossil/memory/memory.h"
@@ -25,7 +26,6 @@
 #include "../plugins/chunking_debug_tools/chunking_debug_tools.h"
 
 #include <stdio.h>
-#include <math.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 

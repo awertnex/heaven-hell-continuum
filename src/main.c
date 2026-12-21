@@ -1,3 +1,4 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/common/engine_info.h"
@@ -8,6 +9,7 @@
 #include "deps/fossil/engine/engine.h"
 #include "deps/fossil/engine/engine_assets.h"
 #include "deps/fossil/logger/logger.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/matrix.h"
 #include "deps/fossil/math/noise.h"
@@ -39,10 +41,7 @@
 #include "plugins/chunking_debug_tools/chunking_debug_tools.h"
 #include "plugins/super_debugger/super_debugger.h"
 
-#include <stdio.h>
-#include <stddef.h>
 #include <inttypes.h>
-#include <math.h>
 
 u32 *const GAME_ERR = (u32*)&fsl_err;
 fsl_render *render = NULL;
@@ -243,12 +242,7 @@ void main_request_world_load(const str *name, u64 seed)
 f64 time_delta_get(void)
 {
     f64 delta = 1.0 - exp(-1.0 * render->time_delta_f);
-    f64 delta_legal = delta * (f64)!gui_menu_id_get();
-    static f64 delta_legal_smooth = 0.0;
-
-    delta_legal_smooth = fsl_lerp_exp_f64(delta_legal_smooth, delta_legal,
-            SET_LERP_SPEED_TIME_DELTA, delta);
-    return delta_legal_smooth;
+    return delta * (f64)!gui_menu_id_get();
 }
 
 void world_draw_start(b8 clear)

@@ -1,4 +1,6 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/limits.h"
+
 #include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/memory/memory.h"
 

@@ -163,7 +163,7 @@ void gui_menus_init(void)
     fsl_ui_element_text_font_size_set(p, 0, MENU_SUB_TEXT_FONT_SIZE);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);
     fsl_ui_element_text_shadow_tint_hex_set(p, FSL_TEXT_COLOR_SHADOW);
-    fsl_ui_element_text_string_set(p, GAME_NAME);
+    fsl_ui_element_text_string_set(p, GAME_NAME, NULL);
 
     /* menu text game version */
     p = &hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION];
@@ -177,7 +177,7 @@ void gui_menus_init(void)
     fsl_ui_element_text_font_size_set(p, 0, MENU_SUB_TEXT_FONT_SIZE);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);
     fsl_ui_element_text_shadow_tint_hex_set(p, FSL_TEXT_COLOR_SHADOW);
-    fsl_ui_element_text_string_set(p, GAME_VERSION);
+    fsl_ui_element_text_string_set(p, GAME_VERSION, NULL);
 
     /* dim rectangle menu title */
     p = &hhc_ui_element[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM];
@@ -362,10 +362,6 @@ void gui_menus_init(void)
     gui_menu_level_def_internal[MENU_ID_WORLD_LOAD] = 1;
     gui_menu_level_def_internal[MENU_ID_INVENTORY] = 1;
 
-    gui_menu_title_update();
-    gui_menu_settings_update();
-    gui_menu_pause_update();
-    gui_menu_world_load_update();
     gui_request_menu_open(MENU_ID_TITLE, FALSE);
 }
 
@@ -420,7 +416,7 @@ void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
     fsl_ui_element_text_shadow_set(element, TRUE,
             FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW, 0, 0);
     fsl_ui_element_text_shadow_tint_hex_set(element, UI_TINT_TEXT_BUTTON_SHADOW);
-    fsl_ui_element_text_string_set(element, string);
+    fsl_ui_element_text_string_set(element, string, NULL);
 
     if (button)
     {
@@ -675,7 +671,7 @@ void gui_menus_draw(void)
 
 void gui_menu_world_load_label_status_text_string_set(const str *string)
 {
-    fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL], string);
+    fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL], string, NULL);
 }
 
 /* ---- section: implementation: menu state --------------------------------- */

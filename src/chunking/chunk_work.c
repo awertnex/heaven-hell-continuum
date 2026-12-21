@@ -1,3 +1,4 @@
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 
 #include "deps/fossil/plugins/fsl_native/big_num_separator/big_num_separator.h"
@@ -5,7 +6,6 @@
 #include "chunk_work.h"
 
 #include <stdio.h>
-#include <math.h>
 
 void chunk_work_receipt_evaluate(hhc_chunk_receipt *receipt, u32 chunk_cpi)
 {
