@@ -1,4 +1,4 @@
-# Fossil Engine - v0.28.1-beta
+# Fossil Engine - v0.29.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
 
 cleanup:
 
-    fsl_engine_close(); /* automatically releases the graph buffer */
+    fsl_engine_close(); /* automatically releases graph buffer */
     return 0;
 }
 ```
@@ -176,7 +176,7 @@ cleanup:
 
 ## Dependencies (already bundled)
 
-- [buildtool](https://github.com/awertnex/buildtool) (v1.11.2): build tool used
+- [buildtool](https://github.com/awertnex/buildtool) (v1.11.3): build tool used
   to build the engine (optional, you can use make instead)
 - [glfw](https://github.com/glfw/glfw) (v3.4): platform-independent windowing
   (headers modified)

@@ -99,8 +99,8 @@
 #define fsl_ui_element_text_shadow_tint_rgba_set(element, tint_r, tint_g, tint_b, tint_a) \
     fsl_ui_element_text_shadow_tint_set_func((element), (tint_r), (tint_g), (tint_b), (tint_a))
 
-#define fsl_ui_element_text_string_set(element, string) \
-    fsl_ui_element_text_string_set_func((element), (string))
+#define fsl_ui_element_text_string_set(element, string, len) \
+    fsl_ui_element_text_string_set_func((element), (string), (len))
 
 #define fsl_ui_element_graph_init(element, buf_len, refresh_rate) \
     fsl_ui_element_graph_init_func((element), (buf_len), (refresh_rate))
@@ -377,8 +377,10 @@ struct fsl_ui_element_custom
  *  @brief initialize a UI element and allocate body.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type);
+FSLAPI u32 fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type);
 
 /**
  *  @brief set element's flags specific to how it should appear in a UI layout.
@@ -387,16 +389,20 @@ FSLAPI void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_typ
  *
  *  @param flags enum @ref fsl_ui_element_flag
  *  @param add TRUE to add flags, FALSE to remove flags.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_flags_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_flags_set_func(fsl_ui_element *element,
         fsl_ui_element_flags flags, b8 add);
 
 /**
  *  @brief set texture for `element`.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *texture);
+FSLAPI u32 fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *texture);
 
 /**
  *  @brief set UV coordinates of `element` in its texture.
@@ -407,8 +413,10 @@ FSLAPI void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture
  *  @param pos_y vertical position in texture, in pixels.
  *  @param size_x width in texture, in pixels.
  *  @param size_y height in texture, in pixels.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_uv_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_uv_set_func(fsl_ui_element *element,
         i32 pos_x, i32 pos_y, i32 size_x, i32 size_y);
 
 /**
@@ -426,8 +434,10 @@ FSLAPI void fsl_ui_element_uv_set_func(fsl_ui_element *element,
  *
  *  @param offset_scaled_y vertical offset from position, in pixels. (scales
  *  with `element->transform.scale`)
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_position_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_position_set_func(fsl_ui_element *element,
         i32 pos_x, i32 pos_y, i32 offset_x, i32 offset_y,
         i32 offset_scaled_x, i32 offset_scaled_y);
 
@@ -444,8 +454,10 @@ FSLAPI void fsl_ui_element_position_set_func(fsl_ui_element *element,
  *
  *  @param size_scaled_y height on screen, in pixels. (scales with
  *  `element->transform.scale`)
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_size_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_size_set_func(fsl_ui_element *element,
         i32 size_x, i32 size_y, i32 size_scaled_x, i32 size_scaled_y);
 
 /**
@@ -455,8 +467,10 @@ FSLAPI void fsl_ui_element_size_set_func(fsl_ui_element *element,
  *
  *  @param scale_x horizontal gui scaling, for 'scaled' parameters.
  *  @param scale_y vertical gui scaling, for 'scaled' parameters.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_scale_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_scale_set_func(fsl_ui_element *element,
         f32 scale_x, f32 scale_y);
 
 /**
@@ -473,8 +487,10 @@ FSLAPI void fsl_ui_element_scale_set_func(fsl_ui_element *element,
  *      <= -1: left-side/top is at position.
  *      == 0: center is at position.
  *      >= 1: right-side/bottom is at position.
+ *
+ *      @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_alignment_set_func(fsl_ui_element *element,
         i32 align_x, i32 align_y);
 
 /**
@@ -484,8 +500,10 @@ FSLAPI void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
  *
  *  @param slice_size corner slice diameter, middle slices will consume the rest
  *  of the area.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size);
+FSLAPI u32 fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size);
 
 /**
  *  @brief set tint/color for `element`, in RGBA format.
@@ -493,23 +511,29 @@ FSLAPI void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 sli
  *  @note called indirectly via a macro-wrapper.
  *
  *  @remark color range [0.0f, 1.0f], not clamped.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_tint_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_tint_set_func(fsl_ui_element *element,
         f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
 
 /**
  *  @brief set font to use while drawing a text-based element.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font);
+FSLAPI u32 fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font);
 
 /**
  *  @brief set font size for a text-based element.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
+FSLAPI u32 fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
         i32 size_scaled);
 
 /**
@@ -517,16 +541,20 @@ FSLAPI void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 
  *  distance.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
+FSLAPI u32 fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
         i32 distance_x, i32 distance_y, i32 distance_scaled_x, i32 distance_scaled_y);
 
 /**
  *  @brief set drop shadow color for a text-based element.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
+FSLAPI u32 fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
         f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
 
 /**
@@ -534,11 +562,16 @@ FSLAPI void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
  *
  *  @note called indirectly via a macro-wrapper.
  *
+ *  @param len destination to write text length to. (optional)
+ *
  *  @remark currently only supports latin-1 character set.
  *
  *  @return length written.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *string);
+FSLAPI u32 fsl_ui_element_text_string_set_func(fsl_ui_element* element,
+        const str *string, i32 *len);
 
 /**
  *  @brief initialize a 32-bit float graph buffer for a graph-based element.
@@ -548,8 +581,10 @@ FSLAPI i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const st
  *  @param buf_len number of members in allocated buffer.
  *  @param type type of data stored in buffer.
  *  @param refresh_rate bake rate of buffer, in FPS format.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_graph_init_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_graph_init_func(fsl_ui_element *element,
         fsl_len buf_len, f64 refresh_rate);
 
 /**
@@ -558,8 +593,10 @@ FSLAPI void fsl_ui_element_graph_init_func(fsl_ui_element *element,
  *  @note called indirectly via a macro-wrapper.
  *
  *  @param refresh_rate bake rate of buffer, in FPS format.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
         f64 refresh_rate);
 
 /**
@@ -571,29 +608,37 @@ FSLAPI void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
  *  @remark if flag @ref FSL_FLAG_UI_GRAPH_NORMALIZE is set, this range is
  *  ignored and the entire graph will be mapped onto graph area, this flag also
  *  overrides flag @ref FSL_FLAG_UI_GRAPH_CLIP (which clips data to this range).
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_graph_range_set_func(fsl_ui_element *element, f32 min, f32 max);
+FSLAPI u32 fsl_ui_element_graph_range_set_func(fsl_ui_element *element, f32 min, f32 max);
 
 /**
  *  @brief set line thickness for a graph-based element.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_graph_thickness_set_func(fsl_ui_element *element, f32 thickness);
+FSLAPI u32 fsl_ui_element_graph_thickness_set_func(fsl_ui_element *element, f32 thickness);
 
 /**
  *  @brief push a value onto a graph buffer for a graph-based element.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value);
+FSLAPI u32 fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value);
 
 /**
  *  @brief reset a graph's window and cursor for a graph-based element.
  *
  *  @note called indirectly via a macro-wrapper.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_graph_reset_func(fsl_ui_element *element);
+FSLAPI u32 fsl_ui_element_graph_reset_func(fsl_ui_element *element);
 
 /**
  *  @brief set an event action callback for `element`. (e.g., button press,
@@ -605,8 +650,10 @@ FSLAPI void fsl_ui_element_graph_reset_func(fsl_ui_element *element);
  *  @param event_type type of event that will trigger `func`.
  *  @param func function to call on `event_type` trigger.
  *  @param data data to pass in to `func` on `event_type` trigger.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
         fsl_ui_event_type event_type, fsl_ui_event_func func, void *data);
 
 /**
@@ -617,8 +664,10 @@ FSLAPI void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
  *  @param element element to enable draw callback for.
  *  @param func function to call inside @ref fsl_ui_element_draw().
  *  @param data data to pass in to `func` when drawing.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
+FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         fsl_ui_draw_func func, void *data);
 
 /**
@@ -630,8 +679,10 @@ FSLAPI void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
  *
  *  @param parent element to attach to.
  *  @param child element to attach.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child);
+FSLAPI u32 fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child);
 
 /**
  *  @brief detach a UI element from its parent (e.g., button in a menu).
@@ -639,8 +690,10 @@ FSLAPI void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *c
  *  @note called indirectly via a macro-wrapper.
  *
  *  @param child element to detach from their parent.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_detach_func(fsl_ui_element *child);
+FSLAPI u32 fsl_ui_element_detach_func(fsl_ui_element *child);
 
 /**
  *  @brief bake/refresh a UI element's parameters to prepare for rendering.
@@ -648,8 +701,10 @@ FSLAPI void fsl_ui_element_detach_func(fsl_ui_element *child);
  *  @note called indirectly via a macro-wrapper.
  *
  *  @remark called automatically from @ref ui_element_draw() if transform dirty.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_bake_func(fsl_ui_element *element);
+FSLAPI u32 fsl_ui_element_bake_func(fsl_ui_element *element);
 
 /**
  *  @brief draw a UI element on screen.
@@ -658,7 +713,9 @@ FSLAPI void fsl_ui_element_bake_func(fsl_ui_element *element);
  *
  *  @remark function @ref fsl_ui_element_bake() must be called to
  *  prepare/refresh parameters for rendering.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI void fsl_ui_element_draw_func(fsl_ui_element *element);
+FSLAPI u32 fsl_ui_element_draw_func(fsl_ui_element *element);
 
 #endif /* FSL_UI_ELEMENT_H */

@@ -159,7 +159,7 @@
 
 #define BUILDTOOL_VERSION_MAJOR 1
 #define BUILDTOOL_VERSION_MINOR 11
-#define BUILDTOOL_VERSION_PATCH 2
+#define BUILDTOOL_VERSION_PATCH 3
 #define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
 
 #ifdef PLATFORM_WIN
@@ -668,6 +668,11 @@ void print_version(void)
 }
 
 /* ---- section: changelog -------------------------------------------------- */
+
+/*  v1.11.3 (2026 12 20):
+ *      - (2026 12 20): fix bug introduced in version v1.11.2 for directory
+ *                      permissions in function `make_dir()` on linux.
+ */
 
 /*  v1.11.2 (2026 12 17):
  *      - (2026 12 17): fix function `exec()` for linux.

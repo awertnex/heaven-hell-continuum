@@ -23,6 +23,8 @@
 #ifndef FSL_LIMITS_H
 #define FSL_LIMITS_H
 
+#include "platform.h"
+
 #define FSL_U8_MAX 255
 #define FSL_I8_MAX 127
 #define FSL_I8_MIN (-FSL_I8_MAX - 1)
@@ -35,8 +37,13 @@
 #define FSL_I32_MAX 2147483647
 #define FSL_I32_MIN (-FSL_I32_MAX - 1)
 
-#define FSL_U64_MAX 18446744073709551615ul
-#define FSL_I64_MAX 9223372036854775807
+#if FSL_PLATFORM_WINDOWS
+#   define FSL_U64_MAX 18446744073709551615ull
+#   define FSL_I64_MAX 9223372036854775807ll
+#else
+#   define FSL_U64_MAX 18446744073709551615ul
+#   define FSL_I64_MAX 9223372036854775807l
+#endif /* FSL_PLATFORM */
 #define FSL_I64_MIN (-FSL_I64_MAX - 1)
 
 #define FSL_ID_CAP                  256
