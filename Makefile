@@ -115,7 +115,9 @@ $(DIR_OBJ_BUILD)/%.o: $(DIR_SRC)/%.c
 -include $(OBJ:.o=.d)
 
 link: $(OBJ)
-	@mkdir $(GAME_NAME_FULL)
+	if [[ ! -d $(GAME_NAME_FULL) ]]; then \
+		mkdir $(GAME_NAME_FULL); \
+	fi
 	$(CC) $(LDFLAGS) $^ -o $(DIR_OUT)/$(OUT) $(LDLIBS)
 
 release: link package archive-$(PLATFORM) notify
@@ -133,7 +135,9 @@ archive-linux: package
 	@zip -ry $(DEPLOYMENT).zip $(DEPLOYMENT)
 
 notify: package
-	@echo Heaven-Hell Continuum $(BUILD_TYPE) Build: $(HHC_ENGINE_VERSION) - $(PLATFORM_FULL) - $(shell date +"%F %a %T")
+	@echo --------
+	@echo Heaven-Hell Continuum v$(GAME_VERSION) - $(PLATFORM_FULL) - $(shell date +"%F %a %T")
+	@echo Build Type: $(BUILD_TYPE)
 
 clean:
-	rm -rf $(DIR_OBJ) $(GAME_NAME_FULL) $(DEPLOYMENT)*
+	rm -rf $(DIR_OBJ) $(GAME_NAME_FULL) $(GAME_NAME)*
