@@ -286,6 +286,8 @@ void chunk_debug_chunk_gizmo_ui_update(void)
         fsl_ui_element_scale_set(&ui_element_gizmo[i], settings.gui_scale, settings.gui_scale);
     for (i = 0; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
         fsl_ui_element_scale_set(&ui_element_color[i], settings.gui_scale, settings.gui_scale);
+    for (i = 0; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+        fsl_ui_element_scale_set(&ui_element_color_label[i], settings.gui_scale, settings.gui_scale);
 }
 
 void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camera)
