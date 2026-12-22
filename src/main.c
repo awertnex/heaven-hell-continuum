@@ -242,7 +242,7 @@ void main_request_world_load(const str *name, u64 seed)
 f64 time_delta_get(void)
 {
     f64 delta = 1.0 - exp(-1.0 * render->time_delta_f);
-    return delta * (f64)!gui_menu_id_get();
+    return delta * (f64)!core.flag.paused;
 }
 
 void world_draw_start(b8 clear)
@@ -674,26 +674,27 @@ static void draw_debug_info(void)
     if ((core.flag.hud && core.flag.debug) ||
             (core.flag.hud && !GAME_RELEASE_BUILD))
     {
-        fsl_text_push(fsl_stringf("FPS         [%u]\n", settings.fps),
-                SET_MARGIN, SET_MARGIN, 0, 0, 0,
+        fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL],
+                fsl_stringf("FPS         [%u]", settings.fps), NULL);
+        fsl_ui_element_tint_hex_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL],
                 settings.fps > 60 ? COLOR_TEXT_MOSS : COLOR_DIAGNOSTIC_ERROR);
-        fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL]);
     }
 
     if (core.flag.hud && core.flag.debug)
     {
-        fsl_text_push(fsl_stringf("\n"
-                    "CLOCK       [%02"PRIu64":%02"PRIu64"]\n"
-                    "DAYS        [%"PRIu64"]\n",
-                    world_curr.hour,
-                    world_curr.minute,
-                    world_curr.days),
-                SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                COLOR_TEXT_MOSS);
-
         if (core.flag.world_entered)
         {
-            fsl_text_push(fsl_stringf(
+            fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL],
+                    fsl_stringf("\n"
+                        "CLOCK       [%02"PRIu64":%02"PRIu64"]\n"
+                        "DAYS        [%"PRIu64"]",
+                        world_curr.hour,
+                        world_curr.minute,
+                        world_curr.days), NULL);
+
+            fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL],
+                    fsl_stringf("\n\n\n"
                         "XYZ         [%5.2lf %5.2lf %5.2lf]\n"
                         "BLOCK       [%.0lf %.0lf %.0lf]\n"
                         "CHUNK       [%d %d %d]\n"
@@ -701,7 +702,7 @@ static void draw_debug_info(void)
                         "PITCH/YAW   [%5.2f][%5.2f]\n"
                         "ACCELERATION[%5.2f %5.2f %5.2f]\n"
                         "VELOCITY    [%5.2f %5.2f %5.2f]\n"
-                        "SPEED       [%5.2f]\n\n",
+                        "SPEED       [%5.2f]",
                         player.state.transform.pos.x,
                         player.state.transform.pos.y,
                         player.state.transform.pos.z,
@@ -720,10 +721,9 @@ static void draw_debug_info(void)
                         player.state.kn.velocity.x,
                         player.state.kn.velocity.y,
                         player.state.kn.velocity.z,
-                        player.state.kn.speed),
-                        SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                        COLOR_TEXT_DEFAULT);
+                        player.state.kn.speed), NULL);
 
+#if 0
             fsl_text_push(fsl_stringf(
                         "OVERFLOW    [%s %s %s]\r",
                         (player.state.flag & FLAG_PLAYER_OVERFLOW_X) ?
@@ -760,43 +760,31 @@ static void draw_debug_info(void)
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     FSL_DIAGNOSTIC_COLOR_ERROR);
 
-            fsl_text_push(fsl_stringf(
-                        "FRAME RATIO [%.2f]\n"
-                        "SKYBOX TIME [%.2f]\n"
-                        "SKYBOX RGB  [%.2f %.2f %.2f]\n"
-                        "SUN ANGLE   [%.2f %.2f %.2f]\n",
-                        (f32)render->size.x / render->size.y,
-                        skybox_data.time,
-                        skybox_data.sky_color.x,
-                        skybox_data.sky_color.y,
-                        skybox_data.sky_color.z,
-                        skybox_data.sun_rotation.x,
-                        skybox_data.sun_rotation.y,
-                        skybox_data.sun_rotation.z),
-                    SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                    COLOR_DIAGNOSTIC_INFO);
-
             fsl_text_push(fsl_stringf("%s", chunk_tab.receipt_center.printed),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     COLOR_TEXT_ECONOMIC);
+
+            fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
+#endif /* 0 */
+
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL]);
 
             if (player.hit.hit)
             {
                 block_id = GET_BLOCK_ID(*player.hit.block);
                 metadata = fsl_asset_metadata_get(hhc_block_buf[block_id].asset);
-                fsl_text_push(fsl_stringf(
+                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL],
+                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n"
                             "TARGET      [%u][%s]\n"
-                            "XYZ         [%"PRId64" %"PRId64" %"PRId64"]\n",
+                            "XYZ         [%"PRId64" %"PRId64" %"PRId64"]",
                             block_id,
                             metadata.name,
-                            player.hit.pos.x, player.hit.pos.y, player.hit.pos.z),
-                        SET_MARGIN, SET_MARGIN,
-                        0, 0, 0,
-                        COLOR_TEXT_DEFAULT);
+                            player.hit.pos.x, player.hit.pos.y, player.hit.pos.z), NULL);
+                fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL]);
             }
 
-            fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
-
+#if 0
             fsl_text_push(fsl_stringf(
                         "CHUNK SCHEDULER [scheduled: %7d/%-7"PRIu64"][priority: %d]\n"
                         "RENDER DISTANCE [%2d]\n",
@@ -809,31 +797,28 @@ static void draw_debug_info(void)
                     COLOR_TEXT_DEFAULT);
 
             fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
+#endif /* 0 */
         }
 
-        fsl_text_start(hhc_font_buf[FONT_MONO], FSL_FONT_SIZE_DEFAULT, 0, FALSE);
-
         fsl_engine_string_get(engine_version, FSL_ENGINE_STR_INDEX_VERSION);
-        fsl_text_push(fsl_stringf(
+        fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL],
+                fsl_stringf(
                     "Game:     %s %s\n"
                     "Author:   %s\n"
                     "Engine:   %s %s\n"
                     "OpenGL:   %s\n"
                     "GLSL:     %s\n"
                     "Vendor:   %s\n"
-                    "Renderer: %s\n",
+                    "Renderer: %s",
                     GAME_NAME, GAME_VERSION,
                     FSL_ENGINE_AUTHOR,
                     FSL_ENGINE_NAME, engine_version,
                     glGetString(GL_VERSION),
                     glGetString(GL_SHADING_LANGUAGE_VERSION),
                     glGetString(GL_VENDOR),
-                    glGetString(GL_RENDERER)),
-                SET_MARGIN, render->size.y - SET_MARGIN,
-                0, FSL_TEXT_ALIGN_BOTTOM, render->size.x,
-                FSL_DIAGNOSTIC_COLOR_TRACE);
+                    glGetString(GL_RENDERER)), NULL);
 
-        fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL]);
     }
 }
 

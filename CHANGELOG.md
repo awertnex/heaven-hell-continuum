@@ -25,6 +25,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - update engine version to v0.29.0-beta.
 - make world loading and unloading pipeline tidier and managed internally.
 - separate player kinematics accumulators for when walking vs flying.
+- change debug info drawing from text_push based to UI element based.
+
+#### removed
+- remove skybox debug info. (<F3>)
+
+#### security
+- chunk lighting sometimes dips to darkness for a frame when chunks are
+  modified.
+- sometimes chunks are missing meshes, you can place a block in them or break a
+  block to produce the mesh.
+- SSAO is very laggy when geometry is near camera.
+- MSAA shows seams in the skybox.
+- player spawn puts player anywhere, even inside blocks.
+- Swept AABB collision has been disabled for now, regular AABB collision is
+  used.
+- block-breaking is instant, and it's a press-event, not a hold-event,
+  same for block-placement.
+- camera mode 'stalker' doesn't pick a block to rest on and follow player,
+  it just becomes stationary, but does follow player.
+- camera mode 'spectator' not implemented (it's supposed to exit player and
+  move freely like a drone).
+- block light is hard-coded, for now.
 
 ## [0.6.0-beta] 2026-12-10
 

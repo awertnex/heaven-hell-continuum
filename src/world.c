@@ -332,12 +332,6 @@ cleanup:
 
 void world_update(void)
 {
-    printf("\n");
-    printf("time rendr: %lu\n", (u64)(render->time / 100000000));
-    printf("time open:  %lu\n", (u64)(world_curr.time_open / 100));
-    printf("time load:  %lu\n", (u64)(world_curr.state.time / 100));
-    printf("time curr:  %lu\n", (u64)(world_curr.time.time / 100));
-
     world_status_func[world_curr.status]();
 }
 
