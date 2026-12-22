@@ -300,12 +300,15 @@ static u32 world_load_request_respond(void)
 
     if (fsl_file_is_exists(str_temp, FALSE) != FSL_ERR_SUCCESS)
     {
+        world->state.create_time = fsl_time_raw_msec_get();
+
         if (!seed)
-            seed = fsl_rand_u64(fsl_time_raw_msec_get());
+            seed = fsl_rand_u64(world->state.create_time);
 
         world->state.seed = seed;
-        world->state.create_time = fsl_time_raw_msec_get();
         world->state.time = seed % (FSL_SEC2MSEC * SET_DAY_TICKS_MAX);
+        world_curr.time = world_play_time_get(render->time * FSL_USEC2SEC -
+                world_curr.time_open + world_curr.state.time);
         world->state.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
                 WORLD_DRAG_AIR, WORLD_DRAG_AIR, WORLD_DRAG_AIR, 0.0);
         world->state.gravity.z = -FSL_GRAVITY;
@@ -425,7 +428,7 @@ static u32 world_generate_mandatory_chunks_func(void)
     if (!MODE_INTERNAL_LOAD_CHUNKS)
         goto cleanup;
 
-    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance - 1], 0, chunk_order.len[8]);
+    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance], 0, chunk_order.len[8]);
 
     if (world_core.chunks_mandatory >= limit)
         goto cleanup;

@@ -1,6 +1,9 @@
 #include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
+#include "deps/fossil/common/engine_info.h"
+
+#include "deps/fossil/debug/debug_assert.h"
 
 #include "deps/fossil/assets/asset_types.h"
 #include "deps/fossil/assets/assets.h"
@@ -9,12 +12,14 @@
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/shaders/shaders.h"
+#include "deps/fossil/string/string.h"
 
 #include "../settings/settings.h"
 
 #include "../h/common.h"
 #include "../h/assets.h"
 #include "../h/diagnostics.h"
+#include "../h/game_info.h"
 #include "../h/main.h"
 
 #include "gui.h"
@@ -38,6 +43,8 @@ fsl_ui_element *hhc_ui_element = {0};
 u32 gui_init(v2i32 render_size)
 {
     fsl_ui_element *p = NULL;
+    static str engine_version[FSL_ID_CAP] = {0};
+    i32 text_label_len = 0;
 
     if (fsl_mem_map((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(fsl_ui_element),
                 "gui_init().hhc_ui_element") != FSL_ERR_SUCCESS)
@@ -149,6 +156,7 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
 
     /* element: debug info label build info */
+    fsl_engine_string_get(engine_version, FSL_ENGINE_STR_INDEX_VERSION);
     p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
     fsl_ui_element_position_set(p, 0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
@@ -157,6 +165,26 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_tint_hex_set(p, FSL_DIAGNOSTIC_COLOR_TRACE);
     fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
+    fsl_ui_element_text_string_set(p,
+            fsl_stringf(
+                "Game:     %s v%s\n"
+                "Build:    %s\n"
+                "Author:   %s\n"
+                "Engine:   %s v%s\n"
+                "OpenGL:   %s\n"
+                "GLSL:     %s\n"
+                "Vendor:   %s\n"
+                "Renderer: %s",
+                GAME_NAME, GAME_VERSION,
+                GAME_BUILD_TYPE,
+                GAME_AUTHOR,
+                FSL_ENGINE_NAME, engine_version,
+                glGetString(GL_VERSION),
+                glGetString(GL_SHADING_LANGUAGE_VERSION),
+                glGetString(GL_VENDOR),
+                glGetString(GL_RENDERER)), &text_label_len);
+
+    FSL_ASSERT(text_label_len < FSL_UI_LABEL_TEXT_CAP);
 
     gui_menus_init();
     gui_graphs_init();

@@ -1,9 +1,9 @@
 #include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
-#include "deps/fossil/common/engine_info.h"
-#include "deps/fossil/common/limits.h"
 #include "deps/fossil/common/types.h"
+
+#include "deps/fossil/debug/debug_assert.h"
 
 #include "deps/fossil/assets/assets.h"
 #include "deps/fossil/engine/engine.h"
@@ -14,7 +14,6 @@
 #include "deps/fossil/math/matrix.h"
 #include "deps/fossil/math/noise.h"
 #include "deps/fossil/math/vector.h"
-#include "deps/fossil/shaders/shader_types.h"
 #include "deps/fossil/string/string.h"
 #include "deps/fossil/time/time.h"
 #include "deps/fossil/ui/ui.h"
@@ -22,7 +21,6 @@
 #include "h/main.h"
 
 #include "chunking/chunking.h"
-#include "chunking/chunking_internal.h"
 #include "gui/gui.h"
 #include "gui/gui_menus.h"
 #include "settings/settings.h"
@@ -665,7 +663,6 @@ static void draw_hud(void)
 
 static void draw_debug_info(void)
 {
-    static str engine_version[FSL_ID_CAP] = {0};
     fsl_asset_metadata metadata = {0};
     u16 block_id = 0;
 
@@ -799,25 +796,6 @@ static void draw_debug_info(void)
             fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
 #endif /* 0 */
         }
-
-        fsl_engine_string_get(engine_version, FSL_ENGINE_STR_INDEX_VERSION);
-        fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL],
-                fsl_stringf(
-                    "Game:     %s %s\n"
-                    "Author:   %s\n"
-                    "Engine:   %s %s\n"
-                    "OpenGL:   %s\n"
-                    "GLSL:     %s\n"
-                    "Vendor:   %s\n"
-                    "Renderer: %s",
-                    GAME_NAME, GAME_VERSION,
-                    FSL_ENGINE_AUTHOR,
-                    FSL_ENGINE_NAME, engine_version,
-                    glGetString(GL_VERSION),
-                    glGetString(GL_SHADING_LANGUAGE_VERSION),
-                    glGetString(GL_VENDOR),
-                    glGetString(GL_RENDERER)), NULL);
-
         fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL]);
     }
 }
@@ -906,6 +884,8 @@ static void draw_everything(void)
     glBindTexture(GL_TEXTURE_2D, 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, 0);
+
+    super_debugger_draw(render->size);
 }
 
 int main(int argc, char **argv)
@@ -916,11 +896,6 @@ int main(int argc, char **argv)
         goto cleanup;
 
     glfwSetWindowPos(render->window, 1920 / 2 - render->size.x / 2, 1080 / 2 - render->size.y / 2);
-
-#ifndef HHC_RELEASE_BUILD
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "DEBUG BUILD");
-#endif /* HHC_RELEASE_BUILD */
 
     if (settings_init() != FSL_ERR_SUCCESS)
         goto cleanup;
@@ -970,10 +945,8 @@ int main(int argc, char **argv)
     {
         input_update(&player);
         gui_update(render->size);
-
         world_update();
         draw_everything();
-        super_debugger_draw(render->size);
 
         fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world_curr.name);
         fsl_framerate_limit(settings.target_fps, render->time);

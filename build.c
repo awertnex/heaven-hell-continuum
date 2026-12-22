@@ -81,11 +81,11 @@ u32 build_hhc(int argc, char **argv)
     {
         LOGINFO(FALSE, "Building HHC For Release..\n");
         cmd_push(&cmd, "-DHHC_RELEASE_BUILD");
-        cmd_push(&cmd, "-Ofast");
         cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_ASSERTIONS");
         cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS");
         cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_LOGS");
         cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_TRACE_LOGS");
+        cmd_push(&cmd, "-Ofast");
     }
     else
     {

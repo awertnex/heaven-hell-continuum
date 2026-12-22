@@ -14,8 +14,10 @@
 
 #ifdef HHC_RELEASE_BUILD
 #   define GAME_RELEASE_BUILD 1
+#   define GAME_BUILD_TYPE "Release"
 #else
 #   define GAME_RELEASE_BUILD 0
+#   define GAME_BUILD_TYPE "Debug"
 #endif /* HHC_RELEASE_BUILD */
 
 #endif /* HHC_GAME_INFO_H */

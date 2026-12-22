@@ -75,7 +75,6 @@ void request_world_exit(void);
 
 /**
  *  @brief send a chunk-dump notification to the world module.
- *
  */
 void world_notify_chunk_dump(void);
 
