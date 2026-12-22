@@ -5,6 +5,9 @@
 
 #include "gui_menu_types.h"
 
+#define FONT_SIZE_DEBUG_INFO 10
+#define FONT_SIZE_MENU_SUB_TEXT 8
+
 /* ---- section: definitions: menu capability flags ------------------------- */
 
 /**

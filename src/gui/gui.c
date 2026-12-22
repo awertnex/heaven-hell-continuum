@@ -37,6 +37,8 @@ fsl_ui_element *hhc_ui_element = {0};
 
 u32 gui_init(v2i32 render_size)
 {
+    fsl_ui_element *p = NULL;
+
     if (fsl_mem_map((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(fsl_ui_element),
                 "gui_init().hhc_ui_element") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
@@ -77,49 +79,84 @@ u32 gui_init(v2i32 render_size)
     /* ---- GUI elements ---------------------------------------------------- */
 
     /* element: crosshair */
-    fsl_ui_element_init(&hhc_ui_element[UI_ELEMENT_CROSSHAIR],
-            FSL_UI_ELEMENT_TYPE_SPRITE);
-    fsl_ui_element_flags_add(&hhc_ui_element[UI_ELEMENT_CROSSHAIR],
-            FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
-    fsl_ui_element_texture_set(&hhc_ui_element[UI_ELEMENT_CROSSHAIR],
-            &hhc_texture_buf[TEXTURE_CROSSHAIR]);
-    fsl_ui_element_uv_set(&hhc_ui_element[UI_ELEMENT_CROSSHAIR], 0, 0, 16, 16);
-    fsl_ui_element_size_set(&hhc_ui_element[UI_ELEMENT_CROSSHAIR], 0, 0, 8, 8);
-    fsl_ui_element_alignment_set(&hhc_ui_element[UI_ELEMENT_CROSSHAIR], 0, 0);
+    p = &hhc_ui_element[UI_ELEMENT_CROSSHAIR];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
+    fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_CROSSHAIR]);
+    fsl_ui_element_uv_set(p, 0, 0, 16, 16);
+    fsl_ui_element_size_set(p, 0, 0, 8, 8);
+    fsl_ui_element_alignment_set(p, 0, 0);
 
     /* element: hotbar */
-    fsl_ui_element_init(&hhc_ui_element[UI_ELEMENT_HOTBAR],
-            FSL_UI_ELEMENT_TYPE_SPRITE);
-    fsl_ui_element_texture_set(&hhc_ui_element[UI_ELEMENT_HOTBAR],
-            &hhc_texture_buf[TEXTURE_HOTBAR]);
-    fsl_ui_element_uv_set(&hhc_ui_element[UI_ELEMENT_HOTBAR], 0, 0, 169, 16);
-    fsl_ui_element_size_set(&hhc_ui_element[UI_ELEMENT_HOTBAR], 0, 0, 169, 16);
-    fsl_ui_element_alignment_set(&hhc_ui_element[UI_ELEMENT_HOTBAR], 0, 1);
+    p = &hhc_ui_element[UI_ELEMENT_HOTBAR];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_HOTBAR]);
+    fsl_ui_element_uv_set(p, 0, 0, 169, 16);
+    fsl_ui_element_size_set(p, 0, 0, 169, 16);
+    fsl_ui_element_alignment_set(p, 0, 1);
 
     /* element: hotbar selected */
-    fsl_ui_element_init(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED],
-            FSL_UI_ELEMENT_TYPE_SPRITE);
-    fsl_ui_element_texture_set(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED],
-            &hhc_texture_buf[TEXTURE_HOTBAR]);
-    fsl_ui_element_uv_set(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED], 0, 16, 18, 18);
-    fsl_ui_element_size_set(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED], 0, 0, 18, 18);
-    fsl_ui_element_alignment_set(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED], -1, -1);
-    fsl_ui_element_attach(&hhc_ui_element[UI_ELEMENT_HOTBAR],
-            &hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED]);
+    p = &hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_HOTBAR]);
+    fsl_ui_element_uv_set(p, 0, 16, 18, 18);
+    fsl_ui_element_size_set(p, 0, 0, 18, 18);
+    fsl_ui_element_alignment_set(p, -1, -1);
+    fsl_ui_element_attach(&hhc_ui_element[UI_ELEMENT_HOTBAR], p);
 
     /* element: container inventory survival */
-    fsl_ui_element_init(&hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
-            FSL_UI_ELEMENT_TYPE_SPRITE);
-    fsl_ui_element_flags_add(&hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
-            FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
-    fsl_ui_element_texture_set(&hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
-            &hhc_texture_buf[TEXTURE_CONTAINER_INVENTORY_SURVIVAL]);
-    fsl_ui_element_uv_set(&hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
-            0, 0, 177, 177);
-    fsl_ui_element_size_set(&hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
-            0, 0, 177, 177);
-    fsl_ui_element_alignment_set(&hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
-            0, 0);
+    p = &hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
+    fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_CONTAINER_INVENTORY_SURVIVAL]);
+    fsl_ui_element_uv_set(p, 0, 0, 177, 177);
+    fsl_ui_element_size_set(p, 0, 0, 177, 177);
+    fsl_ui_element_alignment_set(p, 0, 0);
+
+    /* element: debug info label FPS */
+    p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
+
+    /* element: debug info label time info */
+    p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_tint_hex_set(p, COLOR_TEXT_MOSS);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
+
+    /* element: debug info label player info */
+    p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_tint_hex_set(p, COLOR_TEXT_DEFAULT);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
+
+    /* element: debug info label target info */
+    p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_tint_hex_set(p, COLOR_TEXT_DEFAULT);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
+
+    /* element: debug info label build info */
+    p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL];
+    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
+    fsl_ui_element_position_set(p, 0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
+    fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_alignment_set(p, -1, 1);
+    fsl_ui_element_tint_hex_set(p, FSL_DIAGNOSTIC_COLOR_TRACE);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
 
     gui_menus_init();
     gui_graphs_init();
@@ -139,6 +176,8 @@ void gui_update(v2i32 render_size)
             render_size.x / 2, render_size.y, 0, 0, 0, -4);
     fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED],
             0, 0, 0, 0, settings.hotbar_slot_selected * 17 - 1, -1);
+    fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL],
+            0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
 
     if (settings.flag.gui_scale_dirty)
         gui_bake();

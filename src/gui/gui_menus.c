@@ -37,8 +37,6 @@
 
 #define MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT 250
 
-#define MENU_SUB_TEXT_FONT_SIZE 8
-
 /* ---- section: declarations ----------------------------------------------- */
 
 /**
@@ -88,7 +86,6 @@ static u32 gui_menu_capability_def_internal[MENU_ID_COUNT] =
 
     /* inventory */
     FLAG_MENU_USE_CURSOR |
-        FLAG_MENU_CAN_PAUSE |
         FLAG_MENU_USE_INPUT
 };
 
@@ -160,7 +157,7 @@ void gui_menus_init(void)
     fsl_ui_element_alignment_set(p, -1, 1);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
-    fsl_ui_element_text_font_size_set(p, 0, MENU_SUB_TEXT_FONT_SIZE);
+    fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_MENU_SUB_TEXT);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);
     fsl_ui_element_text_shadow_tint_hex_set(p, FSL_TEXT_COLOR_SHADOW);
     fsl_ui_element_text_string_set(p, GAME_NAME, NULL);
@@ -174,7 +171,7 @@ void gui_menus_init(void)
     fsl_ui_element_alignment_set(p, 1, 1);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
-    fsl_ui_element_text_font_size_set(p, 0, MENU_SUB_TEXT_FONT_SIZE);
+    fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_MENU_SUB_TEXT);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);
     fsl_ui_element_text_shadow_tint_hex_set(p, FSL_TEXT_COLOR_SHADOW);
     fsl_ui_element_text_string_set(p, GAME_VERSION, NULL);
@@ -773,37 +770,24 @@ void gui_menu_open_request_respond(void)
     {
         case MENU_ID_NONE:
             if (menu_is_open)
-            {
                 gui_menu_stack_pop_internal();
-                if (menu_stack_internal.i == 0)
-                    core.flag.paused = FALSE;
-            }
             break;
 
         case MENU_ID_TITLE:
             gui_menu_stack_push_internal(menu_id);
-            core.flag.paused = TRUE;
             break;
 
         case MENU_ID_SETTINGS:
             gui_menu_stack_push_internal(menu_id);
-            core.flag.paused = TRUE;
             break;
 
         case MENU_ID_PAUSE:
             if (core.flag.world_loaded)
             {
                 if (menu_is_open)
-                {
                     gui_menu_stack_pop_internal();
-                    if (menu_stack_internal.i == 0)
-                        core.flag.paused = FALSE;
-                }
                 else
-                {
                     gui_menu_stack_push_internal(menu_id);
-                    core.flag.paused = TRUE;
-                }
             }
             else if (menu_is_open && menu_stack_internal.i > 1)
                 gui_menu_stack_pop_internal();
@@ -826,6 +810,13 @@ void gui_menu_open_request_respond(void)
         default:
             break;
     }
+
+    menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
+
+    if (gui_menu_capability_def_internal[menu_curr] & FLAG_MENU_CAN_PAUSE)
+        core.flag.paused = TRUE;
+    else
+        core.flag.paused = FALSE;
 
     if (MODE_INTERNAL_PRINT_MENU_STACK)
         gui_menu_stack_print();
