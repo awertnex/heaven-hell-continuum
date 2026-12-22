@@ -1,13 +1,17 @@
 #include "deps/fossil/common/limits.h"
 
+#include "deps/fossil/debug/debug_assert.h"
+
 #include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
 #define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/vector.h"
 #include "deps/fossil/memory/memory.h"
-#include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 #include "deps/fossil/string/string.h"
+#include "deps/fossil/serialization/serialization.h"
+
+#include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 
 #include "../settings/settings.h"
 #include "../terrain/terrain.h"
@@ -1173,9 +1177,11 @@ static void chunk_export_internal(hhc_chunk *chunk, hhc_chunk_receipt *receipt)
     chunk_work_cost cost = 0;
     fsl_fs_path path[FSL_PATH_CAP] = {0};
     static u16 buf[CHUNK_VOLUME] = {0};
+    u8 *data = (u8*)buf;
+    u32 cursor = 0;
     u16 *block_buf = (u16*)chunk->block;
+    u16 block = {0};
     u32 i = 0;
-    u32 j = 0;
     u32 rle = 0; /* run-length */
 
     snprintf(path, FSL_PATH_CAP,
@@ -1184,22 +1190,23 @@ static void chunk_export_internal(hhc_chunk *chunk, hhc_chunk_receipt *receipt)
 
     if (!(chunk->flag & FLAG_CHUNK_NON_AIR))
     {
-        buf[0] = 0 | FLAG_BLOCK_RLE;
-        buf[1] = CHUNK_VOLUME;
-        j = 2;
+        cursor += fsl_write_be_u16(data + cursor, 0 | FLAG_BLOCK_RLE);
+        cursor += fsl_write_be_u16(data + cursor, CHUNK_VOLUME);
         cost = CHUNK_WORK_COST_EXPORT_AIR;
         goto finish_export;
     }
 
-    for (; i < CHUNK_VOLUME; ++j, i += rle, block_buf += rle)
+    for (i = 0; i < CHUNK_VOLUME; i += rle)
     {
-        buf[j] = *block_buf;
-        rle = fsl_rle(block_buf, sizeof(u16), CHUNK_VOLUME - i);
+        block = block_buf[i];
+        rle = fsl_rle(&block_buf[i], sizeof(u16), CHUNK_VOLUME - i);
         if (rle > 1)
         {
-            buf[j++] |= FLAG_BLOCK_RLE;
-            buf[j] = rle;
+            cursor += fsl_write_be_u16(data + cursor, block | FLAG_BLOCK_RLE);
+            cursor += fsl_write_be_u16(data + cursor, rle);
         }
+        else
+            cursor += fsl_write_be_u16(data + cursor, block);
     }
 
     cost = CHUNK_WORK_COST_EXPORT_NON_AIR;
@@ -1209,7 +1216,10 @@ finish_export:
     receipt->cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
 
-    fsl_file_write(path, j * sizeof(u16), buf, TRUE, FALSE);
+    fsl_file_write(path, cursor, data, TRUE, FALSE);
+
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("Chunk Serialized [%d][%d][%d]", chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z));
 }
 
 static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
@@ -1218,58 +1228,71 @@ static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
     chunk_work_cost cost = 0;
     FILE *file = NULL;
     str file_name[FSL_ID_CAP] = {0};
-    str *cursor = file_name;
-    i64 pos_cache[3] = {0};
+    str *str_file_name = (str*)file_name;
+    i64 pos[3] = {0};
     static u16 buf[CHUNK_VOLUME] = {0};
+    u8 *data = (u8*)buf;
     u16 *block_buf = (u16*)chunk->block;
+    u16 block = 0;
     u32 i = 0;
     u32 j = 0;
-    u32 rle = 0;
+    u64 len = 0;
+    u16 rle = 0;
 
     fsl_base_name_get(path, file_name, FSL_ID_CAP);
 
+    if ((file = fopen(path, "rb")) == NULL)
+        return;
+
+    fseek(file, 0, SEEK_END);
+    len = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    fread(data, 1, len, file);
+    fclose(file);
+
+    FSL_ASSERT(len <= CHUNK_VOLUME * sizeof(u16));
+
     for (i = 0; i < 3; ++i)
     {
-        fsl_str_to_i64(cursor, &pos_cache[i]);
-        while (cursor && *cursor++ != '.')
+        fsl_str_to_i64(str_file_name, &pos[i]);
+        while (str_file_name && *str_file_name++ != '.')
         {}
-        if (!cursor)
+        if (!str_file_name)
             break;
     }
 
     chunk->flag = FLAG_CHUNK_LOADED | FLAG_CHUNK_IMPORTED | FLAG_CHUNK_DIRTY_MESH | FLAG_CHUNK_GENERATED;
     chunk->status = STATUS_CHUNK_MESHING;
-    chunk->pos_wrap.x = pos_cache[0];
-    chunk->pos_wrap.y = pos_cache[1];
-    chunk->pos_wrap.z = pos_cache[2];
+    chunk->pos_wrap.x = pos[0];
+    chunk->pos_wrap.y = pos[1];
+    chunk->pos_wrap.z = pos[2];
 
-    file = fopen(path, "rb");
-    fseek(file, 0, SEEK_END);
-    i = ftell(file);
-    fseek(file, 0, SEEK_SET);
-    fread(buf, 1, i, file);
-    fclose(file);
-
-    if (i == 2 * sizeof(u16) && buf[0] & FLAG_BLOCK_RLE && !buf[1])
+    if (len == 2 * sizeof(u16))
     {
-        cost = CHUNK_WORK_COST_IMPORT_AIR;
-        goto finish_import;
+        i = 0;
+        i += fsl_read_be_buf_u16(data + i, &block, 1);
+        i += fsl_read_be_buf_u16(data + i, &rle, 1);
+        if ((block & FLAG_BLOCK_RLE) && !rle)
+        {
+            cost = CHUNK_WORK_COST_IMPORT_AIR;
+            goto finish_import;
+        }
     }
 
     chunk->flag |= FLAG_CHUNK_NON_AIR;
 
-    for (i = 0; i < CHUNK_VOLUME && j < CHUNK_VOLUME; ++i)
+    for (i = 0, j = 0; i < len && j < CHUNK_VOLUME;)
     {
-        if (buf[i] & FLAG_BLOCK_RLE)
+        i += fsl_read_be_buf_u16(data + i, &block, 1);
+        if (block & FLAG_BLOCK_RLE)
         {
-            buf[i] &= ~FLAG_BLOCK_RLE;
-            rle = buf[i + 1];
+            block &= ~FLAG_BLOCK_RLE;
+            i += fsl_read_be_buf_u16(data + i, &rle, 1);
             while (rle--)
-                block_buf[j++] = buf[i];
-            ++i;
+                block_buf[j++] = block;
         }
         else
-            block_buf[j++] = buf[i];
+            block_buf[j++] = block;
     }
 
     cost = CHUNK_WORK_COST_IMPORT_NON_AIR;
@@ -1278,6 +1301,9 @@ finish_import:
 
     receipt->cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
+
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("Chunk Deserialized [%d][%d][%d]", pos[0], pos[1], pos[2]));
 }
 
 static void chunk_buf_update_internal(v3i32 *player_chunk_delta)
@@ -1652,12 +1678,12 @@ skip_push:
                 budget -= receipt.total;
                 receipt = noreceipt;
 
+                if (chunk->status >= STATUS_CHUNK_DONE)
+                    ++result;
                 if (!chunk->status || chunk->status > STATUS_CHUNK_FINISHING)
                 {
                     budget -= chunk_scheduler_pop_internal(chunk);
                 }
-                if (chunk->status >= STATUS_CHUNK_DONE)
-                    ++result;
             } while (bucket->pop != bucket->push && bucket->count && budget > 0);
         }
     }
