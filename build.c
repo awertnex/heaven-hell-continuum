@@ -12,30 +12,6 @@
 
 bt_buf cmd = {0};
 
-static str str_cflags[][CMD_SIZE] =
-{
-    "-std=c89",
-    "-Ofast",
-    "-I."
-};
-
-static str str_cflags_debug[][CMD_SIZE] =
-{
-    "-Wall",
-    "-Wextra",
-    "-Wpedantic",
-    "-Wformat-truncation=0",
-    "-Werror=implicit-function-declaration",
-    "-Wno-long-long",
-    "-O0",
-    "-ggdb"
-};
-
-static str str_libs[][CMD_SIZE] =
-{
-    "-lmvec"
-};
-
 static str str_files[][CMD_SIZE] =
 {
     DIR_SRC"main.c",
@@ -105,16 +81,27 @@ u32 build_hhc(int argc, char **argv)
     {
         LOGINFO(FALSE, "Building HHC For Release..\n");
         cmd_push(&cmd, "-DHHC_RELEASE_BUILD");
+        cmd_push(&cmd, "-Ofast");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_ASSERTIONS");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_LOGS");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_TRACE_LOGS");
     }
     else
     {
         LOGINFO(FALSE, "Building HHC in Debug Mode..\n");
-        for (i = 0; i < arr_len(str_cflags_debug); ++i)
-            cmd_push(&cmd, str_cflags_debug[i]);
+        cmd_push(&cmd, "-Wall");
+        cmd_push(&cmd, "-Wextra");
+        cmd_push(&cmd, "-Wpedantic");
+        cmd_push(&cmd, "-Wformat-truncation=0");
+        cmd_push(&cmd, "-Werror=implicit-function-declaration");
+        cmd_push(&cmd, "-Wno-long-long");
+        cmd_push(&cmd, "-O0");
+        cmd_push(&cmd, "-ggdb");
     }
 
-    for (i = 0; i < arr_len(str_cflags); ++i)
-        cmd_push(&cmd, str_cflags[i]);
+    cmd_push(&cmd, "-std=c89");
+    cmd_push(&cmd, "-I.");
 
     fsl_engine_runtime_path_set(&cmd);
 
@@ -123,8 +110,7 @@ u32 build_hhc(int argc, char **argv)
 
     fsl_engine_libs_link(&cmd);
 #ifndef PLATFORM_WIN
-    for (i = 0; i < arr_len(str_libs); ++i)
-        cmd_push(&cmd, str_libs[i]);
+    cmd_push(&cmd, "-lmvec");
 #endif /* PLATFORM_WIN */
 
     cmd_push(&cmd, "-o");
