@@ -183,7 +183,7 @@ void gui_menus_init(void)
     p = &hhc_ui_element[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_RECTANGLE);
     fsl_ui_element_flags_add(p, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
-    fsl_ui_element_tint_hex_set(p, 0x131516ff);
+    fsl_ui_element_tint_hex_set(p, 0x1b1e20ff);
 
     /* dim rectangle menu settings */
     p = &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM];
