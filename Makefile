@@ -57,11 +57,12 @@ DIR_OUT = $(GAME_NAME_FULL)
 ifeq ($(filter release,$(MAKECMDGOALS)),release)
 	BUILD_TYPE = Release
 	DIR_OBJ_BUILD = $(DIR_OBJ)/release
-	CFLAGS += -Ofast \
+	CFLAGS += -DHHC_RELEASE_BUILD \
 			  -DFSL_DEBUG_DISABLE_ASSERTIONS \
 			  -DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS \
 			  -DFSL_DEBUG_DISABLE_DEBUG_LOGS \
-			  -DFSL_DEBUG_DISABLE_TRACE_LOGS
+			  -DFSL_DEBUG_DISABLE_TRACE_LOGS \
+			  -Ofast
 else
 	BUILD_TYPE = Debug
 	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
@@ -127,10 +128,10 @@ package: link
 		$(GAME_NAME_FULL)/
 
 archive-windows: package
-	@cp -pr $(GAME_NAME) $(DEPLOYMENT)
+	@cp -pr $(GAME_NAME_FULL) $(DEPLOYMENT)
 
 archive-linux: package
-	@cp -pr $(GAME_NAME) $(DEPLOYMENT)
+	@cp -pr $(GAME_NAME_FULL) $(DEPLOYMENT)
 	@tar -cf - $(DEPLOYMENT).tar $(DEPLOYMENT) | gzip -c > $(DEPLOYMENT).tar.gz
 	@zip -ry $(DEPLOYMENT).zip $(DEPLOYMENT)
 
