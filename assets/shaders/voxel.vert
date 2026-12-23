@@ -88,6 +88,10 @@ void main()
 
     texture_id = texture_buf[block_id * BLOCK_FACES_MAX + quad_id];
     block_light = float(a_light & MASK_BLOCK_LIGHT) / float(MASK_BLOCK_LIGHT);
+    ao_weights[0] = float((a_light >> (SHIFT_QUAD_AO + 0)) & 1);
+    ao_weights[1] = float((a_light >> (SHIFT_QUAD_AO + 1)) & 1);
+    ao_weights[2] = float((a_light >> (SHIFT_QUAD_AO + 2)) & 1);
+    ao_weights[3] = float((a_light >> (SHIFT_QUAD_AO + 3)) & 1);
 
     gl_Position = mat_perspective * pos;
 }

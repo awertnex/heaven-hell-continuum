@@ -21,8 +21,8 @@
 /* ---- section: chunking --------------------------------------------------- */
 
 #define MODE_INTERNAL_LOAD_CHUNKS                   1
-#define MODE_INTERNAL_EXPORT_CHUNKS                 0
-#define MODE_INTERNAL_IMPORT_CHUNKS                 0
+#define MODE_INTERNAL_EXPORT_CHUNKS                 1
+#define MODE_INTERNAL_IMPORT_CHUNKS                 1
 
 /**
  *  @brief optimization to skip generating previously generated blocks in an
@@ -38,6 +38,12 @@
  *  to the next stage.
  */
 #define MODE_INTERNAL_CHUNK_GENERATE_SKIP_AIR_LAYER 1
+
+/**
+ *  @brief optimization to skip checking neighboring chunks when getting block
+ *  neighbors when a block isn't near its chunk edge.
+ */
+#define MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET     1
 
 /* ---- section: release preferences ---------------------------------------- */
 
@@ -66,6 +72,8 @@
 #   define MODE_INTERNAL_CHUNK_GENERATE_CHEAP_CHECK 1
 #   undef MODE_INTERNAL_CHUNK_GENERATE_SKIP_AIR_LAYER
 #   define MODE_INTERNAL_CHUNK_GENERATE_SKIP_AIR_LAYER 1
+#   undef MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET
+#   define MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET 1
 #endif /* HHC_RELEASE_BUILD */
 
 #endif /* HHC_CONFIG_INTERNAL_H */

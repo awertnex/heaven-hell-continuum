@@ -48,6 +48,16 @@
  *  31 [00000000 00000000 10000000 00000000] 00; */
 #define FLAG_BLOCK_RLE          0x0000000000008000
 
+/* ---- section: block shift ------------------------------------------------ */
+
+#define SHIFT_BLOCK_FACE_PX     0
+#define SHIFT_BLOCK_FACE_NX     1
+#define SHIFT_BLOCK_FACE_PY     2
+#define SHIFT_BLOCK_FACE_NY     3
+#define SHIFT_BLOCK_FACE_PZ     4
+#define SHIFT_BLOCK_FACE_NZ     5
+#define SHIFT_BLOCK_RLE         15
+
 /* ---- section: chunk ------------------------------------------------------ */
 
 typedef void (*chunk_work_func)(hhc_chunk *chunk, chunk_work_budget budget, hhc_chunk_receipt *receipt);
