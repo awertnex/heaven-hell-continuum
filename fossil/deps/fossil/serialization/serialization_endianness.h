@@ -24,6 +24,7 @@
 #define FSL_SERIALIZATION_ENDIANNESS_H
 
 #include "../common/platform.h"
+#include "../common/common_macros.h"
 
 #if FSL_PLATFORM_WIN
 #   if defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64)
@@ -50,13 +51,13 @@
      (((x) & 0x00ff0000u) >> 0x08) | \
      ((x) >> 0x18))
 #define fsl_bswap_64(x) \
-    ((((x) & 0x00000000000000fful) << 0x38) | \
-     (((x) & 0x000000000000ff00ul) << 0x28) | \
-     (((x) & 0x0000000000ff0000ul) << 0x18) | \
-     (((x) & 0x00000000ff000000ul) << 0x08) | \
-     (((x) & 0x000000ff00000000ul) >> 0x08) | \
-     (((x) & 0x0000ff0000000000ul) >> 0x18) | \
-     (((x) & 0x00ff000000000000ul) >> 0x28) | \
+    ((((x) & FSL_SUFFIX_CONCAT(0x00000000000000ff, FSL_PLATFORM_SUFFIX_U64)) << 0x38) | \
+     (((x) & FSL_SUFFIX_CONCAT(0x000000000000ff00, FSL_PLATFORM_SUFFIX_U64)) << 0x28) | \
+     (((x) & FSL_SUFFIX_CONCAT(0x0000000000ff0000, FSL_PLATFORM_SUFFIX_U64)) << 0x18) | \
+     (((x) & FSL_SUFFIX_CONCAT(0x00000000ff000000, FSL_PLATFORM_SUFFIX_U64)) << 0x08) | \
+     (((x) & FSL_SUFFIX_CONCAT(0x000000ff00000000, FSL_PLATFORM_SUFFIX_U64)) >> 0x08) | \
+     (((x) & FSL_SUFFIX_CONCAT(0x0000ff0000000000, FSL_PLATFORM_SUFFIX_U64)) >> 0x18) | \
+     (((x) & FSL_SUFFIX_CONCAT(0x00ff000000000000, FSL_PLATFORM_SUFFIX_U64)) >> 0x28) | \
      ((x) >> 0x38))
 
 #define fsl_htobe8(x) (x)

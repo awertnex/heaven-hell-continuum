@@ -23,7 +23,9 @@
 #ifndef FSL_COMMON_H
 #define FSL_COMMON_H
 
+#include "feature_macros.h"
 #include "api.h"
+#include "common_macros.h"
 #include "common_values.h"
 #include "config.h"
 #include "diagnostics.h"
@@ -32,18 +34,5 @@
 #include "platform.h"
 #include "session.h"
 #include "types.h"
-
-/* ---- color conversion macros --------------------------------------------- */
-
-/**
- *  @brief convert RGBA color to 4-byte hex color.
- *
- *  @remark color range [0.0f, 1.0f].
- */
-#define fsl_color_v4_to_hex(r, g, b, a) \
-    (((u32)((r) * 0xff) << 0x18) | \
-     ((u32)((g) * 0xff) << 0x10) | \
-     ((u32)((b) * 0xff) << 0x08) | \
-     ((u32)((a) * 0xff) << 0x00))
 
 #endif /* FSL_COMMON_H */

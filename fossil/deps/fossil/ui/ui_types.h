@@ -25,13 +25,56 @@
 
 #include "../math/vector.h"
 
-typedef struct fsl_ui_quad              fsl_ui_quad;
-typedef struct fsl_ui_quad_1_slice      fsl_ui_quad_1_slice;
-typedef struct fsl_ui_quad_9_slice      fsl_ui_quad_9_slice;
-typedef struct fsl_ui_transform         fsl_ui_transform;
-typedef struct fsl_glyph_baked          fsl_glyph_baked;
-typedef struct fsl_glyph_render_data    fsl_glyph_render_data;
-typedef struct fsl_ui_element           fsl_ui_element;
+typedef struct fsl_ui_quad                  fsl_ui_quad;
+typedef struct fsl_ui_quad_1_slice          fsl_ui_quad_1_slice;
+typedef struct fsl_ui_quad_9_slice          fsl_ui_quad_9_slice;
+typedef struct fsl_ui_transform             fsl_ui_transform;
+typedef struct fsl_glyph_baked              fsl_glyph_baked;
+typedef struct fsl_glyph_render_data        fsl_glyph_render_data;
+
+typedef struct fsl_ui_event                 fsl_ui_event;
+typedef struct fsl_ui_element               fsl_ui_element;
+typedef struct fsl_ui_event_callback        fsl_ui_event_callback;
+typedef struct fsl_ui_draw_callback         fsl_ui_draw_callback;
+typedef struct fsl_ui_bake_notify_callback  fsl_ui_bake_notify_callback;
+
+/**
+ *  @brief callback invoked when a UI element event triggers. (e.g., mouse-click)
+ */
+typedef void (*fsl_ui_event_func)(fsl_ui_event event, void *data);
+
+/**
+ *  @brief callback invoked when drawing an element, for elements that support
+ *  draw callback attachments.
+ */
+typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
+
+/**
+ *  @brief callback invoked when drawing an element to send a bake notification
+ *  to bake the element before drawing.
+ *
+ *  @return TRUE if element should bake, FALSE otherwise.
+ */
+typedef b8 (*fsl_ui_bake_notify_func)(fsl_ui_element *element, void *data);
+
+struct fsl_ui_event_callback
+{
+    fsl_ui_event_func func;
+    void *data;             /* data to pass into `func` */
+}; /* fsl_ui_event_callback */
+
+struct fsl_ui_draw_callback
+{
+    fsl_ui_draw_func func;
+    void *data;             /* data to pass into `func` */
+}; /* fsl_ui_draw_callback */
+
+struct fsl_ui_bake_notify_callback
+{
+    fsl_ui_bake_notify_func func;
+    void *data;             /* data to pass into `func` */
+    b8 override;            /* enable/disable invoking default bake-notify function */
+}; /* fsl_ui_bake_notify_callback */
 
 /**
  *  @brief finalized transforms from @ref fsl_ui_transform, ready for rendering.

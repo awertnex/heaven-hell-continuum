@@ -28,8 +28,18 @@
 #       error "64-bit is Required on Windows"
 #   endif /* _WIN64 */
 #   define FSL_PLATFORM_WIN 1
+#   define FSL_PLATFORM_SUFFIX_U64 ull
+#   define FSL_PLATFORM_SUFFIX_I64 ll
+#   define FSL_PRIU64 "llu"
+#   define FSL_PRID64 "ll"
+#   define FSL_PRIX64 "llx"
 #elif defined(__linux__) || defined(__linux)
 #   define FSL_PLATFORM_LINUX 1
+#   define FSL_PLATFORM_SUFFIX_U64 ul
+#   define FSL_PLATFORM_SUFFIX_I64 l
+#   define FSL_PRIU64 "lu"
+#   define FSL_PRID64 "l"
+#   define FSL_PRIX64 "lx"
 #else
 #   error "Unknown Platform"
 #endif /* FSL_PLATFORM */

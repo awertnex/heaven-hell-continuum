@@ -25,13 +25,14 @@
 #define FSL_TIME_H
 
 #include "../common/api.h"
+#include "../common/common_macros.h"
 #include "../common/types.h"
 
-#define FSL_SEC2MSEC 1000ul
+#define FSL_SEC2MSEC 1000
 #define FSL_MSEC2SEC 0.001
-#define FSL_SEC2USEC 1000000ul
+#define FSL_SEC2USEC FSL_SUFFIX_CONCAT(1000000, FSL_PLATFORM_SUFFIX_U64)
 #define FSL_USEC2SEC 0.000001
-#define FSL_SEC2NSEC 1000000000ul
+#define FSL_SEC2NSEC FSL_SUFFIX_CONCAT(1000000000, FSL_PLATFORM_SUFFIX_U64)
 #define FSL_NSEC2SEC 0.000000001
 
 /**
