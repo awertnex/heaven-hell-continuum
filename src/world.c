@@ -306,9 +306,19 @@ static u32 world_load_request_respond(void)
             seed = fsl_rand_u64(world->state.create_time);
 
         world->state.seed = seed;
-        world->state.time = seed % (FSL_SEC2MSEC * SET_DAY_TICKS_MAX);
-        world_curr.time = world_play_time_get(render->time * FSL_USEC2SEC -
-                world_curr.time_open + world_curr.state.time);
+#if MODE_INTERNAL_DAY_TIME_INITIALIZATION
+        world->state.time = DAY_TIME_INITIALIZATION_MIN +
+            seed % (u64)(DAY_TIME_INITIALIZATION_PREFERENCE_MAX -
+                DAY_TIME_INITIALIZATION_PREFERENCE_MIN);
+#else
+        world->state.time = seed % (u64)(FSL_SEC2MSEC * SET_DAY_TICKS_MAX / WORLD_TICK_SPEED);
+#endif /* MODE_INTERNAL_DAY_TIME_INITIALIZATION */
+#if MODE_INTERNAL_TIME_TICK
+        world->time = world_play_time_get(render->time * FSL_USEC2SEC -
+                world->time_open + world->state.time);
+#else
+        world->time = world_play_time_get(world->state.time);
+#endif /* MODE_INTERNAL_TIME_TICK */
         world->state.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
                 WORLD_DRAG_AIR, WORLD_DRAG_AIR, WORLD_DRAG_AIR, 0.0);
         world->state.gravity.z = -FSL_GRAVITY;
@@ -503,8 +513,12 @@ static u32 world_update_func(void)
         return *GAME_ERR;
     }
 
+#if MODE_INTERNAL_TIME_TICK
     world_curr.time = world_play_time_get(render->time * FSL_USEC2SEC -
             world_curr.time_open + world_curr.state.time);
+#else
+    world_curr.time = world_play_time_get(world_curr.state.time);
+#endif /* MODE_INTERNAL_TIME_TICK */
     world_curr.tick = (u64)((f64)world_curr.time.time * FSL_MSEC2SEC * WORLD_TICK_SPEED);
     world_curr.hour = (world_curr.tick % SET_DAY_TICKS_MAX) / 1000;
     world_curr.minute = ((world_curr.tick * 60) / 1000) % 60;

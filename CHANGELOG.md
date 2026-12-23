@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `request_world_load()` and `request_world_exit()`.
 - add loading of mandatory chunk region around player when entering world.
 - add internal play-time counter. (only counts if in a world and unpaused.)
+- add config for day-time world initialization and enabling/disabling time-tick.
 
 #### changed
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.

@@ -15,6 +15,8 @@
 
 #define MODE_INTERNAL_COLLIDE                       1
 #define MODE_INTERNAL_DIE                           1
+#define MODE_INTERNAL_TIME_TICK                     1
+#define MODE_INTERNAL_DAY_TIME_INITIALIZATION       0
 
 /* ---- section: chunking --------------------------------------------------- */
 
@@ -50,6 +52,10 @@
 #   define MODE_INTERNAL_COLLIDE 1
 #   undef MODE_INTERNAL_DIE
 #   define MODE_INTERNAL_DIE 1
+#   undef MODE_INTERNAL_TIME_TICK
+#   define MODE_INTERNAL_TIME_TICK 1
+#   undef MODE_INTERNAL_DAY_TIME_INITIALIZATION
+#   define MODE_INTERNAL_DAY_TIME_INITIALIZATION 1
 #   undef MODE_INTERNAL_LOAD_CHUNKS
 #   define MODE_INTERNAL_LOAD_CHUNKS 1
 #   undef MODE_INTERNAL_EXPORT_CHUNKS
