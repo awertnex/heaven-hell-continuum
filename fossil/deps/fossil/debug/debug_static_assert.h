@@ -29,7 +29,7 @@
 #define FSL_STATIC_ASSERT(condition, name) \
     typedef char static_assert_##name[(condition) ? 1 : -1]
 
-#ifdef FSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS
+#ifdef FSL_DEBUG_DISABLE_STATIC_ASSERTIONS
 /**
  *  @brief static assertion that can be turned off at compile time.
  */
@@ -39,6 +39,6 @@
  *  @brief static assertion that can be turned off at compile time.
  */
 #   define FSL_DEBUG_STATIC_ASSERT FSL_STATIC_ASSERT
-#endif /* FSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS */
+#endif /* FSL_DEBUG_DISABLE_STATIC_ASSERTIONS */
 
 #endif /* FSL_DEBUG_STATIC_ASSERT_H */

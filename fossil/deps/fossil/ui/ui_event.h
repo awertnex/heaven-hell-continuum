@@ -27,9 +27,6 @@
 
 #include "ui_types.h"
 
-typedef struct fsl_ui_event             fsl_ui_event;
-typedef struct fsl_ui_event_callback    fsl_ui_event_callback;
-
 typedef enum fsl_ui_event_type
 {
     FSL_UI_EVENT_TYPE_NONE,
@@ -44,8 +41,6 @@ typedef enum fsl_ui_event_type
     FSL_UI_EVENT_TYPE_DROP,
     FSL_UI_EVENT_TYPE_COUNT
 } fsl_ui_event_type;
-
-typedef void (*fsl_ui_event_func)(fsl_ui_event event, void *data);
 
 struct fsl_ui_event
 {
@@ -66,11 +61,5 @@ struct fsl_ui_event
     b8 mouse_hold;
     b8 mouse_hold_last;
 }; /* fsl_ui_event */
-
-struct fsl_ui_event_callback
-{
-    fsl_ui_event_func func;
-    void *data;             /* data to pass into `func` */
-}; /* fsl_ui_event_callback */
 
 #endif /* FSL_UI_EVENT_H */
