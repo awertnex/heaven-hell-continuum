@@ -78,6 +78,7 @@
 
 /* ---- name formats -------------------------------------------------------- */
 
+#define FORMAT_DIR_NAME_HHCC_REGION "%d.%d.%d"
 #define FORMAT_FILE_NAME_HHCC "%d.%d.%d.hhcr"
 
 enum mesh_index

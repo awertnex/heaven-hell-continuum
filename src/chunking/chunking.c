@@ -1175,7 +1175,8 @@ chunk_work_func chunk_work_finish_func(hhc_chunk *chunk, chunk_work_budget budge
 static void chunk_export_internal(hhc_chunk *chunk, hhc_chunk_receipt *receipt)
 {
     chunk_work_cost cost = 0;
-    fsl_fs_path path[FSL_PATH_CAP] = {0};
+    fsl_fs_path path_dir[FSL_PATH_CAP] = {0};
+    fsl_fs_path path_file[FSL_PATH_CAP] = {0};
     static u16 buf[CHUNK_VOLUME] = {0};
     u8 *data = (u8*)buf;
     u32 cursor = 0;
@@ -1184,9 +1185,15 @@ static void chunk_export_internal(hhc_chunk *chunk, hhc_chunk_receipt *receipt)
     u32 i = 0;
     u32 rle = 0; /* run-length */
 
-    snprintf(path, FSL_PATH_CAP,
-            "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_FILE_NAME_HHCC,
-            world_curr.path, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
+    snprintf(path_dir, FSL_PATH_CAP,
+            "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_DIR_NAME_HHCC_REGION,
+            world_curr.path,
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.x / CHUNK_REGION_DIAMETER),
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.y / CHUNK_REGION_DIAMETER),
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.z / CHUNK_REGION_DIAMETER));
+    snprintf(path_file, FSL_PATH_CAP,
+            "%s/"FORMAT_FILE_NAME_HHCC,
+            path_dir, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
 
     if (!(chunk->flag & FLAG_CHUNK_NON_AIR))
     {
@@ -1216,7 +1223,9 @@ finish_export:
     receipt->cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
 
-    fsl_file_write(path, cursor, data, TRUE, FALSE);
+    if (fsl_dir_is_exists(path_dir, FALSE) != FSL_ERR_SUCCESS)
+        fsl_dir_make(path_dir);
+    fsl_file_write(path_file, cursor, data, TRUE, FALSE);
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("Chunk Serialized [%d][%d][%d]", chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z));
