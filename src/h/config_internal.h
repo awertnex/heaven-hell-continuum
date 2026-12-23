@@ -21,8 +21,8 @@
 /* ---- section: chunking --------------------------------------------------- */
 
 #define MODE_INTERNAL_LOAD_CHUNKS                   1
-#define MODE_INTERNAL_EXPORT_CHUNKS                 0
-#define MODE_INTERNAL_IMPORT_CHUNKS                 0
+#define MODE_INTERNAL_EXPORT_CHUNKS                 1
+#define MODE_INTERNAL_IMPORT_CHUNKS                 1
 
 /**
  *  @brief optimization to skip generating previously generated blocks in an
