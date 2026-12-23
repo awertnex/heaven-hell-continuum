@@ -61,12 +61,28 @@ typedef struct hhc_block_neighbors
 } hhc_block_neighbors;
 
 /**
+ *  @brief a block and all 27 neighbors surrounding it.
+ */
+typedef struct hhc_block_neighbors_full
+{
+    u16 *b[3][3][3];
+} hhc_block_neighbors_full;
+
+/**
  *  @brief a chunk and all six neighbors surrounding it.
  */
 typedef struct hhc_chunk_neighbors
 {
     hhc_chunk *ch, *px, *nx, *py, *ny, *pz, *nz;
 } hhc_chunk_neighbors;
+
+/**
+ *  @brief a chunk and all 27 neighbors surrounding it.
+ */
+typedef struct hhc_chunk_neighbors_full
+{
+    hhc_chunk *ch[3][3][3];
+} hhc_chunk_neighbors_full;
 
 /**
  *  @brief chunk buffer, raw chunk data.
@@ -148,6 +164,7 @@ void chunk_draw_pop_internal(hhc_chunk *chunk);
 u32 chunk_sphere_radius_get_internal(u32 radius);
 
 hhc_chunk_neighbors chunk_neighbors_get_internal(hhc_chunk *chunk);
+hhc_chunk_neighbors_full chunk_neighbors_full_get_internal(hhc_chunk *chunk);
 
 /**
  *  @brief chunk idle state function, do absolutely nothing.
