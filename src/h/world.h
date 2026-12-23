@@ -14,6 +14,8 @@
 #define WORLD_DRAG_WATER        2.0
 
 #define WORLD_STATE_SERIALIZE_INTERVAL (FSL_SEC2NSEC * 5) /* every 5 seconds, in nanoseconds */
+#define DAY_TIME_INITIALIZATION_PREFERENCE_MIN (FSL_SEC2MSEC * 7000 / WORLD_TICK_SPEED)
+#define DAY_TIME_INITIALIZATION_PREFERENCE_MAX (FSL_SEC2MSEC * 18000 / WORLD_TICK_SPEED)
 
 typedef u32 hhc_world_status;
 enum world_status_index
