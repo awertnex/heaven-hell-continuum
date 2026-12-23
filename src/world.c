@@ -307,7 +307,7 @@ static u32 world_load_request_respond(void)
 
         world->state.seed = seed;
 #if MODE_INTERNAL_DAY_TIME_INITIALIZATION
-        world->state.time = DAY_TIME_INITIALIZATION_MIN +
+        world->state.time = DAY_TIME_INITIALIZATION_PREFERENCE_MIN +
             seed % (u64)(DAY_TIME_INITIALIZATION_PREFERENCE_MAX -
                 DAY_TIME_INITIALIZATION_PREFERENCE_MIN);
 #else

@@ -161,7 +161,8 @@ static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_del
  *  set chunk position and wrapped position.
  *  set chunk ID, cti and cpi.
  */
-static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta, v3u32 chunk_tab_coordinates);
+static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta,
+        v3u32 chunk_tab_coordinates);
 
 /**
  *  @brief write chunk to disk.
@@ -727,32 +728,77 @@ u32 chunk_index_get(v3i32 chunk_pos, v3i64 pos)
 
 hhc_chunk_neighbors chunk_neighbors_get_internal(hhc_chunk *chunk)
 {
-    hhc_chunk_neighbors neighbors = {0};
+    hhc_chunk_neighbors cn = {0};
+    hhc_chunk **center = &chunk_tab.p[chunk->cti];
     v3u32 chunk_tab_coordinates = {0};
 
     chunk_tab_coordinates.x = chunk->cti % settings.chunk_buf_diameter;
     chunk_tab_coordinates.y = (chunk->cti / settings.chunk_buf_diameter) % settings.chunk_buf_diameter;
     chunk_tab_coordinates.z = chunk->cti / settings.chunk_buf_layer;
 
-    neighbors.ch = chunk;
+    cn.ch = chunk;
+
+#ifdef FSL_PLATFORM_WIN
+    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
+#endif /* FSL_PLATFORM_WIN */
 
     if (chunk_tab_coordinates.x < settings.chunk_buf_diameter - 1)
-        neighbors.px = chunk_tab.p[chunk->cti + 1];
+        cn.px = *(center + 1);
     if (chunk_tab_coordinates.x > 0)
-        neighbors.nx = chunk_tab.p[chunk->cti - 1];
+        cn.nx = *(center - 1);
     if (chunk_tab_coordinates.y < settings.chunk_buf_diameter - 1)
-        neighbors.py = chunk_tab.p[chunk->cti + settings.chunk_buf_diameter];
+        cn.py = *(center + settings.chunk_buf_diameter);
     if (chunk_tab_coordinates.y > 0)
-        neighbors.ny = chunk_tab.p[chunk->cti - settings.chunk_buf_diameter];
+        cn.ny = *(center - settings.chunk_buf_diameter);
     if (chunk_tab_coordinates.z < settings.chunk_buf_diameter - 1)
-        neighbors.pz = chunk_tab.p[chunk->cti + settings.chunk_buf_layer];
+        cn.pz = *(center + settings.chunk_buf_layer);
     if (chunk_tab_coordinates.z > 0)
-        neighbors.nz = chunk_tab.p[chunk->cti - settings.chunk_buf_layer];
+        cn.nz = *(center - settings.chunk_buf_layer);
 
-    return neighbors;
+    return cn;
 }
 
-static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta, v3u32 chunk_tab_coordinates)
+hhc_chunk_neighbors_full chunk_neighbors_full_get_internal(hhc_chunk *chunk)
+{
+    hhc_chunk_neighbors_full cnf = {0};
+    hhc_chunk **center = &chunk_tab.p[chunk->cti];
+    v3u32 p = {0};
+    v3u32 d = {0};
+    i32 offset = 0;
+    u32 diameter = settings.chunk_buf_diameter;
+    u32 layer = diameter * diameter;
+
+    p.x = chunk->cti % diameter;
+    p.y = (chunk->cti / diameter) % diameter;
+    p.z = chunk->cti / layer;
+
+#ifdef FSL_PLATFORM_WIN
+    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
+#endif /* FSL_PLATFORM_WIN */
+
+    for (d.z = 0; d.z < 3; ++d.z)
+        for (d.y = 0; d.y < 3; ++d.y)
+            for (d.x = 0; d.x < 3; ++d.x)
+            {
+                if (
+                        (d.x == 0 && p.x == 0) ||
+                        (d.x == 2 && p.x == diameter - 1) ||
+                        (d.y == 0 && p.y == 0) ||
+                        (d.y == 2 && p.y == diameter - 1) ||
+                        (d.z == 0 && p.z == 0) ||
+                        (d.z == 2 && p.z == diameter - 1))
+                    continue;
+                offset =
+                    d.x +
+                    d.y * diameter +
+                    d.z * layer;
+                cnf.ch[d.z][d.y][d.x] = *(center + offset);
+            }
+    return cnf;
+}
+
+static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta,
+        v3u32 chunk_tab_coordinates)
 {
     v3u32 center = {0};
 
