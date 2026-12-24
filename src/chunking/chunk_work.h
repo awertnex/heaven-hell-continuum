@@ -66,7 +66,7 @@ enum chunk_work_cost_table
     CHUNK_WORK_COST_LIGHT_AIR = 150,
     CHUNK_WORK_COST_LIGHT_NON_AIR = 1800,
     CHUNK_WORK_COST_AO_AIR = 150,
-    CHUNK_WORK_COST_AO_NON_AIR = 4000
+    CHUNK_WORK_COST_AO_NON_AIR = 5000
 }; /* chunk_work_cost_table */
 
 void chunk_work_receipt_evaluate(hhc_chunk_receipt *receipt, u32 chunk_cpi);
