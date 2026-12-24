@@ -18,7 +18,7 @@ STATUS  DONE DATE       TASK
 - [x]   (2026 05 XX):   compress chunk block state files
 - [x]   (2025 05 26):   figure out why the button "Back to Game" is inactive
 - [x]   (2026 06 13):   rewrite entire gui
-- [ ]   (          ):   make gameTick stop when game is paused, and save state
+- [x]   (2026 12 16):   make gameTick stop when game is paused, and save state
                         on quit-to-title
 - [x]   (2025 05 10):   fix fullscreen, still not going back to original size
                         on toggle off
@@ -27,7 +27,7 @@ STATUS  DONE DATE       TASK
 - [x]   (2025 05 21):   fix remove_block block_parse_limit math
 - [ ]   (          ):   put blocks in a contiguous array and bind it all to an
                         SSBO, and bind chunk pointers to their addresses
-- [ ]   (          ):   bake ambient occlusion flags into block data and send
+- [x]   (2026 12 23):   bake ambient occlusion flags into block data and send
                         to GPU
 - [x]   (2026 07 17):   possibly reduce the two loops in function
                         `chunking_update()` for marking chunks on edge and
