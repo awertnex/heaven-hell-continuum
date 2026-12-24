@@ -117,9 +117,7 @@ $(DIR_OBJ_BUILD)/%.o: $(DIR_SRC)/%.c
 
 link: $(OBJ)
 	@cp -pr fossil/deps/ fossil/lib/ .
-	if [ ! -d $(GAME_NAME_FULL) ]; then \
-		mkdir $(GAME_NAME_FULL); \
-	fi
+	@mkdir -p $(GAME_NAME_FULL)
 	$(CC) $(LDFLAGS) $^ -o $(DIR_OUT)/$(OUT) $(LDLIBS)
 
 release: link package archive-$(PLATFORM) notify
