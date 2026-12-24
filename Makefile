@@ -117,7 +117,7 @@ $(DIR_OBJ_BUILD)/%.o: $(DIR_SRC)/%.c
 
 link: $(OBJ)
 	@cp -pr fossil/deps/ fossil/lib/ .
-	if [[ ! -d $(GAME_NAME_FULL) ]]; then \
+	if [ ! -d $(GAME_NAME_FULL) ]; then \
 		mkdir $(GAME_NAME_FULL); \
 	fi
 	$(CC) $(LDFLAGS) $^ -o $(DIR_OUT)/$(OUT) $(LDLIBS)
