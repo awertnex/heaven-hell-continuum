@@ -368,8 +368,6 @@ static u32 world_load_request_respond(void)
     if (world_state_deserialize(str_temp) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    terrain_init();
-
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
 
@@ -408,21 +406,11 @@ static u32 world_load_func(void)
         player_state_serialize(&world_curr);
     }
 
-    if (chunking_init(&world_curr.player->state.ch_delta,
-            TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT, 8) != FSL_ERR_SUCCESS)
+    if (terrain_init_func() != FSL_ERR_SUCCESS)
         goto fail;
 
-    if (terrain_shaper_context_init(&world_core.terrain_shaper_context, 1) != FSL_ERR_SUCCESS)
+    if (chunking_init(&world_curr.player->state.ch_delta) != FSL_ERR_SUCCESS)
         goto fail;
-
-    terrain_shaper_context_push(&world_core.terrain_shaper_context,
-            sampler_noise_axis_update_2d,
-            sampler_noise_axis_update_2d,
-            sampler_noise_axis_update_none,
-            sampler_noise_bake,
-            terrain_shape);
-
-    chunking_terrain_shaper_context_attach(&world_core.terrain_shaper_context);
 
     gui_graphs_bake();
     gui_request_menu_open(MENU_ID_WORLD_LOAD, FALSE);
@@ -582,7 +570,7 @@ static u32 world_exit_func(void)
     core.debug.chunk_gizmo = FALSE;
     core.debug.chunk_gizmo_legend = FALSE;
     core.debug.chunk_scheduler_visualizer = FALSE;
-    terrain_shaper_context_free(&world_core.terrain_shaper_context);
+    terrain_free_func();
 
     gui_request_menu_open(MENU_ID_TITLE, TRUE);
     world_curr.status = STATUS_WORLD_IDLE;

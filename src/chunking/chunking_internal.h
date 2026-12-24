@@ -3,8 +3,6 @@
 
 #include "deps/fossil/common/types.h"
 
-#include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
-
 #include "../terrain/terrain.h"
 
 #include "chunk_work.h"
@@ -145,13 +143,6 @@ typedef struct hhc_chunk_scheduler
     u32 buckets_max;        /* total number of members in `bucket` */
     u32 priority; /* index of current bucket being parsed */
 } hhc_chunk_scheduler;
-
-typedef struct hhc_chunk_sampler
-{
-    fsl_torus_sampler sampler;
-    fsl_torus_sampler_context context;
-    hhc_terrain_shaper_context shaper_context;
-} hhc_chunk_sampler;
 
 /* ---- section: declarations ----------------------------------------------- */
 

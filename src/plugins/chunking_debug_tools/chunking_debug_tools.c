@@ -48,7 +48,7 @@ u32 chunk_debug_tools_init(fsl_len chunk_count)
 
     chunk_debug_color_set_internal(CHUNK_DEBUG_COLOR_INDEX_NONE, 0);
     chunk_debug_color_set_internal(CHUNK_DEBUG_COLOR_INDEX_LOADING, CHUNK_DEBUG_COLOR_LOADING);
-    chunk_debug_color_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING_BASE_TERRAIN, CHUNK_DEBUG_COLOR_GENERATING);
+    chunk_debug_color_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING, CHUNK_DEBUG_COLOR_GENERATING);
     chunk_debug_color_set_internal(CHUNK_DEBUG_COLOR_INDEX_MESHING, CHUNK_DEBUG_COLOR_MESHING);
     chunk_debug_color_set_internal(CHUNK_DEBUG_COLOR_INDEX_LIGHTING, CHUNK_DEBUG_COLOR_LIGHTING);
     chunk_debug_color_set_internal(CHUNK_DEBUG_COLOR_INDEX_AO, CHUNK_DEBUG_COLOR_AO);

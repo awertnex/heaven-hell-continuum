@@ -131,7 +131,7 @@ enum chunk_status_index
 {
     STATUS_CHUNK_IDLE,
     STATUS_CHUNK_LOADING,
-    STATUS_CHUNK_GENERATING_BASE_TERRAIN,
+    STATUS_CHUNK_GENERATING,
     STATUS_CHUNK_MESHING,
     STATUS_CHUNK_LIGHTING,
     STATUS_CHUNK_AO,
@@ -165,6 +165,11 @@ struct hhc_chunk
      *  @brief block iterator for per-chunk generation progress.
      */
     u32 cursor;
+
+    /**
+     *  @brief terrain generation status iterator.
+     */
+    u32 cursor_generate;
 
     /**
      *  @brief chunk's own index in @ref chunk_table.p (Chunk-Tab Index).
@@ -354,8 +359,7 @@ extern hhc_chunk_draw chunk_draw;
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 chunking_init(v3i32 *player_chunk_delta,
-        u64 terrain_noise_count, u64 terrain_noise_sample_count);
+u32 chunking_init(v3i32 *player_chunk_delta);
 
 /**
  *  @update everything about chunks during gameplay.

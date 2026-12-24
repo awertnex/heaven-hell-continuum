@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   functions for axes that don't need generation, (e.g., the Z axis in 2d terrain
   shaping) there's one noise-bake function and one terrain-shape function
   required.
+- add support for chunking-independent terrain shaping.
 
 #### changed
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
