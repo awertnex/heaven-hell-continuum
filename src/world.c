@@ -415,15 +415,12 @@ static u32 world_load_func(void)
     if (terrain_shaper_context_init(&world_core.terrain_shaper_context, 1) != FSL_ERR_SUCCESS)
         goto fail;
 
-    world_core.terrain_shaper_context.shaper[0].sampler_noise_axis_update_func[0] =
-        sampler_noise_axis_update_2d;
-    world_core.terrain_shaper_context.shaper[0].sampler_noise_axis_update_func[1] =
-        sampler_noise_axis_update_2d;
-    world_core.terrain_shaper_context.shaper[0].sampler_noise_axis_update_func[2] =
-        sampler_noise_axis_update_2d;
-    world_core.terrain_shaper_context.shaper[0].sampler_noise_bake_func =
-        sampler_noise_bake;
-    world_core.terrain_shaper_context.shaper[0].terrain_shape_func = terrain_shape;
+    terrain_shaper_context_push(&world_core.terrain_shaper_context,
+            sampler_noise_axis_update_2d,
+            sampler_noise_axis_update_2d,
+            sampler_noise_axis_update_none,
+            sampler_noise_bake,
+            terrain_shape);
 
     chunking_terrain_shaper_context_attach(&world_core.terrain_shaper_context);
 
