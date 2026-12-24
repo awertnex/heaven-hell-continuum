@@ -757,12 +757,12 @@ static void draw_debug_info(void)
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     FSL_DIAGNOSTIC_COLOR_ERROR);
 
+#endif /* 0 */
             fsl_text_push(fsl_stringf("%s", chunk_tab.receipt_center.printed),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     COLOR_TEXT_ECONOMIC);
 
             fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
-#endif /* 0 */
 
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL]);
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL]);

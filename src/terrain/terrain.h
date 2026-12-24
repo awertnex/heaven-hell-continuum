@@ -34,6 +34,24 @@ typedef struct hhc_terrain_sample
     f64 value;
 } hhc_terrain_sample;
 
+typedef chunk_work_cost (*hhc_sampler_noise_axis_update_func)(fsl_torus_sampler_context *ctx, u8 axis);
+typedef chunk_work_cost (*hhc_sampler_noise_bake_func)(fsl_torus_sampler_context *ctx);
+typedef chunk_work_cost (*hhc_terrain_shape_func)(hhc_terrain_sample *terrain, fsl_torus_sampler_context *ctx);
+
+typedef struct hhc_terrain_shaper
+{
+    hhc_sampler_noise_axis_update_func sampler_noise_axis_update_func[3];
+    hhc_sampler_noise_bake_func sampler_noise_bake_func;
+    hhc_terrain_shape_func terrain_shape_func;
+} hhc_terrain_shaper;
+
+typedef struct hhc_terrain_shaper_context
+{
+    u32 count;
+    hhc_terrain_shaper *shaper;
+    b8 initialized;
+} hhc_terrain_shaper_context;
+
 /**
  *  @brief initialize default terrain settings and biome parameters.
  */
@@ -43,6 +61,13 @@ void terrain_init(void);
  *  @brief set internal parameter preferences for a given terrain noise type.
  */
 void terrain_spec_set(hhc_terrain_noise_index noise_index, f64 amp, f64 freq, f64 post_offset);
+
+/**
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u32 count);
+
+void terrain_shaper_context_free(hhc_terrain_shaper_context *ctx);
 
 /**
  *  @brief update a single axis from each sample of each pre-defined 2D noise,

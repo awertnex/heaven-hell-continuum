@@ -13,7 +13,7 @@
 typedef i64 chunk_work_budget;
 typedef i64 chunk_work_cost;
 
-enum chunk_receipt_item
+typedef enum hhc_chunk_receipt_item
 {
     CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN,
     CHUNK_RECEIPT_ITEM_GENERATE_CAVES,
@@ -23,7 +23,7 @@ enum chunk_receipt_item
     CHUNK_RECEIPT_ITEM_IMPORT,
     CHUNK_RECEIPT_ITEM_EXPORT,
     CHUNK_RECEIPT_ITEM_COUNT
-}; /* chunk_receipt_item */
+} hhc_chunk_receipt_item;
 
 typedef struct hhc_chunk_receipt
 {

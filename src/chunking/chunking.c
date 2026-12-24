@@ -286,7 +286,8 @@ static u32 quad_ao_compile_internal(hhc_block_neighbors_full *bn,
 
 /* ---- section: implementation: chunk -------------------------------------- */
 
-u32 chunking_init(v3i32 *player_chunk_delta)
+u32 chunking_init(v3i32 *player_chunk_delta,
+        u64 terrain_noise_count, u64 terrain_noise_sample_count)
 {
     if (core.flag.chunks_initialized)
         return FSL_ERR_SUCCESS;
@@ -346,7 +347,7 @@ u32 chunking_init(v3i32 *player_chunk_delta)
 
     if (fsl_torus_sampler_init(
             &chunk_sampler.sampler,
-            TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT, 8,
+            terrain_noise_count, terrain_noise_sample_count,
             (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
             (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
             (f64)(WORLD_RADIUS_VERTICAL * CHUNK_DIAMETER),
@@ -725,6 +726,11 @@ void chunking_free(void)
             "chunking_free().memory_arena_chunking_internal");
 }
 
+void chunking_terrain_shaper_context_attach(hhc_terrain_shaper_context *ctx)
+{
+    chunk_sampler.shaper_context = *ctx;
+}
+
 u32 chunk_sphere_radius_get_internal(u32 radius)
 {
     return radius ? radius * radius + 2 : 0;
@@ -913,17 +919,35 @@ chunk_work_func chunk_work_load_func(hhc_chunk *chunk, chunk_work_budget budget,
 chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget budget,
         hhc_chunk_receipt *receipt)
 {
-    chunk_work_cost cost = 0;
     hhc_chunk_neighbors_full cnf = {0};
-    hhc_terrain_sample terrain = {0};
-    v3i32 pos = {0};
-    v2i32 pos_cheap_check = {0};
-    b8 non_air = FALSE;
-    v3u8 added = {0};
     hhc_chunk **cnfp = (hhc_chunk**)cnf.ch;
     u32 i = 0;
 
     cnf = chunk_neighbors_full_get_internal(chunk);
+
+    for (i = 0; i < chunk_sampler.shaper_context.count && budget > 0; ++i)
+        budget -= chunk_generate_internal(&chunk_sampler.shaper_context.shaper[i],
+                &cnf, budget, receipt, CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN + i);
+
+    for (i = 0; i < 27; ++i)
+        if (cnfp[i])
+            cnfp[i]->flag |= FLAG_CHUNK_DIRTY_MESH;
+
+    chunk_debug_chunk_gizmo_write(chunk);
+
+    return 0;
+}
+
+chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
+        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt,
+        hhc_chunk_receipt_item receipt_item)
+{
+    chunk_work_cost cost = 0;
+    hhc_terrain_sample terrain = {0};
+    hhc_chunk *chunk = cnf->ch[1][1][1];
+    v3i32 pos = {0};
+    v2i32 pos_cheap_check = {0};
+    b8 non_air = FALSE;
 
     fsl_torus_sampler_context_init(&chunk_sampler.sampler, &chunk_sampler.context,
             (f64)(chunk->pos_wrap.x * CHUNK_DIAMETER),
@@ -952,32 +976,33 @@ chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget bud
 begin_generation:
 
     /* `pos.x`, `pos.y` and `pos.z` reset at the end of their loops because they
-     * should first pick up from where `chunk->cursor` left off last time. */
+     * should first pick up from where `chunk->cursor` left off last time */
     fsl_torus_sampler_axis_init(&chunk_sampler.context, 2, pos.z);
     for (; pos.z < CHUNK_DIAMETER; ++pos.z,
             fsl_torus_sampler_axis_post_update(&chunk_sampler.context, 2))
     {
         fsl_torus_sampler_axis_pre_update(&chunk_sampler.context, 2);
+        cost += shaper->sampler_noise_axis_update_func[2](&chunk_sampler.context, 2);
 
         fsl_torus_sampler_axis_init(&chunk_sampler.context, 1, pos.y);
         for (; pos.y < CHUNK_DIAMETER; ++pos.y,
                 fsl_torus_sampler_axis_post_update(&chunk_sampler.context, 1))
         {
             fsl_torus_sampler_axis_pre_update(&chunk_sampler.context, 1);
-            cost += sampler_noise_axis_update_2d(&chunk_sampler.context, 1);
+            cost += shaper->sampler_noise_axis_update_func[1](&chunk_sampler.context, 1);
 
             fsl_torus_sampler_axis_init(&chunk_sampler.context, 0, pos.x);
             for (; pos.x < CHUNK_DIAMETER; ++pos.x,
                     fsl_torus_sampler_axis_post_update(&chunk_sampler.context, 0))
             {
                 fsl_torus_sampler_axis_pre_update(&chunk_sampler.context, 0);
-                cost += sampler_noise_axis_update_2d(&chunk_sampler.context, 0);
-                cost += sampler_noise_bake(&chunk_sampler.context);
-                cost += terrain_shape(&terrain, &chunk_sampler.context);
+                cost += shaper->sampler_noise_axis_update_func[0](&chunk_sampler.context, 0);
+                cost += shaper->sampler_noise_bake_func(&chunk_sampler.context);
+                cost += shaper->terrain_shape_func(&terrain, &chunk_sampler.context);
 
                 if (terrain.block_id)
                 {
-                    block_add_internal(&cnf, pos.x, pos.y, pos.z, terrain.block_id);
+                    block_add_internal(cnf, pos.x, pos.y, pos.z, terrain.block_id);
                     non_air = TRUE;
                 }
 
@@ -997,10 +1022,6 @@ begin_generation:
 
 finish_generation:
 
-    for (; i < 27; ++i)
-        if (cnfp[i])
-            cnfp[i]->flag |= FLAG_CHUNK_DIRTY_MESH;
-
     chunk->cursor = pos.x + pos.y * CHUNK_DIAMETER + pos.z * CHUNK_LAYER;
     if (chunk->cursor >= CHUNK_VOLUME)
     {
@@ -1010,12 +1031,10 @@ finish_generation:
         chunk->cursor = 0;
     }
 
-    chunk_debug_chunk_gizmo_write(chunk);
+    receipt->cost[receipt_item] += cost;
+    chunk->receipt.cost[receipt_item] += cost;
 
-    receipt->cost[CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN] += cost;
-    chunk->receipt.cost[CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN] += cost;
-
-    return 0;
+    return cost;
 }
 
 chunk_work_func chunk_work_mesh_func(hhc_chunk *chunk, chunk_work_budget budget,
