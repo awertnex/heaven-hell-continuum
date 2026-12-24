@@ -66,7 +66,7 @@ str *str_chunk_gizmo_legend_label[CHUNK_DEBUG_COLOR_COUNT] =
 {
     "none",
     "loading",
-    "generating base-terrain",
+    "generating",
     "meshing",
     "lighting",
     "ao",
@@ -151,7 +151,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
 
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_NONE, 3);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LOADING, 2);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING_BASE_TERRAIN, 0);
+    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING, 0);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_MESHING, 0);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LIGHTING, 0);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_AO, 0);
@@ -209,7 +209,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_position_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0, 0, 0,
             CHUNK_GIZMO_PIXEL_HEIGHT / 2, CHUNK_GIZMO_PIXEL_HEIGHT);
     fsl_ui_element_size_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT * 0.7 + SET_MARGIN * 2,
+            CHUNK_GIZMO_PIXEL_HEIGHT * 0.6 + SET_MARGIN * 2,
             (CHUNK_DEBUG_COLOR_COUNT - 1) * 6 + (CHUNK_DEBUG_COLOR_COUNT - 2) * 3 + SET_MARGIN * 2);
     fsl_ui_element_scale_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
             settings.gui_scale, settings.gui_scale);
