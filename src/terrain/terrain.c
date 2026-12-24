@@ -1,7 +1,9 @@
 #include "deps/fossil/math/math.h"
+#include "deps/fossil/memory/memory.h"
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_sample.h"
 
+#include "../h/diagnostics.h"
 #include "../h/world.h"
 
 #include "biome.h"
@@ -68,6 +70,30 @@ void terrain_spec_set(hhc_terrain_noise_index noise_index, f64 amp, f64 freq, f6
     terrain_spec.amp[noise_index] = amp;
     terrain_spec.freq[noise_index] = freq;
     terrain_spec.post_offset[noise_index] = post_offset;
+}
+
+u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u32 count)
+{
+    if (ctx->initialized)
+        terrain_shaper_context_free(ctx);
+
+    if (fsl_mem_map((void*)&ctx->shaper, count * sizeof(hhc_terrain_shaper),
+                "terrain_shaper_context_init().ctx->shaper") != FSL_ERR_SUCCESS)
+        return *GAME_ERR;
+
+    ctx->count = count;
+    ctx->initialized = TRUE;
+
+    *GAME_ERR = FSL_ERR_SUCCESS;
+    return *GAME_ERR;
+}
+
+void terrain_shaper_context_free(hhc_terrain_shaper_context *ctx)
+{
+    hhc_terrain_shaper_context nocontext = {0};
+    fsl_mem_unmap((void*)&ctx->shaper, ctx->count * sizeof(hhc_terrain_shaper),
+            "terrain_shaper_context_free().ctx->shaper");
+    *ctx = nocontext;
 }
 
 chunk_work_cost sampler_noise_axis_update_2d(fsl_torus_sampler_context *ctx, u8 axis)

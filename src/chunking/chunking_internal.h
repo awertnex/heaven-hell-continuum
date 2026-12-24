@@ -5,6 +5,8 @@
 
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 
+#include "../terrain/terrain.h"
+
 #include "chunk_work.h"
 #include "chunking.h"
 
@@ -148,6 +150,7 @@ typedef struct hhc_chunk_sampler
 {
     fsl_torus_sampler sampler;
     fsl_torus_sampler_context context;
+    hhc_terrain_shaper_context shaper_context;
 } hhc_chunk_sampler;
 
 /* ---- section: declarations ----------------------------------------------- */
@@ -190,11 +193,18 @@ chunk_work_func chunk_work_load_func(hhc_chunk *chunk, chunk_work_budget budget,
 
 /**
  *  @brief generate chunk blocks.
- *
- *  automatically called from @ref chunk_load_internal().
  */
 chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget budget,
         hhc_chunk_receipt *receipt);
+
+/**
+ *  @brief actually generate chunk blocks, can be called in series.
+ *
+ *  automatically called from @ref chunk_work_generate_func().
+ */
+chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
+        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt,
+        hhc_chunk_receipt_item receipt_item);
 
 /**
  *  @brief make chunk mesh and upload to VRAM.

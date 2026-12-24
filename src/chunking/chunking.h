@@ -9,6 +9,8 @@
 #include "../h/common.h"
 #include "../h/raycast.h"
 
+#include "../terrain/terrain.h"
+
 #include "chunk_work.h"
 
 #define VOXEL_FACES_MAX 6
@@ -352,7 +354,8 @@ extern hhc_chunk_draw chunk_draw;
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 chunking_init(v3i32 *player_chunk_delta);
+u32 chunking_init(v3i32 *player_chunk_delta,
+        u64 terrain_noise_count, u64 terrain_noise_sample_count);
 
 /**
  *  @update everything about chunks during gameplay.
@@ -376,6 +379,12 @@ u32 chunking_init(v3i32 *player_chunk_delta);
 u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit);
 
 void chunking_free(void);
+
+/**
+ *  @brief attach a terrain shaper context (a series of terrain shaper functions
+ *  to use in chunk generation) for use in chunk work.
+ */
+void chunking_terrain_shaper_context_attach(hhc_terrain_shaper_context *ctx);
 
 /**
  *  @brief draw all world chunks to a framebuffer of choice.

@@ -32,6 +32,17 @@
 #include <inttypes.h>
 
 /**
+ *  @brief get world play time.
+ *
+ *  @internal
+ *
+ *  @param time_curr game session time, in milliseconds.
+ *
+ *  @return time played in world unpaused.
+ */
+static hhc_time_info world_play_time_get(u64 time_curr);
+
+/**
  *  @brief initialize world directory and save to disk.
  *
  *  @internal
@@ -51,39 +62,6 @@ static u32 world_init(const str *name);
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 static u32 world_load_request_respond(void);
-
-/**
- *  @brief serialize world state to disk.
- *
- *  @internal
- *
- *  @param path path to world save file.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
- */
-static u32 world_state_serialize(const str *path);
-
-/**
- *  @brief deserialize world state from disk.
- *
- *  @internal
- *
- *  @param path path to world save file.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
- */
-static u32 world_state_deserialize(const str *path);
-
-/**
- *  @brief get world play time.
- *
- *  @internal
- *
- *  @param time_curr game session time, in milliseconds.
- *
- *  @return time played in world unpaused.
- */
-static hhc_time_info world_play_time_get(u64 time_curr);
 
 /**
  *  @internal
@@ -121,6 +99,28 @@ static u32 world_update_func(void);
 static u32 world_exit_func(void);
 
 /**
+ *  @brief serialize world state to disk.
+ *
+ *  @internal
+ *
+ *  @param path path to world save file.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+static u32 world_state_serialize(const str *path);
+
+/**
+ *  @brief deserialize world state from disk.
+ *
+ *  @internal
+ *
+ *  @param path path to world save file.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+static u32 world_state_deserialize(const str *path);
+
+/**
  *  @internal
  */
 static u32 (*world_status_func[STATUS_WORLD_COUNT])(void) =
@@ -154,8 +154,46 @@ struct /* world_core */
 
     /* chunks generated required for the world to load, this is an accumulator */
     u32 chunks_mandatory;
-
+    hhc_terrain_shaper_context terrain_shaper_context;
 } world_core = {0};
+
+static hhc_time_info world_play_time_get(u64 time_curr)
+{
+    hhc_time_info info = {0};
+    static b8 pause_last = FALSE;
+    static u64 pause_start = 0;
+    static u64 pause_time = 0;
+
+    if (core.flag.paused && !pause_last)
+    {
+        pause_last = TRUE;
+        pause_start = time_curr;
+    }
+
+    if (!core.flag.paused && pause_last)
+    {
+        pause_last = FALSE;
+        pause_time += time_curr - pause_start;
+        pause_start = 0;
+    }
+
+    info.time = time_curr - pause_time;
+    if (core.flag.paused)
+        info.time -= time_curr - pause_start;
+
+    info.hours = (((u64)(info.time * FSL_MSEC2SEC) / 60) % 60) / 60;
+    info.minutes = ((u64)(info.time * FSL_MSEC2SEC) / 60) % 60;
+    info.seconds = (u64)(info.time * FSL_MSEC2SEC) % 60;
+    info.milliseconds = info.time % 1000;
+    snprintf(info.str_time, FSL_TIME_STRING_MAX,
+            "%03"PRIu64":%02"PRIu64":%02"PRIu64":%03"PRIu64"",
+            info.hours,
+            info.minutes,
+            info.seconds,
+            info.milliseconds);
+
+    return info;
+}
 
 static u32 world_init(const str *name)
 {
@@ -348,44 +386,6 @@ void world_update(void)
     world_status_func[world_curr.status]();
 }
 
-static hhc_time_info world_play_time_get(u64 time_curr)
-{
-    hhc_time_info info = {0};
-    static b8 pause_last = FALSE;
-    static u64 pause_start = 0;
-    static u64 pause_time = 0;
-
-    if (core.flag.paused && !pause_last)
-    {
-        pause_last = TRUE;
-        pause_start = time_curr;
-    }
-
-    if (!core.flag.paused && pause_last)
-    {
-        pause_last = FALSE;
-        pause_time += time_curr - pause_start;
-        pause_start = 0;
-    }
-
-    info.time = time_curr - pause_time;
-    if (core.flag.paused)
-        info.time -= time_curr - pause_start;
-
-    info.hours = (((u64)(info.time * FSL_MSEC2SEC) / 60) % 60) / 60;
-    info.minutes = ((u64)(info.time * FSL_MSEC2SEC) / 60) % 60;
-    info.seconds = (u64)(info.time * FSL_MSEC2SEC) % 60;
-    info.milliseconds = info.time % 1000;
-    snprintf(info.str_time, FSL_TIME_STRING_MAX,
-            "%03"PRIu64":%02"PRIu64":%02"PRIu64":%03"PRIu64"",
-            info.hours,
-            info.minutes,
-            info.seconds,
-            info.milliseconds);
-
-    return info;
-}
-
 static u32 world_idle_func(void)
 {
     if (world_core.request.world_load.requested)
@@ -408,8 +408,24 @@ static u32 world_load_func(void)
         player_state_serialize(&world_curr);
     }
 
-    if (chunking_init(&world_curr.player->state.ch_delta) != FSL_ERR_SUCCESS)
-        goto cleanup;
+    if (chunking_init(&world_curr.player->state.ch_delta,
+            TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT, 8) != FSL_ERR_SUCCESS)
+        goto fail;
+
+    if (terrain_shaper_context_init(&world_core.terrain_shaper_context, 1) != FSL_ERR_SUCCESS)
+        goto fail;
+
+    world_core.terrain_shaper_context.shaper[0].sampler_noise_axis_update_func[0] =
+        sampler_noise_axis_update_2d;
+    world_core.terrain_shaper_context.shaper[0].sampler_noise_axis_update_func[1] =
+        sampler_noise_axis_update_2d;
+    world_core.terrain_shaper_context.shaper[0].sampler_noise_axis_update_func[2] =
+        sampler_noise_axis_update_2d;
+    world_core.terrain_shaper_context.shaper[0].sampler_noise_bake_func =
+        sampler_noise_bake;
+    world_core.terrain_shaper_context.shaper[0].terrain_shape_func = terrain_shape;
+
+    chunking_terrain_shaper_context_attach(&world_core.terrain_shaper_context);
 
     gui_graphs_bake();
     gui_request_menu_open(MENU_ID_WORLD_LOAD, FALSE);
@@ -421,6 +437,12 @@ static u32 world_load_func(void)
 cleanup:
 
     world_curr.status = STATUS_WORLD_LOADING + 1;
+    return *GAME_ERR;
+
+fail:
+
+    chunking_free();
+    world_curr.status = STATUS_WORLD_EXITING;
     return *GAME_ERR;
 }
 
@@ -563,11 +585,13 @@ static u32 world_exit_func(void)
     core.debug.chunk_gizmo = FALSE;
     core.debug.chunk_gizmo_legend = FALSE;
     core.debug.chunk_scheduler_visualizer = FALSE;
+    terrain_shaper_context_free(&world_core.terrain_shaper_context);
 
     gui_request_menu_open(MENU_ID_TITLE, TRUE);
     world_curr.status = STATUS_WORLD_IDLE;
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("World Exited '%s', Time Played [%s]", world_curr.name, world_curr.time.str_time));
+
     world_curr = noworld;
     return *GAME_ERR;
 }

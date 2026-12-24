@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add voxel baked ambient-occlusion.
 - add internal play-time counter. (only counts if in a world and unpaused.)
 - add config for day-time world initialization and enabling/disabling time-tick.
+- add terrain shaping contexts, now chunk generation expects an external shaping
+  function for each axis: the axis-specific functions don't have to be different
+  functions, they're just noise axis initializers, they also can be decoy
+  functions for axes that don't need generation, (e.g., the Z axis in 2d terrain
+  shaping) there's one noise-bake function and one terrain-shape function
+  required.
 
 #### changed
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
