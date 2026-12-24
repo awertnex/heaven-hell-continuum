@@ -39,11 +39,9 @@ quirks:
                         ratio isn't 1:1)
 - [x]   (2025 09 10):   fix weird framebuffer scaling on window scaling
                         (possibly reallocate framebuffers)
-
 - [!]   (2026 01 16):   bake skybox into a look-up table, or HDR (retain old
                         code, just because it was fun to write)
     - reason for cancellation: I got the code right, it looks good
-
 - [x]   (2026 01 10):   limit framerate
 - [x]   (2025 12 19):   add camera look-at
 - [x]   (2025 10 13):   fix chunk queue sort
