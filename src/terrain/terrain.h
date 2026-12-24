@@ -48,6 +48,7 @@ typedef struct hhc_terrain_shaper
 typedef struct hhc_terrain_shaper_context
 {
     u32 count;
+    u32 cursor;
     hhc_terrain_shaper *shaper;
     b8 initialized;
 } hhc_terrain_shaper_context;
@@ -67,13 +68,26 @@ void terrain_spec_set(hhc_terrain_noise_index noise_index, f64 amp, f64 freq, f6
  */
 u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u32 count);
 
+/**
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+u32 terrain_shaper_context_push(hhc_terrain_shaper_context *ctx,
+        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_x_func,
+        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_y_func,
+        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_z_func,
+        hhc_sampler_noise_bake_func sampler_noise_bake_func,
+        hhc_terrain_shape_func terrain_shape_func);
+
 void terrain_shaper_context_free(hhc_terrain_shaper_context *ctx);
+
+/**
+ *  @brief decoy function for terrain shaping.
+ */
+chunk_work_cost sampler_noise_axis_update_none(fsl_torus_sampler_context *ctx, u8 axis);
 
 /**
  *  @brief update a single axis from each sample of each pre-defined 2D noise,
  *  for as many samples per noise as specified in `ctx`.
- *
- *  @param pos position along specified axis.
  */
 chunk_work_cost sampler_noise_axis_update_2d(fsl_torus_sampler_context *ctx, u8 axis);
 
