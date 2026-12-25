@@ -916,7 +916,7 @@ chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget bud
 
     for (i = 0; i < chunk_shaper->cursor && budget > 0; ++i)
         budget -= chunk_generate_internal(&chunk_shaper->shaper[i],
-                &cnf, budget, receipt, CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN + i);
+                &cnf, budget, receipt, CHUNK_RECEIPT_ITEM_GENERATE + i);
 
     for (i = 0; i < 27; ++i)
         if (cnfp[i])
@@ -1921,6 +1921,7 @@ static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk)
     hhc_chunk_bucket *bucket = &chunk_sched.bucket[chunk->cpi];
     u32 bucket_end = bucket->pos + bucket->len;
     chunk->flag |= FLAG_CHUNK_QUEUED;
+    ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_VISITS];
     chunk_sched.p[bucket->push] = chunk;
     ++chunk_sched.count;
     ++bucket->count;
