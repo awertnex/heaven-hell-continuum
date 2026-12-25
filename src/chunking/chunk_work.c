@@ -10,7 +10,7 @@
 
 static str str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] =
 {
-    "Generate Terrain",
+    "Generate",
     "Mesh",
     "Light",
     "AO",
