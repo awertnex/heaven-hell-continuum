@@ -70,15 +70,16 @@ static chunk_work_func (*chunk_work_func_internal[STATUS_CHUNK_COUNT])(hhc_chunk
 static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *data);
 
 /**
+ *  @internal
+ */
+static u32 chunking_render_distance_update(u32 render_distance);
+
+/**
  *  @brief initialize @ref chunk_order.len.
  *
  *  @internal
- *
- *  write lookup to disk, and load if exists.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-static u32 chunks_max_init_internal(void);
+static void chunks_max_init_internal(void);
 
 /**
  *  @brief initialize @ref chunk_order.
@@ -291,9 +292,7 @@ u32 chunking_init(v3i32 *player_chunk_delta)
     if (core.flag.chunks_initialized)
         return FSL_ERR_SUCCESS;
 
-    if (chunks_max_init_internal() != FSL_ERR_SUCCESS)
-        return *GAME_ERR;
-
+    chunks_max_init_internal();
     chunk_order.chunks_max = chunk_order.len[settings.render_distance];
     chunk_sched.buckets_max = chunk_sphere_radius_get_internal(SET_RENDER_DISTANCE_MAX);
 
@@ -335,7 +334,7 @@ u32 chunking_init(v3i32 *player_chunk_delta)
     if (chunk_draw_init_internal() != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (chunk_debug_tools_init(CHUNK_BUF_VOLUME_MAX) != FSL_ERR_SUCCESS)
+    if (chunk_debug_tools_init(chunk_order.len[SET_RENDER_DISTANCE_MAX]) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (chunk_order_init_internal() != FSL_ERR_SUCCESS)
@@ -369,11 +368,19 @@ static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *da
     chunk_buf.p = fsl_mem_handle_get(chunk_buf.handle);
 }
 
-static u32 chunks_max_init_internal(void)
+static u32 chunking_render_distance_update(u32 render_distance)
 {
-    str path[FSL_PATH_CAP] = {0};
-    u32 *file_contents = NULL;
-    u64 file_len = 0;
+    chunk_buf_dump_internal();
+    chunk_order.chunks_max = chunk_order.len[render_distance];
+    if (chunk_order_load_internal(render_distance) != FSL_ERR_SUCCESS)
+        return *GAME_ERR;
+
+    *GAME_ERR = FSL_ERR_SUCCESS;
+    return *GAME_ERR;
+}
+
+static void chunks_max_init_internal(void)
+{
     v3u32 center = {0};
     v3u32 pos = {0};
     u32 radius = 0;
@@ -381,11 +388,7 @@ static u32 chunks_max_init_internal(void)
     u32 chunk_count = 0;
     u32 i = 0;
 
-    snprintf(path, FSL_PATH_CAP, "%s%s", GAME_DIR_NAME_LOOKUPS, GAME_FILE_NAME_LOOKUP_CHUNKS_MAX);
-    if (fsl_file_is_exists(path, FALSE) == FSL_ERR_SUCCESS)
-        goto load_from_disk;
-
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             "Building `chunks_max` Look-up..");
 
     for (i = 0; i < SET_RENDER_DISTANCE_MAX + 1; ++i)
@@ -398,46 +401,15 @@ static u32 chunks_max_init_internal(void)
         center.z = i;
 
         for (pos.z = 0; pos.z < diameter; ++pos.z)
-        {
             for (pos.y = 0; pos.y < diameter; ++pos.y)
-            {
                 for (pos.x = 0; pos.x < diameter; ++pos.x)
-                {
                     if (fsl_distance_squared_v3u32(pos, center) < radius)
                         ++chunk_count;
-                }
-            }
-        }
         chunk_order.len[i] = chunk_count;
     }
 
-    if (fsl_file_write(path, (SET_RENDER_DISTANCE_MAX + 1) * sizeof(u32),
-                chunk_order.len, TRUE, FALSE) != FSL_ERR_SUCCESS)
-        return *GAME_ERR;
-
-    LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunks_max` Look-up '%s' Exported", path));
-
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
-
-load_from_disk:
-
-    file_len = fsl_file_contents_get(path, (void*)&file_contents, FALSE);
-    if (*GAME_ERR != FSL_ERR_SUCCESS)
-        goto cleanup;
-
-    for (i = 0; i < SET_RENDER_DISTANCE_MAX + 1; ++i)
-        chunk_order.len[i] = file_contents[i];
-    fsl_mem_free((void*)&file_contents, file_len, "chunks_max_init_internal().file_contents");
-
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
-
-cleanup:
-
-    fsl_mem_free((void*)&file_contents, file_len, "chunks_max_init_internal().file_contents");
-    return *GAME_ERR;
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+            "`chunks_max` Look-up Built");
 }
 
 static u32 chunk_order_init_internal(void)
@@ -450,7 +422,7 @@ static u32 chunk_order_init_internal(void)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                "Failed to Initialize `chunk_order` Look-up, `chunk_tab.p` `NULL`");
+                "Failed to Initialize `chunk_order` Look-up, Initialize Chunking First");
         return *GAME_ERR;
     }
 
@@ -600,6 +572,9 @@ static u32 chunk_order_load_internal(u32 render_distance)
         chunk_order.inv[index] = i;
     }
 
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("Chunk Order Loaded [render_distance: %u]", render_distance));
+
     fsl_mem_free((void*)&file_contents, file_len,
             "chunk_order_load_internal().file_contents");
 
@@ -651,13 +626,9 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit
                     world_curr.path), TRUE) != FSL_ERR_SUCCESS)
         return result;
 
-    if (settings.flag.render_distance_dirty)
-    {
-        settings.flag.render_distance_dirty = FALSE;
-        chunk_buf_dump_internal();
-        chunk_order.chunks_max = chunk_order.len[settings.render_distance];
-        chunk_order_load_internal(settings.render_distance);
-    }
+    if (settings.flag.render_distance_dirty &&
+            chunking_render_distance_update(settings.render_distance) != FSL_ERR_SUCCESS)
+        return result;
 
     chunk_tab.index = chunk_index_get(player_chunk, hit.pos);
     chunk_work_receipt_print(&chunk_tab.p[settings.chunk_tab_center]->receipt,
