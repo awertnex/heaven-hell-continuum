@@ -243,6 +243,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
         fsl_ui_element_alignment_set(&ui_element_color_label[i], -1, 0);
         fsl_ui_element_tint_hex_set(&ui_element_color_label[i], 0xbcbcbcff);
         fsl_ui_element_attach(&ui_element_color[i], &ui_element_color_label[i]);
+        fsl_ui_element_text_font_set(&ui_element_color_label[i], hhc_font_buf[FONT_MONO_BOLD]);
         fsl_ui_element_text_font_size_set(&ui_element_color_label[i], 0, 8);
         fsl_ui_element_text_string_set(&ui_element_color_label[i],
                 str_chunk_gizmo_legend_label[i], NULL);

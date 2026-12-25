@@ -1,5 +1,6 @@
 #include "deps/fossil/common/diagnostics.h"
 
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
@@ -198,7 +199,7 @@ static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
     hhc_terrain_sample noterrain = {0};
     hhc_biome biome = {0};
     f64 biome_score = 0.0;
-    f64 biome_best_score = 10000.0;
+    f64 biome_best_score = FSL_INFINITY;
     i32 biome_best_index = 0;
     i32 i = 0;
     f64 t = 0.0;

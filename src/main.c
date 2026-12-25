@@ -667,8 +667,6 @@ static void draw_debug_info(void)
     fsl_asset_metadata metadata = {0};
     u16 block_id = 0;
 
-    fsl_text_start(hhc_font_buf[FONT_MONO_BOLD], settings.font_size, 0, FALSE);
-
     if ((core.flag.hud && core.flag.debug) ||
             (core.flag.hud && !GAME_RELEASE_BUILD))
     {

@@ -125,7 +125,7 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
     fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
 
     /* element: debug info label time info */
@@ -134,7 +134,7 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_tint_hex_set(p, COLOR_TEXT_MOSS);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
 
     /* element: debug info label player info */
@@ -143,7 +143,7 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_tint_hex_set(p, COLOR_TEXT_DEFAULT);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
 
     /* element: debug info label target info */
@@ -152,7 +152,7 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_tint_hex_set(p, COLOR_TEXT_DEFAULT);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
 
     /* element: debug info label chunk receipt */
@@ -161,7 +161,7 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_tint_hex_set(p, COLOR_TEXT_ECONOMIC);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_DEBUG_INFO);
 
     /* element: debug info label build info */
