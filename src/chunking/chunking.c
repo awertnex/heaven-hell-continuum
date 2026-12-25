@@ -940,6 +940,9 @@ chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
         hhc_chunk_receipt_item receipt_item)
 {
     chunk_work_cost cost = 0;
+    chunk_work_cost cost_multiplier = (chunk_work_cost)(shaper->ts.torus_buf.noise_len *
+            shaper->ts.torus_buf.sample_len);
+    chunk_work_cost work = 0;
     hhc_terrain_sample terrain = {0};
     hhc_chunk *chunk = cnf->ch[1][1][1];
     v3i32 pos = {0};
@@ -974,23 +977,25 @@ begin_generation:
             fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 2))
     {
         fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 2);
-        cost += shaper->sampler_noise_axis_update_func[2](&chunk_shaper->ts_ctx, 2);
+        work += (chunk_work_cost)shaper->axis_update_func[2](&chunk_shaper->ts_ctx, 2);
 
         fsl_torus_sampler_axis_init(&chunk_shaper->ts_ctx, 1, pos.y);
         for (; pos.y < CHUNK_DIAMETER; ++pos.y,
                 fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 1))
         {
             fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 1);
-            cost += shaper->sampler_noise_axis_update_func[1](&chunk_shaper->ts_ctx, 1);
+            work += (chunk_work_cost)shaper->axis_update_func[1](&chunk_shaper->ts_ctx, 1);
 
             fsl_torus_sampler_axis_init(&chunk_shaper->ts_ctx, 0, pos.x);
             for (; pos.x < CHUNK_DIAMETER; ++pos.x,
                     fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 0))
             {
                 fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 0);
-                cost += shaper->sampler_noise_axis_update_func[0](&chunk_shaper->ts_ctx, 0);
-                cost += shaper->sampler_noise_bake_func(&chunk_shaper->ts_ctx);
-                cost += shaper->terrain_shape_func(&terrain, &chunk_shaper->ts_ctx);
+                work += (chunk_work_cost)shaper->axis_update_func[0](&chunk_shaper->ts_ctx, 0);
+                shaper->noise_bake_func(&chunk_shaper->ts_ctx);
+                cost += shaper->shape_func(&terrain, &chunk_shaper->ts_ctx);
+
+                cost += work * cost_multiplier * CHUNK_WORK_COST_GENERATE_NOISE;
 
                 if (terrain.block_id)
                 {
@@ -1000,6 +1005,7 @@ begin_generation:
 
                 if (cost >= budget)
                     goto finish_generation;
+                work = 0;
             }
             pos.x = 0;
         }

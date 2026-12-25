@@ -28,16 +28,17 @@ typedef struct hhc_terrain_sample
     f64 value;
 } hhc_terrain_sample;
 
-typedef chunk_work_cost (*hhc_sampler_noise_axis_update_func)(fsl_torus_sampler_context *ctx, u8 axis);
+/**
+ *  @return TRUE if work was done, FALSE for decoy function.
+ */
+typedef b8 (*hhc_sampler_noise_axis_update_func)(fsl_torus_sampler_context *ctx, u8 axis);
 
 /**
  *  @brief finalize all noise maps in context to prepare for terrain shaping.
  *
  *  @remark use quintic interpolation internally.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-typedef chunk_work_cost (*hhc_sampler_noise_bake_func)(fsl_torus_sampler_context *ctx);
+typedef void (*hhc_sampler_noise_bake_func)(fsl_torus_sampler_context *ctx);
 
 /**
  *  @brief terrain shaping function.
@@ -51,15 +52,15 @@ typedef struct hhc_terrain_shaper
     u32 noise_count;
     fsl_torus_sampler ts;
     hhc_terrain_noise_spec *spec;
-    hhc_sampler_noise_axis_update_func sampler_noise_axis_update_func[3];
-    hhc_sampler_noise_bake_func sampler_noise_bake_func;
-    hhc_terrain_shape_func terrain_shape_func;
+    hhc_sampler_noise_axis_update_func axis_update_func[3];
+    hhc_sampler_noise_bake_func noise_bake_func;
+    hhc_terrain_shape_func shape_func;
 } hhc_terrain_shaper;
 
 typedef struct hhc_terrain_shaper_context
 {
-    u32 count;
-    u32 cursor;
+    u32 count; /* number of shaper slots allocated */
+    u32 cursor; /* number of shapers pushed */
     u64 seed;
     fsl_torus_sampler_context ts_ctx;
     hhc_terrain_shaper *shaper;
@@ -107,13 +108,13 @@ u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u64 seed,
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 terrain_shaper_context_push(hhc_terrain_shaper_context *ctx,
-        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_x_func,
-        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_y_func,
-        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_z_func,
-        hhc_sampler_noise_bake_func sampler_noise_bake_func,
-        hhc_terrain_shape_func terrain_shape_func,
+        hhc_sampler_noise_axis_update_func axis_update_x_func,
+        hhc_sampler_noise_axis_update_func axis_update_y_func,
+        hhc_sampler_noise_axis_update_func axis_update_z_func,
+        hhc_sampler_noise_bake_func noise_bake_func,
+        hhc_terrain_shape_func shape_func,
         hhc_terrain_noise_spec *spec,
-        u64 terrain_noise_count, u64 noise_sample_count,
+        u64 shaper_noise_count, u64 noise_sample_count,
         f64 map_radius_x, f64 map_radius_y, f64 map_radius_z,
         f64 map_diameter_x, f64 map_diameter_y, f64 map_diameter_z,
         f64 map_margin_x, f64 map_margin_y, f64 map_margin_z);
@@ -122,7 +123,9 @@ void terrain_shaper_context_free(hhc_terrain_shaper_context *ctx);
 
 /**
  *  @brief decoy function for terrain shaping.
+ *
+ *  @return FALSE.
  */
-chunk_work_cost sampler_noise_axis_update_none_func(fsl_torus_sampler_context *ctx, u8 axis);
+b8 sampler_noise_axis_update_none_func(fsl_torus_sampler_context *ctx, u8 axis);
 
 #endif /* HHC_TERRAIN_H */

@@ -85,13 +85,13 @@ u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u64 seed,
 }
 
 u32 terrain_shaper_context_push(hhc_terrain_shaper_context *ctx,
-        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_x_func,
-        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_y_func,
-        hhc_sampler_noise_axis_update_func sampler_noise_axis_update_z_func,
-        hhc_sampler_noise_bake_func sampler_noise_bake_func,
-        hhc_terrain_shape_func terrain_shape_func,
+        hhc_sampler_noise_axis_update_func axis_update_x_func,
+        hhc_sampler_noise_axis_update_func axis_update_y_func,
+        hhc_sampler_noise_axis_update_func axis_update_z_func,
+        hhc_sampler_noise_bake_func noise_bake_func,
+        hhc_terrain_shape_func shape_func,
         hhc_terrain_noise_spec *spec,
-        u64 terrain_noise_count, u64 noise_sample_count,
+        u64 shaper_noise_count, u64 noise_sample_count,
         f64 map_radius_x, f64 map_radius_y, f64 map_radius_z,
         f64 map_diameter_x, f64 map_diameter_y, f64 map_diameter_z,
         f64 map_margin_x, f64 map_margin_y, f64 map_margin_z)
@@ -110,16 +110,16 @@ u32 terrain_shaper_context_push(hhc_terrain_shaper_context *ctx,
         return *GAME_ERR;
     }
 
-    ctx->shaper[ctx->cursor].noise_count = terrain_noise_count;
+    ctx->shaper[ctx->cursor].noise_count = shaper_noise_count;
     ctx->shaper[ctx->cursor].spec = spec;
-    ctx->shaper[ctx->cursor].sampler_noise_axis_update_func[0] = sampler_noise_axis_update_x_func;
-    ctx->shaper[ctx->cursor].sampler_noise_axis_update_func[1] = sampler_noise_axis_update_y_func;
-    ctx->shaper[ctx->cursor].sampler_noise_axis_update_func[2] = sampler_noise_axis_update_z_func;
-    ctx->shaper[ctx->cursor].sampler_noise_bake_func = sampler_noise_bake_func;
-    ctx->shaper[ctx->cursor].terrain_shape_func = terrain_shape_func;
+    ctx->shaper[ctx->cursor].axis_update_func[0] = axis_update_x_func;
+    ctx->shaper[ctx->cursor].axis_update_func[1] = axis_update_y_func;
+    ctx->shaper[ctx->cursor].axis_update_func[2] = axis_update_z_func;
+    ctx->shaper[ctx->cursor].noise_bake_func = noise_bake_func;
+    ctx->shaper[ctx->cursor].shape_func = shape_func;
 
     if (fsl_torus_sampler_init(&ctx->shaper[ctx->cursor].ts,
-                terrain_noise_count, noise_sample_count,
+                shaper_noise_count, noise_sample_count,
                 map_radius_x, map_radius_y, map_radius_z,
                 map_diameter_x, map_diameter_y, map_diameter_z,
                 map_margin_x, map_margin_y, map_margin_z) != FSL_ERR_SUCCESS)
@@ -150,9 +150,9 @@ void terrain_shaper_context_free(hhc_terrain_shaper_context *ctx)
     terrain_free_func = NULL;
 }
 
-chunk_work_cost sampler_noise_axis_update_none_func(fsl_torus_sampler_context *ctx, u8 axis)
+b8 sampler_noise_axis_update_none_func(fsl_torus_sampler_context *ctx, u8 axis)
 {
     (void)ctx;
     (void)axis;
-    return 0;
+    return FALSE;
 }
