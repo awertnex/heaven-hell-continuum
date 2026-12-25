@@ -32,12 +32,12 @@
 
 /**
  *  @brief optimization to skip generating a chunk in the first stage of terrain
- *  generation.
+ *  generation, only works for height-based terrain (2D).
  *
  *  if a Z-layer is fully air in the first stage, terrain generation will skip
  *  to the next stage.
  */
-#define MODE_INTERNAL_CHUNK_GENERATE_SKIP_AIR_LAYER 1
+#define MODE_INTERNAL_CHUNK_GENERATE_SKIP_AIR_LAYER 0
 
 /**
  *  @brief optimization to skip checking neighboring chunks when getting block

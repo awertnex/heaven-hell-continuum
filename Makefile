@@ -111,6 +111,7 @@ OBJ = $(patsubst %.c,$(DIR_OBJ_BUILD)/%.o,$(SRC))
 
 all: link package notify
 $(DIR_OBJ_BUILD)/%.o: $(DIR_SRC)/%.c
+	@cp -pr fossil/deps/ fossil/lib/ .
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
 
