@@ -156,7 +156,7 @@ void gui_menus_init(void)
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, -1, 1);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_MENU_SUB_TEXT);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);
     fsl_ui_element_text_shadow_tint_hex_set(p, FSL_TEXT_COLOR_SHADOW);
@@ -170,7 +170,7 @@ void gui_menus_init(void)
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 1, 1);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_MENU_SUB_TEXT);
     fsl_ui_element_text_shadow_set(p, TRUE, 0, 0, 1, 1);
     fsl_ui_element_text_shadow_tint_hex_set(p, FSL_TEXT_COLOR_SHADOW);
@@ -343,7 +343,7 @@ void gui_menus_init(void)
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 0, 0);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
-    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(p, 0, menu_button_font_size);
     fsl_ui_element_text_shadow_set(p, TRUE,
             FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW, 0, 0);
@@ -408,7 +408,7 @@ void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
     fsl_ui_element_flags_add(element, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_alignment_set(element, align_x, align_y);
     fsl_ui_element_tint_hex_set(element, UI_TINT_TEXT_BUTTON_DEFAULT);
-    fsl_ui_element_text_font_set(element, hhc_font_buf[FONT_MONO]);
+    fsl_ui_element_text_font_set(element, hhc_font_buf[FONT_MONO_BOLD]);
     fsl_ui_element_text_font_size_set(element, 0, menu_button_font_size);
     fsl_ui_element_text_shadow_set(element, TRUE,
             FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW, 0, 0);

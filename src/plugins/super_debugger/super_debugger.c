@@ -188,7 +188,7 @@ void super_debugger_draw(v2i32 render_size)
     for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i)
         fsl_ui_element_draw(&ui_element_sdb_button[i]);
 
-    fsl_text_start(hhc_font_buf[FONT_MONO], settings.font_size, 0, FALSE);
+    fsl_text_start(hhc_font_buf[FONT_MONO_BOLD], settings.font_size, 0, FALSE);
 
     for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i)
     {

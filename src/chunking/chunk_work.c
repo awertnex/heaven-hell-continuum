@@ -27,7 +27,7 @@ static str str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] =
  *
  *  @internal
  */
-void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *receipt,
+static void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *receipt,
         u64 len_name_best, u64 len_value_best);
 
 void chunk_work_receipt_evaluate(hhc_chunk_receipt *receipt, u32 chunk_cpi)
@@ -79,7 +79,7 @@ void chunk_work_receipt_print(const hhc_chunk_receipt *src, hhc_chunk_receipt_pr
     chunk_work_receipt_present_internal(dst, len_name_best, len_value_best);
 }
 
-void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *receipt,
+static void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *receipt,
         u64 len_name_best, u64 len_value_best)
 {
     str str_header[2][16] = {"Chunk", "Receipt"};
@@ -149,5 +149,4 @@ void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *receipt,
             str_separator[1],
             str_items[CHUNK_RECEIPT_ITEM_TOTAL],
             str_separator[2]);
-    printf("%s\n", receipt->printed);
 }
