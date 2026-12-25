@@ -17,6 +17,7 @@ static str str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] =
     "Import",
     "Export",
 
+    "Visits",
     "Subtotal",
     "Priority",
     "Total"
@@ -126,24 +127,31 @@ static void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *recei
 
     snprintf(receipt->printed, CHUNK_RECEIPT_CAP,
             "%s\n"
+
+            "%s\n"
             "%s\n"
             "%s\n"
             "%s\n"
             "%s\n"
             "%s\n"
             "%s\n\n"
+
+            "%s\n"
             "%s\n"
             "%s\n"
             "%s\n\n"
+
             "%s\n"
             "%s",
             str_separator[0],
-            str_items[CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN],
+            str_items[CHUNK_RECEIPT_ITEM_GENERATE],
             str_items[CHUNK_RECEIPT_ITEM_MESH],
             str_items[CHUNK_RECEIPT_ITEM_LIGHT],
             str_items[CHUNK_RECEIPT_ITEM_AO],
             str_items[CHUNK_RECEIPT_ITEM_IMPORT],
+            str_items[CHUNK_RECEIPT_ITEM_EXPORT],
             str_separator[1],
+            str_items[CHUNK_RECEIPT_ITEM_VISITS],
             str_items[CHUNK_RECEIPT_ITEM_SUBTOTAL],
             str_items[CHUNK_RECEIPT_ITEM_PRIORITY],
             str_separator[1],
