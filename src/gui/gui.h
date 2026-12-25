@@ -148,6 +148,7 @@ enum menu_index
 }; /* menu_index */
 
 extern fsl_ui_element *hhc_ui_element;
+extern u64 *hhc_ui_element_gen;
 
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.

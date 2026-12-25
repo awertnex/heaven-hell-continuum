@@ -39,16 +39,14 @@
 
 void gui_menus_init(void);
 
-void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
+void ui_button_init(fsl_ui_element *element, u64 *gen, fsl_ui_element *parent,
         fsl_ui_event_func click_func, b8 is_functional);
 
 void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
         i32 size_x, i32 size_y, i32 align_x, i32 align_y);
 
-void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
+void ui_button_label_init(fsl_ui_element *element, u64 *gen, fsl_ui_element *button,
         const str *string, i32 align_x, i32 align_y);
-
-void ui_button_label_update(fsl_ui_element *element);
 
 void gui_cursor_enable(void);
 void gui_cursor_disable(void);
