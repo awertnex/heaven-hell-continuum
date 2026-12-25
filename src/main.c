@@ -1,6 +1,7 @@
 #include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
+#include "deps/fossil/common/platform.h"
 #include "deps/fossil/common/types.h"
 
 #include "deps/fossil/debug/debug_assert.h"
@@ -756,13 +757,7 @@ static void draw_debug_info(void)
                         !(player.state.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "NEGATIVE" : "    "),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     FSL_DIAGNOSTIC_COLOR_ERROR);
-
 #endif /* 0 */
-            fsl_text_push(fsl_stringf("%s", chunk_tab.receipt_center.printed),
-                    SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                    COLOR_TEXT_ECONOMIC);
-
-            fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
 
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL]);
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL]);
@@ -774,16 +769,23 @@ static void draw_debug_info(void)
                 fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL],
                         fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n"
                             "TARGET      [%u][%s]\n"
-                            "XYZ         [%"PRId64" %"PRId64" %"PRId64"]",
+                            "XYZ         [%"FSL_PRID64" %"FSL_PRID64" %"FSL_PRID64"]",
                             block_id,
                             metadata.name,
                             player.hit.pos.x, player.hit.pos.y, player.hit.pos.z), NULL);
                 fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL]);
-            }
 
+                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
+                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n\n\n%s", chunk_tab.receipt_center.printed), NULL);
+            }
+            else
+                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
+                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n%s", chunk_tab.receipt_center.printed), NULL);
+
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL]);
 #if 0
             fsl_text_push(fsl_stringf(
-                        "CHUNK SCHEDULER [scheduled: %7d/%-7"PRIu64"][priority: %d]\n"
+                        "CHUNK SCHEDULER [scheduled: %7d/%-7"FSL_PRIU64"][priority: %d]\n"
                         "RENDER DISTANCE [%2d]\n",
                         chunk_sched.count,
                         chunk_order.chunks_max,

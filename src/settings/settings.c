@@ -106,6 +106,7 @@ void settings_gui_scale_set(u32 scale)
         scale = SET_GUI_SCALE_DEFAULT;
 
     settings.gui_scale = scale;
+    ++settings.gen.gui_scale;
 }
 
 void settings_gui_scale_advance(void)
@@ -149,6 +150,7 @@ void settings_render_distance_set(u32 distance)
     settings.chunk_buf_layer = layer;
     settings.chunk_buf_volume = volume;
     settings.chunk_tab_center = radius + radius * diameter + radius * layer;
+    ++settings.gen.render_distance;
 }
 
 void settings_mouse_sensitivity_set(u32 sensitivity)
