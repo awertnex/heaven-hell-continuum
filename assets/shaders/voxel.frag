@@ -61,7 +61,6 @@ float square_length(vec3 v)
 
 float bimix(float weights[4], vec2 t)
 {
-    t = smoothstep(0.0, 1.0, t);
     vec2 w = 1.0 - t;
     return
         weights[0] * w.x * w.y +
