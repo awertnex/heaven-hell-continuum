@@ -719,6 +719,8 @@ static void draw_debug_info(void)
                         player.state.kn.velocity.z,
                         player.state.kn.speed), NULL);
 
+            fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
+                    chunk_tab.receipt_center.printed, NULL);
 #if 0
             fsl_text_push(fsl_stringf(
                         "OVERFLOW    [%s %s %s]\r",
@@ -759,6 +761,7 @@ static void draw_debug_info(void)
 
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL]);
             fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL]);
 
             if (player.hit.hit)
             {
@@ -772,15 +775,7 @@ static void draw_debug_info(void)
                             metadata.name,
                             player.hit.pos.x, player.hit.pos.y, player.hit.pos.z), NULL);
                 fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL]);
-
-                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
-                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n\n\n%s", chunk_tab.receipt_center.printed), NULL);
             }
-            else
-                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
-                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n%s", chunk_tab.receipt_center.printed), NULL);
-
-            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL]);
 #if 0
             fsl_text_push(fsl_stringf(
                         "CHUNK SCHEDULER [scheduled: %7d/%-7"FSL_PRIU64"][priority: %d]\n"
