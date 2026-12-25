@@ -451,9 +451,9 @@ static u32 world_generate_mandatory_chunks_func(void)
     if (world_core.chunks_mandatory >= limit)
         goto cleanup;
 
-    settings.frame_budget = CHUNK_WORK_BUDGET_CRITICAL;
     world_core.chunks_mandatory += chunking_update(world_curr.player->state.ch,
-            &world_curr.player->state.ch_delta, world_curr.player->hit);
+            &world_curr.player->state.ch_delta, world_curr.player->hit,
+            CHUNK_WORK_BUDGET_CRITICAL);
     percentage = (i32)(((f32)world_core.chunks_mandatory / limit) * 100.0f);
 
     player_camera_movement_update(world_curr.player, render->mouse_delta,
@@ -469,7 +469,6 @@ cleanup:
 
     core.flag.hud = TRUE;
     core.flag.world_loaded = TRUE;
-    settings.frame_budget = CHUNK_WORK_BUDGET_DEFAULT;
     world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
     return *GAME_ERR;
 }
@@ -539,7 +538,8 @@ static u32 world_update_func(void)
     if (MODE_INTERNAL_LOAD_CHUNKS)
         world_core.chunks_mandatory += chunking_update(world_curr.player->state.ch,
                 &world_curr.player->state.ch_delta,
-                world_curr.player->hit);
+                world_curr.player->hit,
+                CHUNK_WORK_BUDGET_DEFAULT);
     player_target_update(world_curr.player);
 
     fsl_projection_perspective_update(world_curr.player->camera_hud,

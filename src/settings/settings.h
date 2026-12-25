@@ -1,9 +1,8 @@
 #ifndef HHC_SETTINGS_H
 #define HHC_SETTINGS_H
 
+#include "deps/fossil/common/limits.h"
 #include "deps/fossil/common/types.h"
-
-#include "../chunking/chunk_work.h"
 
 typedef struct hhc_setting_handle_header
 {
@@ -50,7 +49,6 @@ typedef struct hhc_settings
     u32 chunk_buf_layer;
     u32 chunk_buf_volume;
     u32 chunk_tab_center;
-    chunk_work_budget frame_budget;
 
     u32 hotbar_slot_selected; /* player selected hotbar slot */
     f64 reach_distance; /* player reach (arm length) */
