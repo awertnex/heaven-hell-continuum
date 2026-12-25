@@ -843,9 +843,11 @@ static void draw_everything(void)
 
     if (core.flag.hud && core.flag.debug && !core.flag.paused)
     {
-        fsl_ui_start(FALSE);
-        draw_debug_gizmo_axis();
-
+        if (!gui_menu_id_get())
+        {
+            fsl_ui_start(FALSE);
+            draw_debug_gizmo_axis();
+        }
         fsl_ui_start(FALSE);
         gui_graphs_draw();
     }
