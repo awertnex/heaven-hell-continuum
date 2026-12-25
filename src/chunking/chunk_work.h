@@ -7,7 +7,7 @@
 #define CHUNK_WORK_BUDGET_DEFAULT   300000000ul
 #define CHUNK_WORK_BUDGET_CRITICAL  700000000ul
 #define CHUNK_WORK_PAYCUT 1.4
-#define CHUNK_RECEIPT_LINE_CAP 36
+#define CHUNK_RECEIPT_LINE_CAP 48
 #define CHUNK_RECEIPT_CAP (CHUNK_RECEIPT_LINE_CAP * 32)
 
 typedef i64 chunk_work_budget;
@@ -16,32 +16,32 @@ typedef i64 chunk_work_cost;
 typedef enum hhc_chunk_receipt_item
 {
     CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN,
-    CHUNK_RECEIPT_ITEM_GENERATE_CAVES,
     CHUNK_RECEIPT_ITEM_MESH,
     CHUNK_RECEIPT_ITEM_LIGHT,
     CHUNK_RECEIPT_ITEM_AO,
     CHUNK_RECEIPT_ITEM_IMPORT,
     CHUNK_RECEIPT_ITEM_EXPORT,
+
+    CHUNK_RECEIPT_ITEM_WORK_MAX,
+    CHUNK_RECEIPT_ITEM_WORK_COUNT = CHUNK_RECEIPT_ITEM_WORK_MAX,
+
+    CHUNK_RECEIPT_ITEM_SUBTOTAL = CHUNK_RECEIPT_ITEM_WORK_MAX,
+    CHUNK_RECEIPT_ITEM_PRIORITY, /* 'subtotal' multiplier */
+    CHUNK_RECEIPT_ITEM_TOTAL, /* 'subtotal' multiplied by 'priority' */
+
     CHUNK_RECEIPT_ITEM_COUNT
 } hhc_chunk_receipt_item;
 
 typedef struct hhc_chunk_receipt
 {
     chunk_work_cost cost[CHUNK_RECEIPT_ITEM_COUNT];
-
-    chunk_work_cost subtotal;
-    f64 priority_rate; /* `subtotal` multiplier */
-    chunk_work_cost total; /* `subtotal` multiplied by `priority_rate` */
+    f64 priority_rate; /* 'subtotal' multiplier */
+    chunk_work_cost total; /* 'subtotal' multiplied by `priority_rate` */
 } hhc_chunk_receipt;
 
 typedef struct hhc_chunk_receipt_printed
 {
     str cost[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP];
-
-    str subtotal[FSL_ID_CAP];
-    str priority_rate[FSL_ID_CAP];
-    str total[FSL_ID_CAP];
-
     str printed[CHUNK_RECEIPT_CAP];
 } hhc_chunk_receipt_printed;
 
@@ -58,7 +58,7 @@ enum chunk_work_cost_table
     CHUNK_WORK_COST_EXPORT_AIR = 2000,
     CHUNK_WORK_COST_EXPORT_NON_AIR = 60000,
     CHUNK_WORK_COST_CHEAP_CHECK = 150,
-    CHUNK_WORK_COST_GENERATE_NOISE = 150,
+    CHUNK_WORK_COST_GENERATE_NOISE = 25,
     CHUNK_WORK_COST_MESH_AIR = 150,
     CHUNK_WORK_COST_MESH_NON_AIR = 10,
     CHUNK_WORK_COST_LIGHT_AIR = 150,
