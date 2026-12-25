@@ -1799,7 +1799,8 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
     hhc_chunk *chunk = NULL;
     hhc_chunk_bucket *bucket = NULL;
     u32 bucket_end = 0;
-    u32 result = 0;
+    u32 dookie = 0;
+    b8 new = FALSE;
 
     if (chunk_sched.count >= end)
         goto skip_push;
@@ -1861,6 +1862,10 @@ skip_push:
                     continue;
                 }
 
+                if (chunk->status <= STATUS_CHUNK_LOADING)
+                    new = TRUE;
+work:
+
                 chunk_work_func_internal[chunk->status](chunk, budget, &receipt);
 
                 chunk_work_receipt_evaluate(&receipt, chunk->cpi);
@@ -1868,23 +1873,27 @@ skip_push:
                 budget -= receipt.total;
                 receipt = noreceipt;
 
-                if (chunk->status >= STATUS_CHUNK_DONE)
-                    ++result;
-                if (!chunk->status || chunk->status > STATUS_CHUNK_FINISHING)
+                if (budget > 0 && chunk->status && chunk->status < STATUS_CHUNK_DONE)
+                    goto work;
+
+                if (new && chunk->status > STATUS_CHUNK_FINISHING)
                 {
-                    budget -= chunk_scheduler_pop_internal(chunk);
+                    ++dookie;
+                    new = FALSE;
                 }
+                if (!chunk->status || chunk->status > STATUS_CHUNK_FINISHING)
+                    budget -= chunk_scheduler_pop_internal(chunk);
             } while (bucket->pop != bucket->push && bucket->count && budget > 0);
         }
     }
 
     chunk_sched.priority = i;
-    return result;
+    return dookie;
 
 cleanup:
 
     chunk_sched.priority = 0;
-    return result;
+    return dookie;
 }
 
 static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk)

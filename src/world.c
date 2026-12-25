@@ -445,7 +445,8 @@ static u32 world_generate_mandatory_chunks_func(void)
     if (!MODE_INTERNAL_LOAD_CHUNKS)
         goto cleanup;
 
-    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance], 0, chunk_order.len[8]);
+    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance - 1],
+            1, chunk_order.len[SET_RENDER_DISTANCE_DEFAULT]);
 
     if (world_core.chunks_mandatory >= limit)
         goto cleanup;

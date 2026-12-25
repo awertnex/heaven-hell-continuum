@@ -19,6 +19,7 @@ void ui_button_click_func_menu_settings_vsync(fsl_ui_event event, void *data);
 void ui_button_click_func_menu_settings_gui_scale(fsl_ui_event event, void *data);
 void ui_button_click_func_menu_settings_msaa(fsl_ui_event event, void *data);
 void ui_button_click_func_menu_settings_ssao(fsl_ui_event event, void *data);
+void ui_button_click_func_menu_settings_render_distance(fsl_ui_event event, void *data);
 void ui_button_click_func_menu_settings_cancel(fsl_ui_event event, void *data);
 void ui_button_click_func_menu_pause_resume(fsl_ui_event event, void *data);
 void ui_button_click_func_menu_pause_quit_to_title(fsl_ui_event event, void *data);

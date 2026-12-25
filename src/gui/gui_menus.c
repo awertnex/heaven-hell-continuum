@@ -276,7 +276,7 @@ void gui_menus_init(void)
     ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE],
             &hhc_ui_element_gen[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE],
             &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
-            NULL, FALSE);
+            ui_button_click_func_menu_settings_render_distance, TRUE);
     ui_button_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY],
             &hhc_ui_element_gen[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY],
             &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
@@ -338,7 +338,7 @@ void gui_menus_init(void)
     ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE_LABEL],
             &hhc_ui_element_gen[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE_LABEL],
             &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_RENDER_DISTANCE],
-            "Render Distance", 0, 0);
+            fsl_stringf("Render Distance: %u", settings.render_distance), 0, 0);
     ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY_LABEL],
             &hhc_ui_element_gen[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY_LABEL],
             &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_APPLY],
