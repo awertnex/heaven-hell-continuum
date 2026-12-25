@@ -66,6 +66,9 @@ void chunk_work_receipt_print(const hhc_chunk_receipt *src, hhc_chunk_receipt_pr
     receipt_item_value_len[CHUNK_RECEIPT_ITEM_PRIORITY] =
         snprintf(dst->cost[CHUNK_RECEIPT_ITEM_PRIORITY], FSL_ID_CAP,
             "%.2f%%", src->priority_rate);
+    receipt_item_value_len[CHUNK_RECEIPT_ITEM_VISITS] =
+        snprintf(dst->cost[CHUNK_RECEIPT_ITEM_VISITS], FSL_ID_CAP,
+            "%s", fsl_big_num_separator_i64(src->cost[CHUNK_RECEIPT_ITEM_VISITS]));
 
     for (i = 0; i < CHUNK_RECEIPT_ITEM_COUNT; ++i)
     {

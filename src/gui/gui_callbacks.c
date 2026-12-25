@@ -117,6 +117,21 @@ void ui_button_click_func_menu_settings_ssao(fsl_ui_event event, void *data)
                 settings.screen_space_ambient_occlusion ? "SSAO: ON" : "SSAO: OFF", NULL);
 }
 
+void ui_button_click_func_menu_settings_render_distance(fsl_ui_event event, void *data)
+{
+    u32 render_distance = settings.render_distance + 1;
+
+    ui_button_click_func(event, data);
+
+    if (render_distance > SET_RENDER_DISTANCE_MAX)
+        render_distance = SET_RENDER_DISTANCE_MIN;
+    settings_render_distance_set(render_distance);
+
+    if (data)
+        fsl_ui_element_text_string_set(data,
+                fsl_stringf("Render Distance: %u", settings.render_distance), NULL);
+}
+
 void ui_button_click_func_menu_settings_cancel(fsl_ui_event event, void *data)
 {
     ui_button_click_func(event, data);
