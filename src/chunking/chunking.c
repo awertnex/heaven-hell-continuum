@@ -616,7 +616,8 @@ static u32 chunk_bucket_load_internal(void)
     return *GAME_ERR;
 }
 
-u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit)
+u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit,
+        chunk_work_budget budget)
 {
     v3i32 chunk_delta = {0};
     i32 render_distance = 0;
@@ -640,7 +641,7 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit
 
     if (!chunk_delta.x && !chunk_delta.y && !chunk_delta.z)
     {
-        result += chunk_scheduler_update_internal(settings.frame_budget);
+        result += chunk_scheduler_update_internal(budget);
         chunk_debug_chunk_gizmo_bake(FALSE);
         return result;
     }
@@ -1531,7 +1532,6 @@ static void chunk_buf_push_internal(u32 index, v3i32 player_chunk_delta)
 
             *chunk = nochunk;
             chunk->flag = FLAG_CHUNK_LOADED | FLAG_CHUNK_DIRTY_GENERATE | FLAG_CHUNK_DIRTY_MESH;
-            chunk->status = STATUS_CHUNK_LOADING;
 
             chunk_pos_set_internal(chunk, player_chunk_delta, chunk_tab_coordinates);
 
