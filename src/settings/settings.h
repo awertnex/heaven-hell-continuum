@@ -34,6 +34,12 @@ typedef struct hhc_settings
         b8 gui_scale_dirty;
     } flag;
 
+    struct /* gen */
+    {
+        u64 render_distance;
+        u64 gui_scale;
+    } gen;
+
     /* ---- internal -------------------------------------------------------- */
 
     b8 vsync;

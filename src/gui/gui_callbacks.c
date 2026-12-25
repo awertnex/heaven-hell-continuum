@@ -135,3 +135,13 @@ void ui_button_click_func_menu_pause_quit_to_title(fsl_ui_event event, void *dat
     ui_button_click_func(event, data);
     request_world_exit();
 }
+
+b8 gui_bake_notify_func(fsl_ui_element *element, void *data)
+{
+    if ((data && *(u64*)data != settings.gen.gui_scale) || settings.flag.gui_scale_dirty)
+    {
+        fsl_ui_element_scale_set(element, settings.gui_scale, settings.gui_scale);
+        return TRUE;
+    }
+    return FALSE;
+}

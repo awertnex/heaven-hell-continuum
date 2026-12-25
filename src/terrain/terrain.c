@@ -7,15 +7,64 @@
 
 hhc_terrain_free_func terrain_free_func = NULL;
 
-void terrain_spec_set(hhc_terrain_noise_spec *spec,
-        hhc_terrain_noise_index noise_index, f64 amp, f64 freq, f64 post_offset)
+u32 terrain_spec_init(hhc_terrain_noise_spec *spec, u64 terrain_noise_count,
+        u64 biome_count)
+{
+    if (spec->initialized)
+        terrain_spec_free(spec);
+
+    if (
+            fsl_mem_alloc((void*)&spec->amp, terrain_noise_count * sizeof(f64),
+                "terrain_spec_init().spec->amp") != FSL_ERR_SUCCESS ||
+            fsl_mem_alloc((void*)&spec->freq, terrain_noise_count * sizeof(f64),
+                "terrain_spec_init().spec->freq") != FSL_ERR_SUCCESS ||
+            fsl_mem_alloc((void*)&spec->offset, terrain_noise_count * sizeof(f64),
+                "terrain_spec_init().spec->offset") != FSL_ERR_SUCCESS ||
+            fsl_mem_alloc((void*)&spec->biome, biome_count * sizeof(hhc_biome),
+                "terrain_spec_init().spec->biome") != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    spec->noise_count = terrain_noise_count;
+    spec->biome_count = biome_count;
+    spec->initialized = TRUE;
+
+    *GAME_ERR = FSL_ERR_SUCCESS;
+    return *GAME_ERR;
+
+cleanup:
+
+    terrain_spec_free(spec);
+    return *GAME_ERR;
+}
+
+void terrain_spec_set(hhc_terrain_noise_spec *spec, u64 noise_index,
+        f64 amp, f64 freq, f64 post_offset)
 {
     spec->amp[noise_index] = amp;
     spec->freq[noise_index] = freq;
-    spec->post_offset[noise_index] = post_offset;
+    spec->offset[noise_index] = post_offset;
 }
 
-u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx,
+void terrain_spec_free(hhc_terrain_noise_spec *spec)
+{
+    hhc_terrain_noise_spec nospec = {0};
+
+    if (!spec->initialized)
+        return;
+
+    fsl_mem_free((void*)&spec->amp, spec->noise_count * sizeof(f64),
+            "terrain_spec_init().spec->amp");
+    fsl_mem_free((void*)&spec->freq, spec->noise_count * sizeof(f64),
+            "terrain_spec_init().spec->freq");
+    fsl_mem_free((void*)&spec->offset, spec->noise_count * sizeof(f64),
+            "terrain_spec_init().spec->offset");
+    fsl_mem_free((void*)&spec->biome, spec->biome_count * sizeof(hhc_biome),
+            "terrain_spec_init().spec->biome");
+
+    *spec = nospec;
+}
+
+u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u64 seed,
         hhc_terrain_free_func free_func, u32 count)
 {
     if (ctx->initialized)
@@ -27,6 +76,7 @@ u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx,
 
     ctx->count = count;
     ctx->cursor = 0;
+    ctx->seed = seed;
     terrain_free_func = free_func;
     ctx->initialized = TRUE;
 

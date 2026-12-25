@@ -406,7 +406,7 @@ static u32 world_load_func(void)
         player_state_serialize(&world_curr);
     }
 
-    if (terrain_init_func() != FSL_ERR_SUCCESS)
+    if (terrain_init_func(world_curr.state.seed) != FSL_ERR_SUCCESS)
         goto fail;
 
     if (chunking_init(&world_curr.player->state.ch_delta) != FSL_ERR_SUCCESS)

@@ -10,21 +10,15 @@
 
 #include "biome.h"
 
-typedef enum hhc_terrain_noise_index
-{
-    TERRAIN_NOISE_CONTINENTAL,
-    TERRAIN_NOISE_REGIONAL,
-    TERRAIN_NOISE_LOCAL,
-    TERRAIN_NOISE_DETAIL,
-    TERRAIN_NOISE_COUNT
-} hhc_terrain_noise_index;
-
 typedef struct hhc_terrain_noise_spec
 {
-    f64 amp[TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT];
-    f64 freq[TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT];
-    f64 post_offset[TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT];
-    hhc_biome biome[BIOME_COUNT];
+    u64 noise_count;
+    u64 biome_count;
+    f64 *amp; /* noise amplitude buffer */
+    f64 *freq; /* noise frequency buffer */
+    f64 *offset; /* offset added to noise after baking */
+    hhc_biome *biome; /* biome preference buffer */
+    b8 initialized;
 } hhc_terrain_noise_spec;
 
 typedef struct hhc_terrain_sample
@@ -66,6 +60,7 @@ typedef struct hhc_terrain_shaper_context
 {
     u32 count;
     u32 cursor;
+    u64 seed;
     fsl_torus_sampler_context ts_ctx;
     hhc_terrain_shaper *shaper;
     hhc_terrain_free_func free_func;
@@ -79,7 +74,7 @@ typedef struct hhc_terrain_shaper_context
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 terrain_init_func(void);
+u32 terrain_init_func(u64 seed);
 
 /**
  *  @brief free terrain resources.
@@ -87,15 +82,25 @@ u32 terrain_init_func(void);
 extern hhc_terrain_free_func terrain_free_func;
 
 /**
- *  @brief set internal parameter preferences for a given terrain noise type.
+ *  @brief allocate resources for a terrain specification's buffers.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-void terrain_spec_set(hhc_terrain_noise_spec *spec,
-        hhc_terrain_noise_index noise_index, f64 amp, f64 freq, f64 post_offset);
+u32 terrain_spec_init(hhc_terrain_noise_spec *spec, u64 terrain_noise_count,
+        u64 biome_count);
+
+/**
+ *  @brief set parameter preferences for a terrain noise within a terrain spec.
+ */
+void terrain_spec_set(hhc_terrain_noise_spec *spec, u64 noise_index,
+        f64 amp, f64 freq, f64 post_offset);
+
+void terrain_spec_free(hhc_terrain_noise_spec *spec);
 
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx,
+u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u64 seed,
         hhc_terrain_free_func free_func, u32 count);
 
 /**

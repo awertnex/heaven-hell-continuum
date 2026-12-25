@@ -9,13 +9,12 @@
 
 #include "../../h/assets.h"
 #include "../../h/diagnostics.h"
-#include "../../h/world.h"
 
 #include "../biome.h"
 #include "../terrain.h"
-#include "shared.h"
+#include "terrain_shaper.h"
 
-#define TERRAIN_SHAPER_COUNT 2
+#define TERRAIN_SHAPER_COUNT 1
 
 /* terrain shape */
 #define FREQ_CONTINENTAL    (1.0 / 1033.0)
@@ -29,8 +28,17 @@
 #define BIOME_NOISE_ROUGHNESS_FREQUENCY     (1.0 / 368.2)
 #define BIOME_NOISE_LIFE_FREQUENCY          (1.0 / 443.04)
 
-hhc_terrain_shaper_context ctx = {0};
-hhc_terrain_noise_spec spec = {0};
+enum terrain_noise_index
+{
+    TERRAIN_NOISE_CONTINENTAL,
+    TERRAIN_NOISE_REGIONAL,
+    TERRAIN_NOISE_LOCAL,
+    TERRAIN_NOISE_DETAIL,
+    TERRAIN_NOISE_COUNT
+}; /* terrain_noise_index */
+
+hhc_terrain_shaper_context ctx_default = {0};
+hhc_terrain_noise_spec spec_default = {0};
 
 static chunk_work_cost sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx,
         u8 axis);
@@ -42,56 +50,60 @@ static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
 
 static void terrain_free_default_func(void);
 
-u32 terrain_init_func(void)
+u32 terrain_init_func(u64 seed)
 {
     f64 coef = 2.0f / 3.0f;
 
-    terrain_spec_set(&spec, TERRAIN_NOISE_CONTINENTAL, 1000.0, FREQ_CONTINENTAL, 0.0);
-    terrain_spec_set(&spec, TERRAIN_NOISE_REGIONAL, 200.0, FREQ_REGIONAL, 0.0);
-    terrain_spec_set(&spec, TERRAIN_NOISE_LOCAL, 50.0, FREQ_LOCAL, 0.0);
-    terrain_spec_set(&spec, TERRAIN_NOISE_DETAIL, 5.0, FREQ_DETAIL, 0.0);
+    if (terrain_spec_init(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT,
+                BIOME_COUNT) != FSL_ERR_SUCCESS)
+        return *GAME_ERR;
 
-    terrain_spec_set(&spec, TERRAIN_NOISE_COUNT + BIOME_NOISE_TEMPERATURE,
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_CONTINENTAL, 1000.0, FREQ_CONTINENTAL, 0.0);
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_REGIONAL, 200.0, FREQ_REGIONAL, 0.0);
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_LOCAL, 50.0, FREQ_LOCAL, 0.0);
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_DETAIL, 5.0, FREQ_DETAIL, 0.0);
+
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_TEMPERATURE,
             coef, BIOME_NOISE_TEMPERATURE_FREQUENCY, coef);
 
-    terrain_spec_set(&spec, TERRAIN_NOISE_COUNT + BIOME_NOISE_HUMIDITY,
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_HUMIDITY,
             coef, BIOME_NOISE_HUMIDITY_FREQUENCY, coef);
 
-    terrain_spec_set(&spec, TERRAIN_NOISE_COUNT + BIOME_NOISE_EXTREMITY,
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_EXTREMITY,
             coef, BIOME_NOISE_EXTREMITY_FREQUENCY, coef);
 
-    terrain_spec_set(&spec, TERRAIN_NOISE_COUNT + BIOME_NOISE_ROUGHNESS,
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_ROUGHNESS,
             coef, BIOME_NOISE_ROUGHNESS_FREQUENCY, coef);
 
-    terrain_spec_set(&spec, TERRAIN_NOISE_COUNT + BIOME_NOISE_LIFE,
+    terrain_spec_set(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_LIFE,
             coef, BIOME_NOISE_LIFE_FREQUENCY, coef);
 
-    spec.biome[BIOME_STONE] = biome_init("Stone",
+    spec_default.biome[BIOME_STONE] = biome_init("Stone",
             32.033, 12.030, 0.334, 0.847, 0.000, 8.009, BLOCK_STONE);
 
-    spec.biome[BIOME_HILLS] = biome_init("Hills",
+    spec_default.biome[BIOME_HILLS] = biome_init("Hills",
             27.390, 39.100, 0.611, 0.520, 0.000, 50.000, BLOCK_GRASS);
 
-    spec.biome[BIOME_SANDSTORM] = biome_init("Sandstorm",
+    spec_default.biome[BIOME_SANDSTORM] = biome_init("Sandstorm",
             44.557, 0.203, 0.428, 0.200, 0.000, 5.300, BLOCK_SAND);
 
-    spec.biome[BIOME_DECAYING_LANDS] = biome_init("Decaying Lands",
+    spec_default.biome[BIOME_DECAYING_LANDS] = biome_init("Decaying Lands",
             -7.163, 17.040, 0.900, 0.953, 0.000, 2.008, BLOCK_BLOOD);
 
-    spec.biome[BIOME_JUNGLE] = biome_init("Jungle",
+    spec_default.biome[BIOME_JUNGLE] = biome_init("Jungle",
             32.270, 46.290, 0.430, 0.780, 0.000, 136.445, BLOCK_DIRT);
 
-    if (terrain_shaper_context_init(&ctx, terrain_free_default_func,
+    if (terrain_shaper_context_init(&ctx_default, seed, terrain_free_default_func,
                 TERRAIN_SHAPER_COUNT) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
-    if (terrain_shaper_context_push(&ctx,
+    if (terrain_shaper_context_push(&ctx_default,
                 sampler_noise_axis_update_default_func,
                 sampler_noise_axis_update_default_func,
                 sampler_noise_axis_update_none_func,
                 sampler_noise_bake_default_func,
                 terrain_shape_default_func,
-                &spec,
+                &spec_default,
                 TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT, 8,
                 (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
                 (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
@@ -104,7 +116,7 @@ u32 terrain_init_func(void)
                 (f64)(WORLD_MARGIN * CHUNK_DIAMETER)) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    chunking_terrain_shaper_context_attach(&ctx);
+    chunking_terrain_shaper_context_attach(&ctx_default);
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -117,9 +129,8 @@ cleanup:
 
 static void terrain_free_default_func(void)
 {
-    hhc_terrain_noise_spec nospec = {0};
-    terrain_shaper_context_free(&ctx);
-    spec = nospec;
+    terrain_shaper_context_free(&ctx_default);
+    terrain_spec_free(&spec_default);
 }
 
 static chunk_work_cost sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx,
@@ -137,7 +148,7 @@ static chunk_work_cost sampler_noise_axis_update_default_func(fsl_torus_sampler_
         for (j = 0; j < sample_count; ++j)
         {
             fsl_torus_sample_axis_init(&sample_src_buf[j], axis,
-                    *ctx->pos[j][axis], spec.freq[i]);
+                    *ctx->pos[j][axis], spec_default.freq[i]);
         }
     }
 
@@ -162,12 +173,12 @@ static chunk_work_cost sampler_noise_bake_default_func(fsl_torus_sampler_context
         sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
         for (j = 0; j < sample_count; ++j)
         {
-            sample_dst_buf[j] = fsl_torus_sample_make_2d(&sample_src_buf[j], spec.amp[i],
-                    world_curr.state.seed + TERRAIN_SEED_DEFAULT + i * 10);
+            sample_dst_buf[j] = fsl_torus_sample_make_2d(&sample_src_buf[j], spec_default.amp[i],
+                    ctx_default.seed + TERRAIN_SEED_DEFAULT + i * 10);
         }
 
         noise_dst_buf[i] = ctx->torus_sample_lerp_func(sample_dst_buf, t) +
-            spec.post_offset[i];
+            spec_default.offset[i];
     }
 
     for (i = TERRAIN_NOISE_COUNT; i < noise_count; ++i)
@@ -199,7 +210,7 @@ static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
     i = BIOME_COUNT;
     while (i--)
     {
-        biome_score = biome_score_get(biome, spec.biome[i]);
+        biome_score = biome_score_get(biome, spec_default.biome[i]);
         if (biome_score < biome_best_score)
         {
             biome_best_score = biome_score;
@@ -228,7 +239,7 @@ static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
 
     if (ctx->pos_tab[0][2] < terrain->value)
     {
-        terrain->block_id = spec.biome[biome_best_index].favorite_block;
+        terrain->block_id = spec_default.biome[biome_best_index].favorite_block;
     }
 
     return cost;
