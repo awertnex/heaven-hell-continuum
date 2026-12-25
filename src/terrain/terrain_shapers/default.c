@@ -37,13 +37,17 @@ enum terrain_noise_index
     TERRAIN_NOISE_COUNT
 }; /* terrain_noise_index */
 
+enum terrain_shaper_noise_count
+{
+    TERRAIN_SHAPER_NOISE_COUNT_BASE_TERRAIN = TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT
+}; /* terrain_shaper_noise_count */
+
 hhc_terrain_shaper_context ctx_default = {0};
 hhc_terrain_noise_spec spec_default = {0};
 
-static chunk_work_cost sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx,
-        u8 axis);
+static b8 sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx, u8 axis);
 
-static chunk_work_cost sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx);
+static void sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx);
 
 static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
         fsl_torus_sampler_context *ctx);
@@ -54,7 +58,7 @@ u32 terrain_init_func(u64 seed)
 {
     f64 coef = 2.0f / 3.0f;
 
-    if (terrain_spec_init(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT,
+    if (terrain_spec_init(&spec_default, TERRAIN_SHAPER_NOISE_COUNT_BASE_TERRAIN,
                 BIOME_COUNT) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
@@ -104,7 +108,7 @@ u32 terrain_init_func(u64 seed)
                 sampler_noise_bake_default_func,
                 terrain_shape_default_func,
                 &spec_default,
-                TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT, 8,
+                TERRAIN_SHAPER_NOISE_COUNT_BASE_TERRAIN, 8,
                 (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
                 (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
                 (f64)(WORLD_RADIUS_VERTICAL * CHUNK_DIAMETER),
@@ -133,7 +137,7 @@ static void terrain_free_default_func(void)
     terrain_spec_free(&spec_default);
 }
 
-static chunk_work_cost sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx,
+static b8 sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx,
         u8 axis)
 {
     u32 i = 0;
@@ -152,10 +156,10 @@ static chunk_work_cost sampler_noise_axis_update_default_func(fsl_torus_sampler_
         }
     }
 
-    return CHUNK_WORK_COST_GENERATE_NOISE_INIT * noise_count * sample_count;
+    return TRUE;
 }
 
-static chunk_work_cost sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx)
+static void sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx)
 {
     u64 i = 0;
     u64 j = 0;
@@ -185,14 +189,11 @@ static chunk_work_cost sampler_noise_bake_default_func(fsl_torus_sampler_context
     {
         noise_dst_buf[i] = fsl_clamp_f64(noise_dst_buf[i], 0.0, 1.0);
     }
-
-    return CHUNK_WORK_COST_GENERATE_NOISE_SAMPLE_2D * noise_count * sample_count;
 }
 
 static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
         fsl_torus_sampler_context *ctx)
 {
-    chunk_work_cost cost = 0;
     f64 *noise_dst_buf = ctx->sampler->torus_buf.noise_dst_buf;
     hhc_terrain_sample noterrain = {0};
     hhc_biome biome = {0};
@@ -242,5 +243,5 @@ static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
         terrain->block_id = spec_default.biome[biome_best_index].favorite_block;
     }
 
-    return cost;
+    return 0;
 }
