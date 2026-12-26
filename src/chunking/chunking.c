@@ -188,7 +188,7 @@ static hhc_block_neighbors block_neighbors_get_internal(hhc_chunk_neighbors *cn,
 /**
  *  @internal
  *
- *  @return block neighbors.
+ *  @return all block neighbors.
  */
 static hhc_block_neighbors_full block_neighbors_full_get_internal(hhc_chunk_neighbors_full *cnf,
         i32 x, i32 y, i32 z);
@@ -1949,10 +1949,10 @@ hhc_block_neighbors_full block_neighbors_full_get_internal(hhc_chunk_neighbors_f
         i32 x, i32 y, i32 z)
 {
     hhc_block_neighbors_full bnf = {0};
-    v3u32 cd = {0};
-    v3i32 bd = {0};
-    v3u32 pd = {0};
-    v3u32 cpd = {0};
+    v3u32 cd = {0}; /* chunk delta */
+    v3i32 bd = {0}; /* block delta */
+    v3u32 bdn = {0}; /* block delta neighbor */
+    v3u32 bm = {0}; /* block mirror */
     u32 *p[3] = {0};
 
 #if MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET
@@ -1971,64 +1971,61 @@ hhc_block_neighbors_full block_neighbors_full_get_internal(hhc_chunk_neighbors_f
 
 its_getting_serious:
 
-    for (bd.z = -1, pd.z = CHUNK_DIAMETER - 1 - z, cpd.z = z + bd.z;
-            bd.z < 2;
-            ++bd.z, ++pd.z, ++cpd.z)
+    for (bd.z = -1, bdn.z = z + bd.z; bd.z < 2; ++bd.z, ++bdn.z)
     {
+        bm.z = CHUNK_DIAMETER - 1 - z;
         if (bd.z < 0 && z == 0)
         {
             cd.z = 0;
-            p[2] = &pd.z;
+            p[2] = &bm.z;
         }
         else if (bd.z > 0 && z == CHUNK_DIAMETER - 1)
         {
             cd.z = 2;
-            p[2] = &pd.z;
+            p[2] = &bm.z;
         }
         else
         {
             cd.z = 1;
-            p[2] = &cpd.z;
+            p[2] = &bdn.z;
         }
 
-        for (bd.y = -1, pd.y = CHUNK_DIAMETER - 1 - y, cpd.y = y + bd.y;
-                bd.y < 2;
-                ++bd.y, ++pd.y, ++cpd.y)
+        for (bd.y = -1, bdn.y = y + bd.y; bd.y < 2; ++bd.y, ++bdn.y)
         {
+            bm.y = CHUNK_DIAMETER - 1 - y;
             if (bd.y < 0 && y == 0)
             {
                 cd.y = 0;
-                p[1] = &pd.y;
+                p[1] = &bm.y;
             }
             else if (bd.y > 0 && y == CHUNK_DIAMETER - 1)
             {
                 cd.y = 2;
-                p[1] = &pd.y;
+                p[1] = &bm.y;
             }
             else
             {
                 cd.y = 1;
-                p[1] = &cpd.y;
+                p[1] = &bdn.y;
             }
 
-            for (bd.x = -1, pd.x = CHUNK_DIAMETER - 1 - x, cpd.x = x + bd.x;
-                    bd.x < 2;
-                    ++bd.x, ++pd.x, ++cpd.x)
+        for (bd.x = -1, bdn.x = x + bd.x; bd.x < 2; ++bd.x, ++bdn.x)
             {
+                bm.x = CHUNK_DIAMETER - 1 - x;
                 if (bd.x < 0 && x == 0)
                 {
                     cd.x = 0;
-                    p[0] = &pd.x;
+                    p[0] = &bm.x;
                 }
                 else if (bd.x > 0 && x == CHUNK_DIAMETER - 1)
                 {
                     cd.x = 2;
-                    p[0] = &pd.x;
+                    p[0] = &bm.x;
                 }
                 else
                 {
                     cd.x = 1;
-                    p[0] = &cpd.x;
+                    p[0] = &bdn.x;
                 }
 
                 if (!cnf->ch[cd.z][cd.y][cd.x])
