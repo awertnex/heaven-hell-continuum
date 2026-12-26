@@ -777,8 +777,7 @@ chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget bud
             (f64)(chunk->pos_wrap.z * CHUNK_DIAMETER));
 
     for (i = 0; i < chunk_shaper->cursor && budget > 0; ++i)
-        budget -= chunk_generate_internal(&chunk_shaper->shaper[i],
-                &cnf, budget, receipt, CHUNK_RECEIPT_ITEM_GENERATE + i);
+        budget -= chunk_generate_internal(&chunk_shaper->shaper[i], &cnf, budget, receipt);
 
     for (i = 0; i < 27; ++i)
         if (cnfp[i])
@@ -798,8 +797,7 @@ chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget bud
 }
 
 chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
-        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt,
-        hhc_chunk_receipt_item receipt_item)
+        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt)
 {
     chunk_work_cost cost = 0;
     chunk_work_cost cost_multiplier = (chunk_work_cost)(shaper->ts.torus_buf.noise_len *
@@ -889,9 +887,11 @@ finish_generation:
         ++chunk->cursor_generate;
     }
 
-    receipt->cost[receipt_item] += cost;
-    chunk->receipt.cost[receipt_item] += cost;
 
+    receipt->cost[CHUNK_RECEIPT_ITEM_GENERATE] += cost;
+    chunk->receipt.cost[CHUNK_RECEIPT_ITEM_GENERATE] += cost;
+    ++receipt->cost[CHUNK_RECEIPT_ITEM_SERVICES];
+    ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
     return cost;
 }
 
@@ -1006,7 +1006,8 @@ finish_meshing:
 
     receipt->cost[CHUNK_RECEIPT_ITEM_MESH] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_MESH] += cost;
-
+    ++receipt->cost[CHUNK_RECEIPT_ITEM_SERVICES];
+    ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
     return 0;
 }
 
@@ -1101,7 +1102,8 @@ finish_lighting:
 
     receipt->cost[CHUNK_RECEIPT_ITEM_LIGHT] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_LIGHT] += cost;
-
+    ++receipt->cost[CHUNK_RECEIPT_ITEM_SERVICES];
+    ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
     return 0;
 }
 
@@ -1243,7 +1245,8 @@ finish_ao:
 
     receipt->cost[CHUNK_RECEIPT_ITEM_AO] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_AO] += cost;
-
+    ++receipt->cost[CHUNK_RECEIPT_ITEM_SERVICES];
+    ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
     return 0;
 }
 
@@ -1323,15 +1326,17 @@ static void chunk_export_internal(hhc_chunk *chunk, hhc_chunk_receipt *receipt)
 
 finish_export:
 
-    receipt->cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
-    chunk->receipt.cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
-
     if (fsl_dir_is_exists(path_dir, FALSE) != FSL_ERR_SUCCESS)
         fsl_dir_make(path_dir);
     fsl_file_write(path_file, cursor, data, TRUE, FALSE);
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("Chunk Serialized [%d][%d][%d]", chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z));
+
+    receipt->cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
+    chunk->receipt.cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
+    ++receipt->cost[CHUNK_RECEIPT_ITEM_SERVICES];
+    ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
 }
 
 static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
@@ -1410,11 +1415,13 @@ static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
 
 finish_import:
 
-    receipt->cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
-    chunk->receipt.cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
-
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("Chunk Deserialized [%d][%d][%d]", pos[0], pos[1], pos[2]));
+
+    receipt->cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
+    chunk->receipt.cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
+    ++receipt->cost[CHUNK_RECEIPT_ITEM_SERVICES];
+    ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
 }
 
 static void chunk_buf_update_internal(v3i32 *player_chunk_delta)
@@ -1795,7 +1802,6 @@ skip_push:
                     new = TRUE;
 work:
 
-                ++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
                 chunk_work_func_internal[chunk->status](chunk, budget, &receipt);
 
                 chunk_work_receipt_evaluate(&receipt, chunk->cpi);
@@ -2301,64 +2307,36 @@ static void block_chunk_neighbors_invalidate_internal(hhc_chunk_neighbors_full *
     v3i32 bd = {0}; /* block delta */
     v3u32 bdn = {0}; /* block delta neighbor */
     v3u32 bm = {0}; /* block mirror */
-    u32 *p[3] = {0};
 
     for (bd.z = -1, bdn.z = z + bd.z; bd.z < 2; ++bd.z, ++bdn.z)
     {
         bm.z = CHUNK_DIAMETER - 1 - z;
         if (bd.z < 0 && z == 0)
-        {
             cd.z = 0;
-            p[2] = &bm.z;
-        }
         else if (bd.z > 0 && z == CHUNK_DIAMETER - 1)
-        {
             cd.z = 2;
-            p[2] = &bm.z;
-        }
         else
-        {
             cd.z = 1;
-            p[2] = &bdn.z;
-        }
 
         for (bd.y = -1, bdn.y = y + bd.y; bd.y < 2; ++bd.y, ++bdn.y)
         {
             bm.y = CHUNK_DIAMETER - 1 - y;
             if (bd.y < 0 && y == 0)
-            {
                 cd.y = 0;
-                p[1] = &bm.y;
-            }
             else if (bd.y > 0 && y == CHUNK_DIAMETER - 1)
-            {
                 cd.y = 2;
-                p[1] = &bm.y;
-            }
             else
-            {
                 cd.y = 1;
-                p[1] = &bdn.y;
-            }
 
         for (bd.x = -1, bdn.x = x + bd.x; bd.x < 2; ++bd.x, ++bdn.x)
             {
                 bm.x = CHUNK_DIAMETER - 1 - x;
                 if (bd.x < 0 && x == 0)
-                {
                     cd.x = 0;
-                    p[0] = &bm.x;
-                }
                 else if (bd.x > 0 && x == CHUNK_DIAMETER - 1)
-                {
                     cd.x = 2;
-                    p[0] = &bm.x;
-                }
                 else
-                {
                     cd.x = 1;
-                    p[0] = &bdn.x;
-                }
 
                 if (!cnf->ch[cd.z][cd.y][cd.x])
                     continue;
