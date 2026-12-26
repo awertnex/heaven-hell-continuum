@@ -65,6 +65,9 @@
 #define fsl_ui_element_alignment_set(element, align_x, align_y) \
     fsl_ui_element_alignment_set_func((element), (align_x), (align_y))
 
+#define fsl_ui_element_justification_set(element, justify_x, justify_y) \
+    fsl_ui_element_justification_set_func((element), (justify_x), (justify_y))
+
 #define fsl_ui_element_corner_size_set(element, slice_size) \
     fsl_ui_element_corner_size_set_func((element), (slice_size))
 
@@ -123,11 +126,17 @@
 #define fsl_ui_element_event_callback_set(element, event_type, func, data) \
     fsl_ui_element_event_callback_set_func((element), (event_type), func, (void*)(data))
 
-#define fsl_ui_element_draw_callback_set(element, func, data) \
-    fsl_ui_element_draw_callback_set_func((element), func, (void*)(data))
-
 #define fsl_ui_element_bake_notify_callback_set(element, func, data, override) \
     fsl_ui_element_bake_notify_callback_set_func((element), func, (void*)(data), (override))
+
+#define fsl_ui_element_pre_bake_callback_set(element, func, data) \
+    fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), FALSE)
+
+#define fsl_ui_element_post_bake_callback_set(element, func, data) \
+    fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), TRUE)
+
+#define fsl_ui_element_draw_callback_set(element, func, data) \
+    fsl_ui_element_draw_callback_set_func((element), func, (void*)(data))
 
 #define fsl_ui_element_attach(parent, child) \
     fsl_ui_element_attach_func((parent), (child))
@@ -154,13 +163,26 @@ typedef struct fsl_ui_element_custom            fsl_ui_element_custom;
 typedef u32 fsl_ui_element_flags;
 enum fsl_ui_element_flag
 {
+    /**
+     *  @brief disable UI element drawing, its event listening and its
+     *  conditional baking, you can still change parameters and bake explicitly.
+     */
     FSL_FLAG_UI_INACTIVE =          1 << 0,
-    FSL_FLAG_UI_CENTER_X =          1 << 1,
-    FSL_FLAG_UI_CENTER_Y =          1 << 2,
-    FSL_FLAG_UI_EXPAND_X =          1 << 3,
-    FSL_FLAG_UI_EXPAND_Y =          1 << 4,
-    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 5,
-    FSL_FLAG_UI_GRAPH_CLIP =        1 << 6
+
+    /**
+     *  @brief expands UI element to fill its parent's area and ignores X
+     *  alignment and justification.
+     */
+    FSL_FLAG_UI_EXPAND_X =          1 << 1,
+
+    /**
+     *  @brief expands UI element to fill its parent's area and ignores Y
+     *  alignment and justification.
+     */
+    FSL_FLAG_UI_EXPAND_Y =          1 << 2,
+
+    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 3,
+    FSL_FLAG_UI_GRAPH_CLIP =        1 << 4
 }; /* fsl_ui_element_flag */
 
 /**
@@ -238,7 +260,7 @@ struct fsl_ui_element_head
  */
 struct fsl_ui_element
 {
-    fsl_ui_element_head head;   /* element identifier */
+    fsl_ui_element_head head; /* element identifier */
 
     /**
      *  @brief element capabilities. (e.g., expand-X, expand-Y)
@@ -255,8 +277,10 @@ struct fsl_ui_element
     fsl_ui_event event;
     fsl_ui_event_callback event_func[FSL_UI_EVENT_TYPE_COUNT];
     fsl_ui_bake_notify_callback bake_notify_func;
+    fsl_ui_bake_callback pre_bake_func; /* function invoked before default baking */
+    fsl_ui_bake_callback post_bake_func; /* function invoked after default baking */
 
-    fsl_mem_handle body;        /* element body, if allocated */
+    fsl_mem_handle body; /* element body, if allocated */
 }; /* fsl_ui_element */
 
 struct fsl_ui_element_container
@@ -483,10 +507,34 @@ FSLAPI u32 fsl_ui_element_scale_set_func(fsl_ui_element *element,
  *      == 0: center is at position.
  *      >= 1: right-side/bottom is at position.
  *
- *      @return non-zero on failure and @ref fsl_err is set accordingly.
+ *  @remark going out of [-1, 1] range is also allowed and will be processed
+ *  accordingly.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_ui_element_alignment_set_func(fsl_ui_element *element,
-        i32 align_x, i32 align_y);
+        f32 align_x, f32 align_y);
+
+/**
+ *  @brief set justification of `element` within its parent.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param justify_x horizontal alignment in respect to parent's position and size.
+ *  @param justify_y vertical alignment in respect to parent's position and size.
+ *
+ *  format:
+ *      <= -1: position is at parent's left-side/top.
+ *      == 0: position is at parent's center.
+ *      >= 1: position is at parent's right-side/bottom.
+ *
+ *  @remark going out of [-1, 1] range is also allowed and will be processed
+ *  accordingly.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+FSLAPI u32 fsl_ui_element_justification_set_func(fsl_ui_element *element,
+        f32 justify_x, f32 justify_y);
 
 /**
  *  @brief set 9-slice corner slice diameter for `element`.
@@ -652,20 +700,6 @@ FSLAPI u32 fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
         fsl_ui_event_type event_type, fsl_ui_event_func func, void *data);
 
 /**
- *  @brief set a draw callback for `element`.
- *
- *  @note called indirectly via a macro-wrapper.
- *
- *  @param element element to enable draw callback for.
- *  @param func function to call inside @ref fsl_ui_element_draw().
- *  @param data data to pass in to `func` on invocation.
- *
- *  @return non-zero on failure and @ref fsl_err is set accordingly.
- */
-FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
-        fsl_ui_draw_func func, void *data);
-
-/**
  *  @brief set a bake-notify callback for `element`.
  *
  *  @note called indirectly via a macro-wrapper.
@@ -679,6 +713,37 @@ FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
  */
 FSLAPI u32 fsl_ui_element_bake_notify_callback_set_func(fsl_ui_element *element,
         fsl_ui_bake_notify_func func, void *data, b8 override);
+
+/**
+ *  @brief set a bake callback for `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param element element to enable bake callback for.
+ *  @param func function to call inside @ref fsl_ui_element_bake().
+ *  @param data data to pass in to `func` on invocation.
+ *
+ *  @param is_post invoke `func` before or after default bake function for the
+ *  element.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+FSLAPI u32 fsl_ui_element_bake_callback_set_func(fsl_ui_element *element,
+        fsl_ui_bake_func func, void *data, b8 is_post);
+
+/**
+ *  @brief set a draw callback for `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param element element to enable draw callback for.
+ *  @param func function to call inside @ref fsl_ui_element_draw().
+ *  @param data data to pass in to `func` on invocation.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
+        fsl_ui_draw_func func, void *data);
 
 /**
  *  @brief attach a UI element to another (e.g., button in a menu).

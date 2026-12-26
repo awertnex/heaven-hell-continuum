@@ -39,15 +39,6 @@ typedef enum fsl_draw_type
     FSL_DRAW_TYPE_DYNAMIC
 } fsl_draw_type;
 
-enum fsl_text_alignment
-{
-    FSL_TEXT_ALIGN_LEFT = 0,
-    FSL_TEXT_ALIGN_CENTER = 1,
-    FSL_TEXT_ALIGN_RIGHT = 2,
-    FSL_TEXT_ALIGN_TOP = 0,
-    FSL_TEXT_ALIGN_BOTTOM = 2
-}; /* fsl_text_alignment */
-
 struct fsl_model
 {
     fsl_mesh mesh;

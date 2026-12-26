@@ -25,5 +25,6 @@ void ui_button_click_func_menu_pause_resume(fsl_ui_event event, void *data);
 void ui_button_click_func_menu_pause_quit_to_title(fsl_ui_event event, void *data);
 
 b8 gui_bake_notify_func(fsl_ui_element *element, void *data);
+void gui_pre_bake_func(fsl_ui_element *element, void *data);
 
 #endif /* HHC_GUI_CALLBACKS_H */

@@ -6,8 +6,10 @@
 
 #define SDB_BUTTON_SPACING 3
 
-#define super_debugger_button_init(button, parent, click_func) \
-    super_debugger_button_init_func((fsl_ui_element*)(button), (fsl_ui_element*)(parent), (click_func))
+#define super_debugger_button_init(button, parent, click_func, gen) \
+    super_debugger_button_init_func((fsl_ui_element*)(button), \
+            (fsl_ui_element*)(parent), (click_func), (gen))
+
 #define super_debugger_button_update(button, row) \
     super_debugger_button_update_func((fsl_ui_element*)(button), (row))
 
@@ -42,7 +44,7 @@ void super_debugger_init(v2i32 render_size);
  *  @note called indirectly via a macro-wrapper.
  */
 void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *parent,
-        fsl_ui_event_func click_func);
+        fsl_ui_event_func click_func, u64 *gen);
 
 /**
  *  @brief update a button for the main super-debugger panel.
@@ -55,7 +57,6 @@ void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *par
 void super_debugger_button_update_func(fsl_ui_element *button, i32 row);
 
 void super_debugger_update(v2i32 render_size);
-void super_debugger_bake(void);
 
 /**
  *  @brief draw super-debugger.

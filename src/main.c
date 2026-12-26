@@ -88,8 +88,6 @@ static void callback_framebuffer_size(i32 size_x, i32 size_y)
     for (; i < FBO_COUNT; ++i)
         fsl_fbo_realloc(&hhc_fbo_buf[i], render->size.x, render->size.y);
     g_buffer_init(&g_buf, render->size.x, render->size.y);
-
-    chunk_debug_chunk_gizmo_ui_update();
 }
 
 static void callback_key(GLFWwindow *window, int key, int scancode, int action, int mods)

@@ -1,4 +1,4 @@
-# Fossil Engine - v0.30.1-beta
+# Fossil Engine - v0.31.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
@@ -19,12 +19,13 @@ see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyA
 
 ## Projects Using This Engine
 - [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum):
-  single-threaded voxel engine/game.
+  single-threaded voxel game/engine
 
 ## Engine Start
 - engine uses OpenGL as its primary graphics API
 - all source code for the engine is in the directory `src/`
 - simple and advanced examples using the engine are in the directory `examples/`
+- documentation is currently in the API headers only, and somewhat in this file
 
 ## Engine Modules
 - `common/`: most important module, has common definitions, base data types,
@@ -63,7 +64,7 @@ fsl_key_bind bind_quit = {0}; /* to exit */
 
 int main(int argc, char **argv)
 {
-    if (fsl_engine_init(argc, argv, NULL, 800, 800, 0) != FSL_ERR_SUCCESS)
+    if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
@@ -92,7 +93,7 @@ fsl_ui_element panel = {0};
 
 int main(int argc, char **argv)
 {
-    if (fsl_engine_init(argc, argv, NULL, 800, 800, 0) != FSL_ERR_SUCCESS)
+    if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
@@ -105,7 +106,7 @@ int main(int argc, char **argv)
         fsl_ui_start(TRUE); /* TRUE for "clear framebuffer" */
         fsl_ui_element_draw(&panel);
         fsl_ui_stop();
-        fsl_fbo_blit(0);
+        fsl_fbo_blit(0); /* draw to screen framebuffer */
 
         if (fsl_is_key_press(bind_quit))
             fsl_request_engine_close();
@@ -129,7 +130,7 @@ fsl_ui_element graph = {0};
 
 int main(int argc, char **argv)
 {
-    if (fsl_engine_init(argc, argv, NULL, 800, 800, 0) != FSL_ERR_SUCCESS)
+    if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     render = fsl_render_get(); /* for delta time */
@@ -172,7 +173,7 @@ cleanup:
 
 ## Supported Platforms
 - Linux x86_64
-- Windows (broken right now)
+- Windows
 
 ## Dependencies (already bundled)
 
@@ -212,7 +213,7 @@ but make is more efficient, and recommended.
 
 >**NOTES:**
 >- for release build, run `make release`.
->- if build successful, you can copy/move the files in `fossil/` into your
+>- if build successful, you can copy/move the files in `fossil-engine-*` into your
    project's root.
 >- files:
 >    - `deps/`: required headers for development.
@@ -245,8 +246,6 @@ additional buildtool arguments:
 - `btdebug`: show debug info for buildtool
 
 **windows (using any C compiler):**
-
->**BIG NOTE:** windows not yet supported well
 
 clone and build:
 
