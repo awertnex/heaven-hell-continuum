@@ -185,8 +185,7 @@ chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget bud
  *  automatically called from @ref chunk_work_generate_func().
  */
 chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
-        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt,
-        hhc_chunk_receipt_item receipt_item);
+        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt);
 
 /**
  *  @brief make chunk mesh and upload to VRAM.
