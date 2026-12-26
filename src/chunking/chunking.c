@@ -604,10 +604,6 @@ hhc_chunk_neighbors chunk_neighbors_get_internal(hhc_chunk *chunk)
 
     cn.ch = chunk;
 
-#ifdef FSL_PLATFORM_WIN
-    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
-#endif /* FSL_PLATFORM_WIN */
-
     if (chunk_tab_coordinates.x < settings.chunk_buf_diameter - 1)
         cn.px = *(center + 1);
     if (chunk_tab_coordinates.x > 0)
@@ -637,10 +633,6 @@ hhc_chunk_neighbors_full chunk_neighbors_full_get_internal(hhc_chunk *chunk)
     p.x = chunk->cti % diameter;
     p.y = (chunk->cti / diameter) % diameter;
     p.z = chunk->cti / layer;
-
-#ifdef FSL_PLATFORM_WIN
-    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
-#endif /* FSL_PLATFORM_WIN */
 
     for (d.z = -1; d.z < 2; ++d.z)
     {
@@ -1962,10 +1954,6 @@ hhc_block_neighbors_full block_neighbors_full_get_internal(hhc_chunk_neighbors_f
     v3u32 pd = {0};
     v3u32 cpd = {0};
     u32 *p[3] = {0};
-
-#ifdef FSL_PLATFORM_WIN
-    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
-#endif /* FSL_PLATFORM_WIN */
 
 #if MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET
     if (x < 1 || x >= CHUNK_DIAMETER - 1 ||

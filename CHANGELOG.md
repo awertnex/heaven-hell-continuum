@@ -45,8 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them.
 
 #### security
-- chunk lighting sometimes dips to darkness for a frame when chunks are
-  modified.
 - sometimes chunks are missing meshes, you can place a block in them or break a
   block to produce the mesh.
 - SSAO is very laggy when geometry is near camera.
