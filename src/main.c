@@ -850,7 +850,7 @@ static void draw_everything(void)
         gui_graphs_draw();
     }
 
-    if (core.debug.chunk_gizmo)
+    if (core.debug.chunk_gizmo && !core.flag.paused)
         chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
 
     fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
