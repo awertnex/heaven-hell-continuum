@@ -464,7 +464,11 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
     /* ---- write buckets to chunk-scheduler -------------------------------- */
 
     for (i = 1; i < bucket_count; ++i)
+    {
         chunk_sched.bucket[i].pos = chunk_sched.bucket[i - 1].pos + chunk_sched.bucket[i - 1].len;
+        chunk_sched.bucket[i].push = chunk_sched.bucket[i].pos;
+        chunk_sched.bucket[i].pop = chunk_sched.bucket[i].pos;
+    }
 
     /* ---- write indices to chunk-order ------------------------------------ */
 
@@ -494,14 +498,6 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
         chunk_order.inv[index] = i;
     }
 #endif /* MODE_INTERNAL_SHUFFLE_CHUNK_ORDER_INDICES */
-
-    /* ---- restore chunk-scheduler bucket offsets -------------------------- */
-
-    for (i = 0; i < bucket_count; ++i)
-    {
-        chunk_sched.bucket[i].push = chunk_sched.bucket[i].pos;
-        chunk_sched.bucket[i].pop = chunk_sched.bucket[i].pos;
-    }
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             fsl_logger_stringf("Chunking Look-ups Built [render_distance: %u]", render_distance));
@@ -2301,20 +2297,76 @@ static void block_remove_internal(hhc_chunk_neighbors_full *cnf,
 static void block_chunk_neighbors_invalidate_internal(hhc_chunk_neighbors_full *cnf,
         i32 x, i32 y, i32 z)
 {
-    if (x == CHUNK_DIAMETER - 1 && cnf->ch[1][1][2] && cnf->ch[1][1][2]->block[z][y][0])
-        cnf->ch[1][1][2]->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (x == 0 && cnf->ch[1][1][0] && cnf->ch[1][1][0]->block[z][y][CHUNK_DIAMETER - 1])
-        cnf->ch[1][1][0]->flag |= FLAG_CHUNK_DIRTY_MESH;
+    v3u32 cd = {0}; /* chunk delta */
+    v3i32 bd = {0}; /* block delta */
+    v3u32 bdn = {0}; /* block delta neighbor */
+    v3u32 bm = {0}; /* block mirror */
+    u32 *p[3] = {0};
 
-    if (y == CHUNK_DIAMETER - 1 && cnf->ch[1][2][1] && cnf->ch[1][2][1]->block[z][0][x])
-        cnf->ch[1][2][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (y == 0 && cnf->ch[1][0][1] && cnf->ch[1][0][1]->block[z][CHUNK_DIAMETER - 1][x])
-        cnf->ch[1][0][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
+    for (bd.z = -1, bdn.z = z + bd.z; bd.z < 2; ++bd.z, ++bdn.z)
+    {
+        bm.z = CHUNK_DIAMETER - 1 - z;
+        if (bd.z < 0 && z == 0)
+        {
+            cd.z = 0;
+            p[2] = &bm.z;
+        }
+        else if (bd.z > 0 && z == CHUNK_DIAMETER - 1)
+        {
+            cd.z = 2;
+            p[2] = &bm.z;
+        }
+        else
+        {
+            cd.z = 1;
+            p[2] = &bdn.z;
+        }
 
-    if (z == CHUNK_DIAMETER - 1 && cnf->ch[2][1][1] && cnf->ch[2][1][1]->block[0][y][x])
-        cnf->ch[2][1][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (z == 0 && cnf->ch[0][1][1] && cnf->ch[0][1][1]->block[CHUNK_DIAMETER - 1][y][x])
-        cnf->ch[0][1][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
+        for (bd.y = -1, bdn.y = y + bd.y; bd.y < 2; ++bd.y, ++bdn.y)
+        {
+            bm.y = CHUNK_DIAMETER - 1 - y;
+            if (bd.y < 0 && y == 0)
+            {
+                cd.y = 0;
+                p[1] = &bm.y;
+            }
+            else if (bd.y > 0 && y == CHUNK_DIAMETER - 1)
+            {
+                cd.y = 2;
+                p[1] = &bm.y;
+            }
+            else
+            {
+                cd.y = 1;
+                p[1] = &bdn.y;
+            }
+
+        for (bd.x = -1, bdn.x = x + bd.x; bd.x < 2; ++bd.x, ++bdn.x)
+            {
+                bm.x = CHUNK_DIAMETER - 1 - x;
+                if (bd.x < 0 && x == 0)
+                {
+                    cd.x = 0;
+                    p[0] = &bm.x;
+                }
+                else if (bd.x > 0 && x == CHUNK_DIAMETER - 1)
+                {
+                    cd.x = 2;
+                    p[0] = &bm.x;
+                }
+                else
+                {
+                    cd.x = 1;
+                    p[0] = &bdn.x;
+                }
+
+                if (!cnf->ch[cd.z][cd.y][cd.x])
+                    continue;
+
+                cnf->ch[cd.z][cd.y][cd.x]->flag |= FLAG_CHUNK_DIRTY_MESH;
+            }
+        }
+    }
 }
 
 static void block_evaluate_internal(hhc_chunk_neighbors_full *cnf,

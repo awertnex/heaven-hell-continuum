@@ -62,7 +62,7 @@ u32 settings_init(void)
 
     settings.lerp_speed = SET_LERP_SPEED_DEFAULT;
 
-    settings_render_distance_set(7);
+    settings_render_distance_set(8);
     settings.reach_distance = PLAYER_REACH_DISTANCE_MAX;
     settings_mouse_sensitivity_set(0);
     settings.font_size = 20.0f;
