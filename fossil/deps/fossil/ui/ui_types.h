@@ -35,19 +35,14 @@ typedef struct fsl_glyph_render_data        fsl_glyph_render_data;
 typedef struct fsl_ui_event                 fsl_ui_event;
 typedef struct fsl_ui_element               fsl_ui_element;
 typedef struct fsl_ui_event_callback        fsl_ui_event_callback;
-typedef struct fsl_ui_draw_callback         fsl_ui_draw_callback;
 typedef struct fsl_ui_bake_notify_callback  fsl_ui_bake_notify_callback;
+typedef struct fsl_ui_bake_callback         fsl_ui_bake_callback;
+typedef struct fsl_ui_draw_callback         fsl_ui_draw_callback;
 
 /**
  *  @brief callback invoked when a UI element event triggers. (e.g., mouse-click)
  */
 typedef void (*fsl_ui_event_func)(fsl_ui_event event, void *data);
-
-/**
- *  @brief callback invoked when drawing an element, for elements that support
- *  draw callback attachments.
- */
-typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
 
 /**
  *  @brief callback invoked when drawing an element to send a bake notification
@@ -57,17 +52,23 @@ typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
  */
 typedef b8 (*fsl_ui_bake_notify_func)(fsl_ui_element *element, void *data);
 
+/**
+ *  @brief callback invoked when baking an element to perform custom baking on
+ *  top of default baking.
+ */
+typedef void (*fsl_ui_bake_func)(fsl_ui_element *element, void *data);
+
+/**
+ *  @brief callback invoked when drawing an element, for elements that support
+ *  draw callback attachments.
+ */
+typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
+
 struct fsl_ui_event_callback
 {
     fsl_ui_event_func func;
     void *data;             /* data to pass into `func` */
 }; /* fsl_ui_event_callback */
-
-struct fsl_ui_draw_callback
-{
-    fsl_ui_draw_func func;
-    void *data;             /* data to pass into `func` */
-}; /* fsl_ui_draw_callback */
 
 struct fsl_ui_bake_notify_callback
 {
@@ -75,6 +76,18 @@ struct fsl_ui_bake_notify_callback
     void *data;             /* data to pass into `func` */
     b8 override;            /* enable/disable invoking default bake-notify function */
 }; /* fsl_ui_bake_notify_callback */
+
+struct fsl_ui_bake_callback
+{
+    fsl_ui_bake_func func;
+    void *data;             /* data to pass into `post_func` */
+}; /* fsl_ui_bake_callback */
+
+struct fsl_ui_draw_callback
+{
+    fsl_ui_draw_func func;
+    void *data;             /* data to pass into `func` */
+}; /* fsl_ui_draw_callback */
 
 /**
  *  @brief finalized transforms from @ref fsl_ui_transform, ready for rendering.
@@ -142,7 +155,17 @@ struct fsl_ui_transform
      *  == 0: center/center is at `pos`.
      *  >= 1: right-side/bottom is at `pos`.
      */
-    v2i32 align;
+    v2f32 align;
+
+    /**
+     *  @brief like `align`, but in respect to parent's dimensions, if no
+     *  parent, render size is used.
+     *
+     *  <= -1: `pos` is at parent's left-side/top.
+     *  == 0: `pos` is at parent's center.
+     *  >= 1: `pos` is at parent's right-side/bottom.
+     */
+    v2f32 justify;
 
     v2f32 pos_local;        /* baked local position, in pixels */
 

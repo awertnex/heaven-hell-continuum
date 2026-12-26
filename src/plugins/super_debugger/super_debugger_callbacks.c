@@ -182,3 +182,17 @@ void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, v
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
             fsl_logger_stringf("Chunk Renderer Version Set to: %u", core.debug.chunk_draw_version));
 }
+
+b8 super_debugger_bake_notify_func(fsl_ui_element *element, void *data)
+{
+    if (data && *(u64*)data != settings.gen.gui_scale)
+        return TRUE;
+    return FALSE;
+}
+
+void super_debugger_pre_bake_func(fsl_ui_element *element, void *data)
+{
+    if (data)
+        *(u64*)data = settings.gen.gui_scale;
+    fsl_ui_element_scale_set(element, settings.gui_scale, settings.gui_scale);
+}

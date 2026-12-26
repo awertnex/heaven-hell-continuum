@@ -43,10 +43,13 @@ void gui_graphs_init(void)
     container_size.y = GRAPH_HEIGHT * GRAPH_COUNT + GRAPH_GAP * (GRAPH_COUNT - 1);
 
     fsl_ui_element_init(&container, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_position_set(&container, render->size.x, 0, 0, 0, -GRAPH_GAP, GRAPH_GAP);
+    fsl_ui_element_position_set(&container, 0, 0, 0, 0, -GRAPH_GAP, GRAPH_GAP);
     fsl_ui_element_size_set(&container, 0, 0, container_size.x, container_size.y);
-    fsl_ui_element_alignment_set(&container, 1, -1);
-    fsl_ui_element_bake_notify_callback_set(&container, gui_bake_notify_func, &container_gen, FALSE);
+    fsl_ui_element_alignment_set(&container, 1.0f, 0.0f);
+    fsl_ui_element_justification_set(&container, 1.0f, 0.0f);
+    fsl_ui_element_bake_notify_callback_set(&container,
+            gui_bake_notify_func, &container_gen, FALSE);
+    fsl_ui_element_pre_bake_callback_set(&container, gui_pre_bake_func, &container_gen);
 
     for (; i < GRAPH_COUNT; ++i)
     {
@@ -54,10 +57,11 @@ void gui_graphs_init(void)
         fsl_ui_element_flags_add(&rectangle[i], FSL_FLAG_UI_EXPAND_X);
         fsl_ui_element_position_set(&rectangle[i], 0, 0, 0, 0, 0, GRAPH_GAP * i);
         fsl_ui_element_size_set(&rectangle[i], 0, 0, 0, GRAPH_HEIGHT);
-        fsl_ui_element_alignment_set(&rectangle[i], -1, -1 - (i * 2));
+        fsl_ui_element_alignment_set(&rectangle[i], 0.0f, -(f32)i);
         fsl_ui_element_tint_hex_set(&rectangle[i], GRAPH_PANEL_TINT);
         fsl_ui_element_bake_notify_callback_set(&rectangle[i], gui_bake_notify_func,
                 &rectangle_gen[i], FALSE);
+        fsl_ui_element_pre_bake_callback_set(&rectangle[i], gui_pre_bake_func, &rectangle_gen[i]);
         fsl_ui_element_attach(&container, &rectangle[i]);
 
         fsl_ui_element_init(&graph[i], FSL_UI_ELEMENT_TYPE_GRAPH);
@@ -65,6 +69,7 @@ void gui_graphs_init(void)
         fsl_ui_element_graph_init(&graph[i], GRAPH_BUF_LEN, GRAPH_REFRESH_RATE);
         fsl_ui_element_bake_notify_callback_set(&graph[i], gui_bake_notify_func,
                 &graph_gen[i], FALSE);
+        fsl_ui_element_pre_bake_callback_set(&graph[i], gui_pre_bake_func, &graph_gen[i]);
         fsl_ui_element_attach(&rectangle[i], &graph[i]);
     }
 
@@ -83,8 +88,6 @@ void gui_graphs_bake(void)
     if (!graphs_initialized)
         return;
 
-    fsl_ui_element_position_set(&container, render->size.x, 0, 0, 0, -GRAPH_GAP, GRAPH_GAP);
-
     fsl_ui_element_graph_range_set(&graph[GRAPH_CHUNK_SCHEDULER_COUNT],
             0.0f, (f32)chunk_order.chunks_max);
     fsl_ui_element_graph_range_set(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY],
@@ -100,8 +103,6 @@ void gui_graphs_draw(void)
 
     if (!graphs_initialized)
         return;
-
-    fsl_ui_element_position_set(&container, render->size.x, 0, 0, 0, -GRAPH_GAP, GRAPH_GAP);
 
     fsl_ui_element_graph_push(&graph[GRAPH_FPS], 1.0f / render->time_delta_f);
     fsl_ui_element_graph_push(&graph[GRAPH_CHUNK_SCHEDULER_COUNT], chunk_sched.count);

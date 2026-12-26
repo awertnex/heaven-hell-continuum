@@ -59,11 +59,6 @@ u32 chunk_debug_tools_init(fsl_len chunk_count);
 void chunk_debug_tools_free(void);
 
 /**
- *  @brief update chunk gizmo UI elements.
- */
-void chunk_debug_chunk_gizmo_ui_update(void);
-
-/**
  *  @brief draw chunk gizmo.
  *
  *  @param gizmo if `NULL`, internal gizmo is drawn.
