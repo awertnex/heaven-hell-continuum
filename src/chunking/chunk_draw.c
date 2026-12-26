@@ -32,12 +32,8 @@ u32 chunk_draw_init_internal(void)
     if (fsl_mem_arena_init(&memory_arena_chunk_draw_internal,
                 "chunk_draw_init_internal().memory_arena_chunk_draw_internal") != FSL_ERR_SUCCESS ||
 
-            fsl_mem_arena_push(&memory_arena_chunk_draw_internal, &chunk_draw.handle,
-                chunk_order.chunks_max * sizeof(hhc_chunk_mesh),
-                "chunk_draw_init_internal().chunk_draw.handle") != FSL_ERR_SUCCESS ||
-
             fsl_mem_arena_push(&memory_arena_chunk_draw_internal, &handle_draw_command,
-                chunk_order.chunks_max * sizeof(hhc_draw_arrays_indirect_command),
+                chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(hhc_draw_arrays_indirect_command),
                 "chunk_draw_init_internal().handle_draw_command") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 

@@ -536,10 +536,8 @@ static u32 world_update_func(void)
             render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
 
     if (MODE_INTERNAL_LOAD_CHUNKS)
-        world_core.chunks_mandatory += chunking_update(world_curr.player->state.ch,
-                &world_curr.player->state.ch_delta,
-                world_curr.player->hit,
-                CHUNK_WORK_BUDGET_DEFAULT);
+        chunking_update(world_curr.player->state.ch, &world_curr.player->state.ch_delta,
+                world_curr.player->hit, CHUNK_WORK_BUDGET_DEFAULT);
     player_target_update(world_curr.player);
 
     fsl_projection_perspective_update(world_curr.player->camera_hud,
