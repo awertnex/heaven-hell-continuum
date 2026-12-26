@@ -67,6 +67,7 @@ u32 player_init(hhc_player *p, const str *name)
             PLAYER_DRAG_FLY_NATURAL, PLAYER_DRAG_FLY_NATURAL, PLAYER_DRAG_FLY_NATURAL, 0.0);
 
     p->camera_distance = SET_CAMERA_DISTANCE_MAX;
+    p->state.health = 100.0f;
     p->state.camera_mode = PLAYER_CAMERA_MODE_1ST_PERSON;
 
     p->state.hotbar_slots[0].id = BLOCK_GRASS;

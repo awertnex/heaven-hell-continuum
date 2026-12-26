@@ -379,6 +379,7 @@ u32 chunking_init(v3i32 *player_chunk_delta);
 u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit,
         chunk_work_budget budget);
 
+void chunking_unload(void);
 void chunking_free(void);
 
 /**

@@ -927,7 +927,6 @@ int main(int argc, char **argv)
     glfwSetScrollCallback(render->window, callback_scroll);
     callback_scroll(render->window, 0.0f, 0.0f);
 
-    player_init(&player, "Lily");
     input_init();
     bind_shader_uniforms();
 
