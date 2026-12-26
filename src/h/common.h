@@ -49,7 +49,6 @@
 #define GAME_DIR_NAME_ASSETS        "assets/"
 #define GAME_DIR_NAME_AUDIO         "assets/audio/"
 #define GAME_DIR_NAME_FONTS         "assets/fonts/"
-#define GAME_DIR_NAME_LOOKUPS       "assets/lookups/"
 #define GAME_DIR_NAME_MODELS        "assets/models/"
 #define GAME_DIR_NAME_SHADERS       "assets/shaders/"
 #define GAME_DIR_NAME_TEXTURES      "assets/textures/"
@@ -72,9 +71,6 @@
 
 #define GAME_FILE_NAME_SETTINGS         "settings.conf"
 #define GAME_FILE_NAME_WORLD_STATE      "world_state.bin"
-#define GAME_FILE_NAME_LOOKUP_CHUNKS_MAX "chunks_max.lut"
-#define GAME_FILE_NAME_LOOKUP_CHUNK_ORDER "chunk_order.lut"
-#define GAME_FILE_NAME_LOOKUP_CHUNK_BUCKET "chunk_bucket.lut"
 
 /* ---- name formats -------------------------------------------------------- */
 
