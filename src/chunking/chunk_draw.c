@@ -37,9 +37,6 @@ u32 chunk_draw_init_internal(void)
                 "chunk_draw_init_internal().handle_draw_command") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
-    chunk_draw.p = fsl_mem_handle_get(chunk_draw.handle);
-    chunk_draw.len = chunk_order.chunks_max;
-
     draw_command = fsl_mem_handle_get(handle_draw_command);
 
     *GAME_ERR = FSL_ERR_SUCCESS;

@@ -400,6 +400,8 @@ static u32 world_load_func(void)
     if (core.flag.world_loaded)
         goto cleanup;
 
+    player_init(world_curr.player, "Lily");
+
     if (player_state_deserialize(&world_curr) != FSL_ERR_SUCCESS)
     {
         world_curr.player->state.time_world_enter = fsl_time_raw_msec_get();
@@ -570,6 +572,7 @@ static u32 world_exit_func(void)
     core.debug.chunk_gizmo_legend = FALSE;
     core.debug.chunk_scheduler_visualizer = FALSE;
     terrain_free_func();
+    chunking_unload();
 
     gui_request_menu_open(MENU_ID_TITLE, TRUE);
     world_curr.status = STATUS_WORLD_IDLE;
