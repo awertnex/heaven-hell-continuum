@@ -850,7 +850,7 @@ static void draw_everything(void)
         gui_graphs_draw();
     }
 
-    if (core.debug.chunk_gizmo && !core.flag.paused)
+    if (core.debug.chunk_gizmo)
         chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
 
     fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
@@ -945,7 +945,6 @@ int main(int argc, char **argv)
 
         fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world_curr.name);
         fsl_framerate_limit(settings.target_fps, render->time);
-        settings_update();
     }
 
 cleanup:

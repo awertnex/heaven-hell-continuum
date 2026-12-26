@@ -27,12 +27,6 @@ typedef struct hhc_setting_handle
 
 typedef struct hhc_settings
 {
-    struct /* flag */
-    {
-        b8 render_distance_dirty;
-        b8 gui_scale_dirty;
-    } flag;
-
     struct /* gen */
     {
         u64 render_distance;
@@ -78,14 +72,6 @@ extern hhc_settings settings;
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 settings_init(void);
-
-/**
- *  @brief update settings flags.
- *
- *  @remark place at the end of a render loop so everything can consume the flag
- *  before it's turned off.
- */
-void settings_update(void);
 
 void settings_gui_scale_set(u32 scale);
 void settings_gui_scale_advance(void);

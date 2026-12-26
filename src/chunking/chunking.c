@@ -47,6 +47,19 @@ hhc_chunk_order chunk_order = {0};
 hhc_chunk_scheduler chunk_sched = {0};
 static hhc_terrain_shaper_context *chunk_shaper = NULL;
 
+/**
+ *  @internal
+ */
+static struct /* chunk_core */
+{
+    struct /* gen */
+    {
+        u64 render_distance;
+    } gen;
+
+    u32 render_distance;
+} chunk_core = {0};
+
 static chunk_work_func (*chunk_work_func_internal[STATUS_CHUNK_COUNT])(hhc_chunk *chunk,
         chunk_work_budget budget, hhc_chunk_receipt *receipt) =
 {
@@ -72,7 +85,7 @@ static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *da
 /**
  *  @internal
  */
-static u32 chunking_render_distance_update(u32 render_distance);
+static u32 chunking_render_distance_set(u32 render_distance);
 
 /**
  *  @brief initialize @ref chunk_order.len.
@@ -112,7 +125,7 @@ static void chunk_buf_pop_internal(hhc_chunk *chunk);
 /**
  *  @internal
  */
-static void chunk_buf_dump_internal(void);
+static void chunk_buf_dump_internal(b8 hard);
 
 /**
  *  @internal
@@ -167,6 +180,11 @@ static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk);
  *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
  */
 static chunk_work_cost chunk_scheduler_pop_internal(hhc_chunk *chunk);
+
+/*
+ *  @internal
+ */
+static void chunk_scheduler_dump_internal(b8 hard);
 
 /**
  *  @brief get block faces based on neighboring blocks.
@@ -269,6 +287,10 @@ u32 chunking_init(v3i32 *player_chunk_delta)
         goto cleanup;
 
     if (
+            fsl_mem_arena_push(&memory_arena_chunking_internal, &chunk_draw.handle,
+                chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(hhc_chunk_mesh),
+                "chunk_draw_init_internal().chunk_draw.handle") != FSL_ERR_SUCCESS ||
+
             fsl_mem_arena_push(&memory_arena_chunking_internal, &chunk_sched.handle_p,
                 chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(hhc_chunk*),
                 "chunking_init().chunk_sched.handle_p") != FSL_ERR_SUCCESS ||
@@ -300,7 +322,7 @@ u32 chunking_init(v3i32 *player_chunk_delta)
     if (chunk_debug_tools_init(chunk_order.len[SET_RENDER_DISTANCE_MAX]) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (chunking_lookups_build_internal(settings.render_distance) != FSL_ERR_SUCCESS)
+    if (chunking_render_distance_set(settings.render_distance) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     core.flag.chunks_initialized = TRUE;
@@ -320,6 +342,7 @@ static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *da
 {
     (void)x;
     (void)data;
+    chunk_draw.p = fsl_mem_handle_get(chunk_draw.handle);
     chunk_sched.p = fsl_mem_handle_get(chunk_sched.handle_p);
     chunk_sched.bucket = fsl_mem_handle_get(chunk_sched.handle_bucket);
     chunk_order.p = fsl_mem_handle_get(chunk_order.handle_p);
@@ -328,12 +351,16 @@ static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *da
     chunk_buf.p = fsl_mem_handle_get(chunk_buf.handle);
 }
 
-static u32 chunking_render_distance_update(u32 render_distance)
+static u32 chunking_render_distance_set(u32 render_distance)
 {
-    chunk_buf_dump_internal();
-    chunk_order.chunks_max = chunk_order.len[render_distance];
     if (chunking_lookups_build_internal(render_distance) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
+
+    chunk_core.gen.render_distance = settings.gen.render_distance;
+    chunk_core.render_distance = render_distance;
+    chunk_order.chunks_max = chunk_order.len[render_distance];
+    chunk_sched.buckets_max = chunk_sphere_radius_get_internal(render_distance);
+    chunk_draw.len = chunk_order.chunks_max;
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -378,7 +405,6 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 {
     void *mem = NULL;
     u64 mem_cap = 0;
-    hhc_chunk_bucket nobucket = {0};
     u32 bucket_count = chunk_sphere_radius_get_internal(render_distance);
     u32 *distance_buf = NULL;
     u32 distance_cache = 0;
@@ -389,12 +415,7 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
     u32 diameter = radius * 2 + 1;
     u32 layer = diameter * diameter;
     u32 volume = diameter * diameter * diameter;
-    v3u32 center =
-    {
-        radius,
-        radius,
-        radius
-    };
+    v3u32 center = {0};
     v3u32 pos = {0};
     u32 i = 0;
     u32 index = 0;
@@ -430,9 +451,12 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
             "Building Chunking Look-ups..");
 
-    for (i = 0; i < bucket_count; ++i)
-        chunk_sched.bucket[i] = nobucket;
+    chunk_scheduler_dump_internal(TRUE);
+    chunk_buf_dump_internal(TRUE);
 
+    center.x = radius;
+    center.y = radius;
+    center.z = radius;
     for (pos.z = 0; pos.z < diameter; ++pos.z)
     {
         for (pos.y = 0; pos.y < diameter; ++pos.y)
@@ -482,11 +506,6 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
     fsl_mem_unmap(&mem, mem_cap, "chunking_lookups_build_internal().mem");
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
-
-cleanup:
-
-    fsl_mem_unmap(&mem, mem_cap, "chunking_lookups_build_internal().mem");
-    return *GAME_ERR;
 }
 
 u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit,
@@ -500,13 +519,14 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit
                     world_curr.path), TRUE) != FSL_ERR_SUCCESS)
         return result;
 
-    if (settings.flag.render_distance_dirty &&
-            chunking_render_distance_update(settings.render_distance) != FSL_ERR_SUCCESS)
+    if (chunk_core.gen.render_distance != settings.gen.render_distance &&
+            chunking_render_distance_set(settings.render_distance) != FSL_ERR_SUCCESS)
         return result;
 
     chunk_tab.index = chunk_index_get(player_chunk, hit.pos);
-    chunk_work_receipt_print(&chunk_tab.p[settings.chunk_tab_center]->receipt,
-            &chunk_tab.receipt_center);
+    if (chunk_tab.p[settings.chunk_tab_center])
+        chunk_work_receipt_print(&chunk_tab.p[settings.chunk_tab_center]->receipt,
+                &chunk_tab.receipt_center);
 
     chunk_delta.x = player_chunk.x - player_chunk_delta->x;
     chunk_delta.y = player_chunk.y - player_chunk_delta->y;
@@ -514,12 +534,11 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit
 
     if (!chunk_delta.x && !chunk_delta.y && !chunk_delta.z)
     {
-        result += chunk_scheduler_update_internal(budget);
+        result = chunk_scheduler_update_internal(budget);
         chunk_debug_chunk_gizmo_bake(FALSE);
-        return result;
     }
 
-    render_distance = chunk_sphere_radius_get_internal(settings.render_distance);
+    render_distance = chunk_sphere_radius_get_internal(chunk_core.render_distance);
 
     if (fsl_len_squared_v3i32(chunk_delta) < render_distance)
     {
@@ -527,7 +546,7 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit
     }
     else
     {
-        chunk_buf_dump_internal();
+        chunk_buf_dump_internal(FALSE);
         *player_chunk_delta = player_chunk;
     }
 
@@ -1465,6 +1484,7 @@ static void chunk_buf_pop_internal(hhc_chunk *chunk)
 
     chunk_draw_pop_internal(chunk);
     chunk->flag = 0;
+    chunk->status = 0;
     chunk_debug_chunk_gizmo_write(chunk);
 
     if (chunk_buf.cursor > index_popped)
@@ -1472,11 +1492,11 @@ static void chunk_buf_pop_internal(hhc_chunk *chunk)
     chunk_tab.p[chunk->cti] = NULL;
 }
 
-static void chunk_buf_dump_internal(void)
+static void chunk_buf_dump_internal(b8 hard)
 {
     hhc_chunk *chunk = NULL;
     u32 i = 0;
-    u32 end = chunk_order.chunks_max;
+    u32 end = chunk_order.len[chunk_core.render_distance];
 
     if (!chunk_tab.p)
         return;
@@ -1486,10 +1506,15 @@ static void chunk_buf_dump_internal(void)
         chunk = chunk_tab.p[chunk_order.p[i]];
         if (chunk)
         {
-            chunk->flag = 0;
-            chunk->status = 0;
-            chunk_debug_chunk_gizmo_write(chunk);
-            chunk_tab.p[chunk_order.p[i]] = NULL;
+            if (hard)
+                chunk_buf_pop_internal(chunk);
+            else
+            {
+                chunk->flag = 0;
+                chunk->status = 0;
+                chunk_debug_chunk_gizmo_write(chunk);
+                chunk_tab.p[chunk_order.p[i]] = NULL;
+            }
         }
     }
 
@@ -1820,6 +1845,33 @@ static chunk_work_cost chunk_scheduler_pop_internal(hhc_chunk *chunk)
     if (bucket->pop >= bucket_end)
         bucket->pop = bucket->pos;
     return CHUNK_WORK_COST_POP;
+}
+
+static void chunk_scheduler_dump_internal(b8 hard)
+{
+    u32 i = 0;
+    hhc_chunk *chunk = NULL;
+    hhc_chunk_bucket *bucket = NULL;
+    hhc_chunk_bucket nobucket = {0};
+    u32 bucket_end = 0;
+
+    for (i = 0; i < chunk_sched.buckets_max && chunk_sched.count; ++i)
+    {
+        bucket = &chunk_sched.bucket[i];
+
+        if (bucket->count)
+        {
+            bucket_end = bucket->pos + bucket->len;
+            do
+            {
+                if (chunk_sched.p[bucket->pop])
+                    chunk_scheduler_pop_internal(chunk_sched.p[bucket->pop]);
+            } while (bucket->pop != bucket->push && bucket->count);
+        }
+
+        if (hard)
+            *bucket = nobucket;
+    }
 }
 
 /* ---- section: implementation: block -------------------------------------- */

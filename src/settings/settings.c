@@ -91,16 +91,8 @@ cleanup:
     return *GAME_ERR;
 }
 
-void settings_update(void)
-{
-    settings.flag.render_distance_dirty = FALSE;
-    settings.flag.gui_scale_dirty = FALSE;
-}
-
 void settings_gui_scale_set(u32 scale)
 {
-    settings.flag.gui_scale_dirty = TRUE;
-
     if (scale == SET_GUI_SCALE_0)
         scale = SET_GUI_SCALE_DEFAULT;
 
@@ -132,8 +124,6 @@ void settings_render_distance_set(u32 distance)
     u32 diameter = 0;
     u32 layer = 0;
     u32 volume = 0;
-
-    settings.flag.render_distance_dirty = TRUE;
 
     if (distance == 0)
         distance = SET_RENDER_DISTANCE_DEFAULT;
