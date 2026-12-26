@@ -121,15 +121,6 @@ typedef struct hhc_chunk_bucket
 } hhc_chunk_bucket;
 
 /**
- *  @brief chunk_bucket look-up file format struct.
- */
-typedef struct hhc_chunk_bucket_format
-{
-    u32 pos;    /* start position of bucket into @ref chunk_order.p */
-    u32 len;    /* total number of slots in bucket */
-} hhc_chunk_bucket_format;
-
-/**
  *  @brief schedule of chunks to be processed.
  */
 typedef struct hhc_chunk_scheduler

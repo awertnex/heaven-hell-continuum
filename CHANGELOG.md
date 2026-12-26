@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### removed
 - remove skybox debug info. (<F3>)
+- remove look-ups entirely, building them is fast enough to not require saving
+  them.
 
 #### security
 - chunk lighting sometimes dips to darkness for a frame when chunks are

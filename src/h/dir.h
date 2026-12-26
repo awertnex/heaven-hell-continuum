@@ -11,7 +11,6 @@ enum dir_root_index
     DIR_ASSETS,
     DIR_AUDIO,
     DIR_FONTS,
-    DIR_LOOKUPS,
     DIR_MODELS,
     DIR_SHADERS,
     DIR_TEXTURES,

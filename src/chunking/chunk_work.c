@@ -18,6 +18,7 @@ static str str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] =
     "Export",
 
     "Visits",
+    "Services",
     "Subtotal",
     "Priority",
     "Total"
@@ -69,6 +70,9 @@ void chunk_work_receipt_print(const hhc_chunk_receipt *src, hhc_chunk_receipt_pr
     receipt_item_value_len[CHUNK_RECEIPT_ITEM_VISITS] =
         snprintf(dst->cost[CHUNK_RECEIPT_ITEM_VISITS], FSL_ID_CAP,
             "%s", fsl_big_num_separator_i64(src->cost[CHUNK_RECEIPT_ITEM_VISITS]));
+    receipt_item_value_len[CHUNK_RECEIPT_ITEM_SERVICES] =
+        snprintf(dst->cost[CHUNK_RECEIPT_ITEM_SERVICES], FSL_ID_CAP,
+            "%s", fsl_big_num_separator_i64(src->cost[CHUNK_RECEIPT_ITEM_SERVICES]));
 
     for (i = 0; i < CHUNK_RECEIPT_ITEM_COUNT; ++i)
     {
@@ -141,6 +145,9 @@ static void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *recei
 
             "%s\n"
             "%s\n"
+            "%s\n\n"
+
+            "%s\n"
             "%s\n"
             "%s\n\n"
 
@@ -155,6 +162,8 @@ static void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *recei
             str_items[CHUNK_RECEIPT_ITEM_EXPORT],
             str_separator[1],
             str_items[CHUNK_RECEIPT_ITEM_VISITS],
+            str_items[CHUNK_RECEIPT_ITEM_SERVICES],
+            str_separator[1],
             str_items[CHUNK_RECEIPT_ITEM_SUBTOTAL],
             str_items[CHUNK_RECEIPT_ITEM_PRIORITY],
             str_separator[1],
