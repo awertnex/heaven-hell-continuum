@@ -1,144 +1,138 @@
 #ifndef HHC_PLAYER_H
 #define HHC_PLAYER_H
 
-#include "deps/fossil/common/limits.h"
-
 #include "deps/fossil/assets/mesh/mesh.h"
-#include "deps/fossil/math/trigonometry.h"
 #include "deps/fossil/math/vector.h"
 #include "deps/fossil/physics/collision.h"
 #include "deps/fossil/physics/physics_types.h"
 
 #include "raycast.h"
-#include "container.h"
 #include "serialization/file_format_player_state.h"
 
-#define PLAYER_REACH_DISTANCE_MAX   5.0
+#define PLAYER_REACH_DISTANCE_MAX		5.0
 
-#define PLAYER_EYE_HEIGHT           1.55
-#define PLAYER_JUMP_HEIGHT          1.5
-#define PLAYER_ACCELERATION_SNEAK   0.6
-#define PLAYER_ACCELERATION_WALK    1.4
-#define PLAYER_ACCELERATION_SPRINT  2.2
-#define PLAYER_ACCELERATION_FLY     5.0
-#define PLAYER_ACCELERATION_FLY_FAST 16.0
-#define PLAYER_ACCELERATION_MAX     20.0
-#define PLAYER_DRAG_DEFAULT         40.0
-#define PLAYER_DRAG_FLY_NATURAL     5.0
-#define PLAYER_DRAG_FLYING          20.0
-#define PLAYER_DRAG_FLYING_V        30.0
-#define PLAYER_FRICTION_DEFAULT     0.0
-#define PLAYER_COLLISION_DAMAGE_THRESHOLD 15.0
-#define PLAYER_DEATH_STRING_CAP     128
+#define PLAYER_EYE_HEIGHT			1.55
+#define PLAYER_JUMP_HEIGHT			1.5
+#define PLAYER_ACCELERATION_SNEAK		0.6
+#define PLAYER_ACCELERATION_WALK		1.4
+#define PLAYER_ACCELERATION_SPRINT		2.2
+#define PLAYER_ACCELERATION_FLY			5.0
+#define PLAYER_ACCELERATION_FLY_FAST		16.0
+#define PLAYER_ACCELERATION_MAX			20.0
+#define PLAYER_DRAG_DEFAULT			40.0
+#define PLAYER_DRAG_FLY_NATURAL			5.0
+#define PLAYER_DRAG_FLYING			20.0
+#define PLAYER_DRAG_FLYING_V			30.0
+#define PLAYER_FRICTION_DEFAULT			0.0
+#define PLAYER_COLLISION_DAMAGE_THRESHOLD	15.0
+#define PLAYER_DEATH_STRING_CAP			64
 
 /* ---- strings: death ------------------------------------------------------ */
 
-#define DEATH_STRING_COLLISION_WALL_0           "died by headbutting a wall"
-#define DEATH_STRING_COLLISION_WALL_1           "rammed a wall at high speed"
-#define DEATH_STRING_COLLISION_WALL_2           "splat on a wall"
-#define DEATH_STRING_COLLISION_WALL_COUNT       3
+#define DEATH_STRING_COLLISION_WALL_0		"died by headbutting a wall"
+#define DEATH_STRING_COLLISION_WALL_1		"rammed a wall at high speed"
+#define DEATH_STRING_COLLISION_WALL_2		"splat on a wall"
+#define DEATH_STRING_COLLISION_WALL_COUNT	3
 
-#define DEATH_STRING_COLLISION_FLOOR_0          "jumped off a cliff"
-#define DEATH_STRING_COLLISION_FLOOR_1          "fell to their death"
-#define DEATH_STRING_COLLISION_FLOOR_2          "splat on the ground"
-#define DEATH_STRING_COLLISION_FLOOR_COUNT      3
+#define DEATH_STRING_COLLISION_FLOOR_0		"jumped off a cliff"
+#define DEATH_STRING_COLLISION_FLOOR_1		"fell to their death"
+#define DEATH_STRING_COLLISION_FLOOR_2		"splat on the ground"
+#define DEATH_STRING_COLLISION_FLOOR_COUNT	3
 
-#define DEATH_STRING_COLLISION_CEILING_0        "cracked their skull at a ceiling"
-#define DEATH_STRING_COLLISION_CEILING_1        "flew into a ceiling"
-#define DEATH_STRING_COLLISION_CEILING_2        "splat on a ceiling"
-#define DEATH_STRING_COLLISION_CEILING_COUNT    3
+#define DEATH_STRING_COLLISION_CEILING_0	"cracked their skull at a ceiling"
+#define DEATH_STRING_COLLISION_CEILING_1	"flew into a ceiling"
+#define DEATH_STRING_COLLISION_CEILING_2	"splat on a ceiling"
+#define DEATH_STRING_COLLISION_CEILING_COUNT	3
 
-enum player_flag
-{
-    FLAG_PLAYER_CAN_JUMP =          1 << 0,
-    FLAG_PLAYER_SNEAKING =          1 << 1,
-    FLAG_PLAYER_SPRINTING =         1 << 2,
-    FLAG_PLAYER_FLYING =            1 << 3,
-    FLAG_PLAYER_SWIMMING =          1 << 4,
-    FLAG_PLAYER_HUNGRY =            1 << 5,
-    FLAG_PLAYER_DEAD =              1 << 6,
-    FLAG_PLAYER_ZOOMER =            1 << 7,
-    FLAG_PLAYER_CINEMATIC_MOTION =  1 << 8,
-    FLAG_PLAYER_FLASHLIGHT =        1 << 9,
+enum player_flag {
+	FLAG_PLAYER_CAN_JUMP =		1 << 0,
+	FLAG_PLAYER_SNEAKING =		1 << 1,
+	FLAG_PLAYER_SPRINTING =		1 << 2,
+	FLAG_PLAYER_FLYING =		1 << 3,
+	FLAG_PLAYER_SWIMMING =		1 << 4,
+	FLAG_PLAYER_HUNGRY =		1 << 5,
+	FLAG_PLAYER_DEAD =		1 << 6,
+	FLAG_PLAYER_ZOOMER =		1 << 7,
+	FLAG_PLAYER_CINEMATIC_MOTION =	1 << 8,
+	FLAG_PLAYER_FLASHLIGHT =	1 << 9,
 
-    FLAG_PLAYER_OVERFLOW_X =        1 << 10,
-    FLAG_PLAYER_OVERFLOW_Y =        1 << 11,
-    FLAG_PLAYER_OVERFLOW_Z =        1 << 12,
+	FLAG_PLAYER_OVERFLOW_X =	1 << 10,
+	FLAG_PLAYER_OVERFLOW_Y =	1 << 11,
+	FLAG_PLAYER_OVERFLOW_Z =	1 << 12,
 
-    /**
-     *  @brief positive overflow direction flags.
-     *
-     *  @remark default is 0 for negative overflow (underflow).
-     */
-    FLAG_PLAYER_OVERFLOW_PX =       1 << 13,
-    FLAG_PLAYER_OVERFLOW_PY =       1 << 14,
-    FLAG_PLAYER_OVERFLOW_PZ =       1 << 15
+	/**
+	 *  @brief positive overflow direction flags.
+	 *
+	 *  @remark default is 0 for negative overflow (underflow).
+	 */
+	FLAG_PLAYER_OVERFLOW_PX =	1 << 13,
+	FLAG_PLAYER_OVERFLOW_PY =	1 << 14,
+	FLAG_PLAYER_OVERFLOW_PZ =	1 << 15
 }; /* player_flag */
 
-enum player_camera_mode
-{
-    PLAYER_CAMERA_MODE_1ST_PERSON,
-    PLAYER_CAMERA_MODE_3RD_PERSON,
-    PLAYER_CAMERA_MODE_3RD_PERSON_FRONT,
-    PLAYER_CAMERA_MODE_STALKER,
-    PLAYER_CAMERA_MODE_SPECTATOR,
-    PLAYER_CAMERA_MODE_COUNT
+enum player_camera_mode {
+	PLAYER_CAMERA_MODE_1ST_PERSON,
+	PLAYER_CAMERA_MODE_3RD_PERSON,
+	PLAYER_CAMERA_MODE_3RD_PERSON_FRONT,
+	PLAYER_CAMERA_MODE_STALKER,
+	PLAYER_CAMERA_MODE_SPECTATOR,
+	PLAYER_CAMERA_MODE_COUNT
 }; /* player_camera_mode */
 
-enum player_death_reason
-{
-    PLAYER_DEATH_REASON_NONE,
-    PLAYER_DEATH_REASON_COLLISION_WALL,
-    PLAYER_DEATH_REASON_COLLISION_FLOOR,
-    PLAYER_DEATH_REASON_COLLISION_CEILING,
-    PLAYER_DEATH_REASON_COUNT
+enum player_death_reason {
+	PLAYER_DEATH_REASON_NONE,
+	PLAYER_DEATH_REASON_COLLISION_WALL,
+	PLAYER_DEATH_REASON_COLLISION_FLOOR,
+	PLAYER_DEATH_REASON_COLLISION_CEILING,
+	PLAYER_DEATH_REASON_COUNT
 }; /* player_death_reason */
 
-enum entity_kinematics
-{
-    ENTITY_KINEMATICS_CONTROL,
-    ENTITY_KINEMATICS_CONTROL_FLY,
-    ENTITY_KINEMATICS_ENV,
-    ENTITY_KINEMATICS_COUNT
+enum entity_kinematics {
+	ENTITY_KINEMATICS_CONTROL,
+	ENTITY_KINEMATICS_CONTROL_FLY,
+	ENTITY_KINEMATICS_ENV,
+	ENTITY_KINEMATICS_COUNT
 }; /* entity_kinematics */
 
-struct player
-{
-    struct player_state state;
-    v3f32 size;                     /* size (for collision detection) */
-    v3f64 target;                   /* arm */
+struct player {
+	struct player_state state;
+	v3f32 size;			/* size (for collision detection) */
+	v3f64 target;			/* arm */
 
-    f32 eye_height;                 /* eye-level (camera height) */
-    fsl_mesh mesh;
+	f32 eye_height;			/* eye-level (camera height) */
+	fsl_mesh mesh;
 
-    fsl_physics_material physics_material;
-    fsl_physics_material physics_material_fly;
-    fsl_physics_material physics_material_fly_natural;
-    fsl_physics_force force;        /* raw input signal */
-    fsl_physics_force force_fly;    /* raw input signal when flying */
-    fsl_kinematics kn_forces[ENTITY_KINEMATICS_COUNT]; /* forces kinematics */
-    f64 acceleration_rate;
-    fsl_collision_info collision_info;
+	fsl_physics_material physics_material;
+	fsl_physics_material physics_material_fly;
+	fsl_physics_material physics_material_fly_natural;
+	fsl_physics_force force;	/* raw input signal */
+	fsl_physics_force force_fly;	/* raw input signal when flying */
+	fsl_kinematics kn_forces[ENTITY_KINEMATICS_COUNT]; /* forces kinematics */
+	f64 acceleration_rate;
+	fsl_collision_info collision_info;
 
-    fsl_camera camera;
+	fsl_camera camera;
 
-    /**
-     *  @brief camera for HUD 3D elements responsive to player movement
-     *  (e.g., 3D gizmo (<F3>), chunk gizmo (<Alt + G>).
-     */
-    fsl_camera camera_hud;
+	/**
+	 *  @brief camera for HUD 3D elements responsive to player movement
+	 *  (e.g., 3D gizmo (<F3>), chunk gizmo (<Alt + G>).
+	 */
+	fsl_camera camera_hud;
 
-    /**
-     *  @brief camera for UI elements non-responsive to player movement
-     *  (e.g., items in item slots).
-     */
-    fsl_camera camera_ui;
+	/**
+	 *  @brief camera for UI elements non-responsive to player movement
+	 *  (e.g., items in item slots).
+	 */
+	fsl_camera camera_ui;
 
-    f32 camera_distance;            /* for camera collision detection */
-    enum player_camera_mode camera_mode;
+	f32 camera_distance;		/* for camera collision detection */
+	enum player_camera_mode camera_mode;
 
-    struct block_hit hit;           /* information about the currently targeted block */
-    enum player_death_reason death;
+	struct block_hit hit;		/* information about the currently targeted block */
+	enum player_death_reason death;
+
+	v3i32 chunk; /* current chunk */
+	v3i32 chunk_last;
 }; /* player */
 
 /**
@@ -153,6 +147,8 @@ extern str str_death_collision_floor[DEATH_STRING_COLLISION_FLOOR_COUNT][PLAYER_
 extern str str_death_collision_ceiling[DEATH_STRING_COLLISION_CEILING_COUNT][PLAYER_DEATH_STRING_CAP];
 
 u32 player_init(struct player *p, const str *name);
+
+void player_world_join(struct player *player, const void *world_info_struct);
 
 /**
  *  @brief update everything related to a player.

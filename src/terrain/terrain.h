@@ -10,22 +10,20 @@
 
 #include "biome.h"
 
-struct terrain_noise_spec
-{
-    u64 noise_count;
-    u64 biome_count;
-    f64 *amp; /* noise amplitude buffer */
-    f64 *freq; /* noise frequency buffer */
-    f64 *offset; /* offset added to noise after baking */
-    struct biome *biome; /* biome preference buffer */
-    b8 initialized;
+struct terrain_noise_spec {
+	u64 noise_count;
+	u64 biome_count;
+	f64 *amp; /* noise amplitude buffer */
+	f64 *freq; /* noise frequency buffer */
+	f64 *offset; /* offset added to noise after baking */
+	struct biome *biome; /* biome preference buffer */
+	b8 initialized;
 }; /* terrain_noise_spec */
 
-struct terrain_sample
-{
-    enum biome_index biome;
-    enum block_id block_id;
-    f64 value;
+struct terrain_sample {
+	enum biome_index biome;
+	enum block_id block_id;
+	f64 value;
 }; /* terrain_sample */
 
 /**
@@ -48,25 +46,23 @@ typedef chunk_work_cost hhc_terrain_shape_func(struct terrain_sample *terrain,
 
 typedef void hhc_terrain_free_func(void);
 
-struct terrain_shaper
-{
-    u32 noise_count;
-    fsl_torus_sampler ts;
-    struct terrain_noise_spec *spec;
-    hhc_sampler_noise_axis_update_func *axis_update_func[3];
-    hhc_sampler_noise_bake_func *noise_bake_func;
-    hhc_terrain_shape_func *shape_func;
+struct terrain_shaper {
+	u32 noise_count;
+	fsl_torus_sampler ts;
+	struct terrain_noise_spec *spec;
+	hhc_sampler_noise_axis_update_func *axis_update_func[3];
+	hhc_sampler_noise_bake_func *noise_bake_func;
+	hhc_terrain_shape_func *shape_func;
 }; /* terrain_shaper */
 
-struct terrain_shaper_context
-{
-    u32 count; /* number of shaper slots allocated */
-    u32 cursor; /* number of shapers pushed */
-    u64 seed;
-    fsl_torus_sampler_context ts_ctx;
-    struct terrain_shaper *shaper;
-    hhc_terrain_free_func *free_func;
-    b8 initialized;
+struct terrain_shaper_context {
+	u32 count; /* number of shaper slots allocated */
+	u32 cursor; /* number of shapers pushed */
+	u64 seed;
+	fsl_torus_sampler_context ts_ctx;
+	struct terrain_shaper *shaper;
+	hhc_terrain_free_func *free_func;
+	b8 initialized;
 }; /* terrain_shaper_context */
 
 /**
@@ -89,13 +85,13 @@ extern hhc_terrain_free_func *terrain_free_func;
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 terrain_spec_init(struct terrain_noise_spec *spec, u64 terrain_noise_count,
-        u64 biome_count);
+	u64 biome_count);
 
 /**
  *  @brief set parameter preferences for a terrain noise within a terrain spec.
  */
 void terrain_spec_set(struct terrain_noise_spec *spec, u64 noise_index,
-        f64 amp, f64 freq, f64 post_offset);
+	f64 amp, f64 freq, f64 post_offset);
 
 void terrain_spec_free(struct terrain_noise_spec *spec);
 
@@ -103,22 +99,22 @@ void terrain_spec_free(struct terrain_noise_spec *spec);
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 terrain_shaper_context_init(struct terrain_shaper_context *ctx, u64 seed,
-        hhc_terrain_free_func free_func, u32 count);
+	hhc_terrain_free_func free_func, u32 count);
 
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 terrain_shaper_context_push(struct terrain_shaper_context *ctx,
-        hhc_sampler_noise_axis_update_func axis_update_x_func,
-        hhc_sampler_noise_axis_update_func axis_update_y_func,
-        hhc_sampler_noise_axis_update_func axis_update_z_func,
-        hhc_sampler_noise_bake_func noise_bake_func,
-        hhc_terrain_shape_func shape_func,
-        struct terrain_noise_spec *spec,
-        u64 shaper_noise_count, u64 noise_sample_count,
-        f64 map_radius_x, f64 map_radius_y, f64 map_radius_z,
-        f64 map_diameter_x, f64 map_diameter_y, f64 map_diameter_z,
-        f64 map_margin_x, f64 map_margin_y, f64 map_margin_z);
+	hhc_sampler_noise_axis_update_func axis_update_x_func,
+	hhc_sampler_noise_axis_update_func axis_update_y_func,
+	hhc_sampler_noise_axis_update_func axis_update_z_func,
+	hhc_sampler_noise_bake_func noise_bake_func,
+	hhc_terrain_shape_func shape_func,
+	struct terrain_noise_spec *spec,
+	u64 shaper_noise_count, u64 noise_sample_count,
+	f64 map_radius_x, f64 map_radius_y, f64 map_radius_z,
+	f64 map_diameter_x, f64 map_diameter_y, f64 map_diameter_z,
+	f64 map_margin_x, f64 map_margin_y, f64 map_margin_z);
 
 void terrain_shaper_context_free(struct terrain_shaper_context *ctx);
 

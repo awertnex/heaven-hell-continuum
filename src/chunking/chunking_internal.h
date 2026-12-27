@@ -19,118 +19,110 @@
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000000 00000001] 00; */
-#define FLAG_BLOCK_FACE_PX      0x0000000000000001
+#define FLAG_BLOCK_FACE_PX	0x0000000000000001
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000000 00000010] 00; */
-#define FLAG_BLOCK_FACE_NX      0x0000000000000002
+#define FLAG_BLOCK_FACE_NX	0x0000000000000002
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000000 00000100] 00; */
-#define FLAG_BLOCK_FACE_PY      0x0000000000000004
+#define FLAG_BLOCK_FACE_PY	0x0000000000000004
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000000 00001000] 00; */
-#define FLAG_BLOCK_FACE_NY      0x0000000000000008
+#define FLAG_BLOCK_FACE_NY	0x0000000000000008
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000000 00010000] 00; */
-#define FLAG_BLOCK_FACE_PZ      0x0000000000000010
+#define FLAG_BLOCK_FACE_PZ	0x0000000000000010
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000000 00100000] 00; */
-#define FLAG_BLOCK_FACE_NZ      0x0000000000000020
+#define FLAG_BLOCK_FACE_NZ	0x0000000000000020
 
 /**
  *  @brief run-length encoding, for chunk serialization.
  *
  *  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 10000000 00000000] 00; */
-#define FLAG_BLOCK_RLE          0x0000000000008000
+#define FLAG_BLOCK_RLE		0x0000000000008000
 
 /* ---- section: block shift ------------------------------------------------ */
 
-#define SHIFT_BLOCK_FACE_PX     0
-#define SHIFT_BLOCK_FACE_NX     1
-#define SHIFT_BLOCK_FACE_PY     2
-#define SHIFT_BLOCK_FACE_NY     3
-#define SHIFT_BLOCK_FACE_PZ     4
-#define SHIFT_BLOCK_FACE_NZ     5
-#define SHIFT_BLOCK_RLE         15
+#define SHIFT_BLOCK_FACE_PX	0
+#define SHIFT_BLOCK_FACE_NX	1
+#define SHIFT_BLOCK_FACE_PY	2
+#define SHIFT_BLOCK_FACE_NY	3
+#define SHIFT_BLOCK_FACE_PZ	4
+#define SHIFT_BLOCK_FACE_NZ	5
+#define SHIFT_BLOCK_RLE		15
 
 /* ---- section: chunk ------------------------------------------------------ */
 
 typedef void chunk_work_func(struct chunk *chunk, chunk_work_budget budget,
-        struct chunk_receipt *receipt);
+	struct chunk_receipt *receipt);
 
 /**
  *  @brief a block and all six neighbors surrounding it.
  */
-struct block_neighbors
-{
-    u16 *b, *px, *nx, *py, *ny, *pz, *nz;
+struct block_neighbors {
+	u16 *b, *px, *nx, *py, *ny, *pz, *nz;
 }; /* block_neighbors */
 
 /**
  *  @brief a block and all 27 neighbors surrounding it.
  */
-struct block_neighbors_full
-{
-    u16 *b[3][3][3];
+struct block_neighbors_full {
+	u16 *b[3][3][3];
 }; /* block_neighbors_full */
 
 /**
  *  @brief a chunk and all six neighbors surrounding it.
  */
-struct chunk_neighbors
-{
-    struct chunk *ch, *px, *nx, *py, *ny, *pz, *nz;
+struct chunk_neighbors {
+	struct chunk *ch, *px, *nx, *py, *ny, *pz, *nz;
 }; /* chunk_neighbors */
 
 /**
  *  @brief a chunk and all 27 neighbors surrounding it.
  */
-struct chunk_neighbors_full
-{
-    struct chunk *ch[3][3][3];
+struct chunk_neighbors_full {
+	struct chunk *ch[3][3][3];
 }; /* chunk_neighbors_full */
 
 /**
  *  @brief chunk buffer, raw chunk data.
  */
-struct chunk_buffer
-{
-    fsl_mem_handle handle;
-    struct chunk *p; /* cached pointer from `handle` */
-    u32 cursor; /* position of first empty slot in `p` */
+struct chunk_buffer {
+	fsl_mem_handle handle;
+	struct chunk *p; /* cached pointer from `handle` */
+	u32 cursor; /* position of first empty slot in `p` */
 }; /* chunk_buffer */
 
 /**
  *  @brief chunk-scheduler bucket for a unique distance away from
  *  @ref struct chunk_tab center index.
  */
-struct chunk_bucket
-{
-    u32 count;  /* number of chunks scheduled */
-    u32 pos;    /* start position of bucket into @ref struct chunk_order.p */
-    u32 len;    /* total number of slots in bucket */
-    u32 push;   /* push position within bucket */
-    u32 pop;    /* pop position within bucket */
+struct chunk_bucket {
+	u32 count;	/* number of chunks scheduled */
+	u32 pos;	/* start position of bucket into @ref struct chunk_order.p */
+	u32 len;	/* total number of slots in bucket */
+	u32 push;	/* push position within bucket */
+	u32 pop;	/* pop position within bucket */
 }; /* chunk_bucket */
 
 /**
  *  @brief schedule of chunks to be processed.
  */
-struct chunk_scheduler
-{
-    fsl_len count;      /* number of chunks scheduled */
-
-    fsl_mem_handle handle_p;
-    fsl_mem_handle handle_bucket;
-    struct chunk **p;   /* cached pointer from `schedule` */
-    struct chunk_bucket *bucket; /* cached pointer from `bucket` */
-    u32 buckets_max;    /* total number of members in `bucket` */
-    u32 priority; /* index of current bucket being parsed */
+struct chunk_scheduler {
+	fsl_len count;		/* number of chunks scheduled */
+	fsl_mem_handle handle_p;
+	fsl_mem_handle handle_bucket;
+	struct chunk **p;	/* cached pointer from `schedule` */
+	struct chunk_bucket *bucket; /* cached pointer from `bucket` */
+	u32 buckets_max;	/* total number of members in `bucket` */
+	u32 priority;		/* index of current bucket being parsed */
 }; /* chunk_scheduler */
 
 /* ---- section: declarations ----------------------------------------------- */
@@ -147,7 +139,7 @@ void chunk_draw_free_internal(void);
  *  update existing allocated mesh.
  */
 void chunk_draw_push_internal(struct chunk *chunk, u32 *quad_buf, u8 *light_buf,
-        u32 buf_len);
+	u32 buf_len);
 
 void chunk_draw_pop_internal(struct chunk *chunk);
 
@@ -180,8 +172,8 @@ chunk_work_func chunk_work_generate_func;
  *  automatically called from @ref chunk_work_generate_func().
  */
 chunk_work_cost chunk_generate_internal(struct terrain_shaper *shaper,
-        struct chunk_neighbors_full *cnf,
-        chunk_work_budget budget, struct chunk_receipt *receipt);
+	struct chunk_neighbors_full *cnf,
+	chunk_work_budget budget, struct chunk_receipt *receipt);
 
 /**
  *  @brief make chunk mesh and upload to VRAM.

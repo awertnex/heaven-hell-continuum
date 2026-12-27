@@ -18,47 +18,45 @@ str DIR_WORLD[DIR_WORLD_COUNT][FSL_ID_CAP] = {0};
 
 u32 game_init(void)
 {
-    u32 i = 0;
+	u32 i = 0;
 
-    snprintf(DIR_ROOT[DIR_ASSETS], FSL_ID_CAP, "%s", GAME_DIR_NAME_ASSETS);
-    snprintf(DIR_ROOT[DIR_AUDIO], FSL_ID_CAP, "%s", GAME_DIR_NAME_AUDIO);
-    snprintf(DIR_ROOT[DIR_FONTS], FSL_ID_CAP, "%s", GAME_DIR_NAME_FONTS);
-    snprintf(DIR_ROOT[DIR_MODELS], FSL_ID_CAP, "%s", GAME_DIR_NAME_MODELS);
-    snprintf(DIR_ROOT[DIR_SHADERS], FSL_ID_CAP, "%s", GAME_DIR_NAME_SHADERS);
-    snprintf(DIR_ROOT[DIR_TEXTURES], FSL_ID_CAP, "%s", GAME_DIR_NAME_TEXTURES);
-    snprintf(DIR_ROOT[DIR_BLOCKS], FSL_ID_CAP, "%s", GAME_DIR_NAME_BLOCKS);
-    snprintf(DIR_ROOT[DIR_ENTITIES], FSL_ID_CAP, "%s", GAME_DIR_NAME_ENTITIES);
-    snprintf(DIR_ROOT[DIR_ENV], FSL_ID_CAP, "%s", GAME_DIR_NAME_ENV);
-    snprintf(DIR_ROOT[DIR_GUI], FSL_ID_CAP, "%s", GAME_DIR_NAME_GUI);
-    snprintf(DIR_ROOT[DIR_ITEMS], FSL_ID_CAP, "%s", GAME_DIR_NAME_ITEMS);
-    snprintf(DIR_ROOT[DIR_LOGO], FSL_ID_CAP, "%s", GAME_DIR_NAME_LOGO);
-    snprintf(DIR_ROOT[DIR_CONFIG], FSL_ID_CAP, "%s", GAME_DIR_NAME_CONFIG);
-    snprintf(DIR_ROOT[DIR_SCREENSHOTS], FSL_ID_CAP, "%s", GAME_DIR_NAME_SCREENSHOTS);
-    snprintf(DIR_ROOT[DIR_TEXT], FSL_ID_CAP, "%s", GAME_DIR_NAME_TEXT);
-    snprintf(DIR_ROOT[DIR_WORLDS], FSL_ID_CAP, "%s", GAME_DIR_NAME_WORLDS);
+	snprintf(DIR_ROOT[DIR_ASSETS], FSL_ID_CAP, "%s", GAME_DIR_NAME_ASSETS);
+	snprintf(DIR_ROOT[DIR_AUDIO], FSL_ID_CAP, "%s", GAME_DIR_NAME_AUDIO);
+	snprintf(DIR_ROOT[DIR_FONTS], FSL_ID_CAP, "%s", GAME_DIR_NAME_FONTS);
+	snprintf(DIR_ROOT[DIR_MODELS], FSL_ID_CAP, "%s", GAME_DIR_NAME_MODELS);
+	snprintf(DIR_ROOT[DIR_SHADERS], FSL_ID_CAP, "%s", GAME_DIR_NAME_SHADERS);
+	snprintf(DIR_ROOT[DIR_TEXTURES], FSL_ID_CAP, "%s", GAME_DIR_NAME_TEXTURES);
+	snprintf(DIR_ROOT[DIR_BLOCKS], FSL_ID_CAP, "%s", GAME_DIR_NAME_BLOCKS);
+	snprintf(DIR_ROOT[DIR_ENTITIES], FSL_ID_CAP, "%s", GAME_DIR_NAME_ENTITIES);
+	snprintf(DIR_ROOT[DIR_ENV], FSL_ID_CAP, "%s", GAME_DIR_NAME_ENV);
+	snprintf(DIR_ROOT[DIR_GUI], FSL_ID_CAP, "%s", GAME_DIR_NAME_GUI);
+	snprintf(DIR_ROOT[DIR_ITEMS], FSL_ID_CAP, "%s", GAME_DIR_NAME_ITEMS);
+	snprintf(DIR_ROOT[DIR_LOGO], FSL_ID_CAP, "%s", GAME_DIR_NAME_LOGO);
+	snprintf(DIR_ROOT[DIR_CONFIG], FSL_ID_CAP, "%s", GAME_DIR_NAME_CONFIG);
+	snprintf(DIR_ROOT[DIR_SCREENSHOTS], FSL_ID_CAP, "%s", GAME_DIR_NAME_SCREENSHOTS);
+	snprintf(DIR_ROOT[DIR_TEXT], FSL_ID_CAP, "%s", GAME_DIR_NAME_TEXT);
+	snprintf(DIR_ROOT[DIR_WORLDS], FSL_ID_CAP, "%s", GAME_DIR_NAME_WORLDS);
 
-    snprintf(DIR_WORLD[DIR_WORLD_CHUNKS], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_CHUNKS);
-    snprintf(DIR_WORLD[DIR_WORLD_ENTITIES], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_ENTITIES);
-    snprintf(DIR_WORLD[DIR_WORLD_PLAYERS], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_PLAYERS);
+	snprintf(DIR_WORLD[DIR_WORLD_CHUNKS], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_CHUNKS);
+	snprintf(DIR_WORLD[DIR_WORLD_ENTITIES], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_ENTITIES);
+	snprintf(DIR_WORLD[DIR_WORLD_PLAYERS], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_PLAYERS);
 
-    LOGTRACE(FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Checking/Building Main Directories '%s'..", FSL_SESSION.bin_root));
+	LOGTRACE(FSL_FLAG_LOG_CMD,
+		fsl_logger_stringf("Checking/Building Main Directories '%s'..", FSL_SESSION.bin_root));
 
-    for (i = 0; i < DIR_ROOT_COUNT; ++i)
-    {
-        if (fsl_dir_is_exists(DIR_ROOT[i], FALSE) != FSL_ERR_SUCCESS)
-        {
-            fsl_dir_make(DIR_ROOT[i]);
-            if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != FSL_ERR_DIR_EXISTS)
-                return *GAME_ERR;
-        }
-    }
+	for (i = 0; i < DIR_ROOT_COUNT; ++i) {
+		if (fsl_dir_is_exists(DIR_ROOT[i], FALSE) != FSL_ERR_SUCCESS) {
+			fsl_dir_make(DIR_ROOT[i]);
+			if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != FSL_ERR_DIR_EXISTS)
+				return *GAME_ERR;
+		}
+	}
 
-    LOGTRACE(FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Main Directory Created '%s'", FSL_SESSION.bin_root));
+	LOGTRACE(FSL_FLAG_LOG_CMD,
+		fsl_logger_stringf("Main Directory Created '%s'", FSL_SESSION.bin_root));
 
-    render = fsl_render_get();
+	render = fsl_render_get();
 
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
 }

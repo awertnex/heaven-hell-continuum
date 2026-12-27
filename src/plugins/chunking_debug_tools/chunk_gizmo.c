@@ -26,35 +26,32 @@
 #define CHUNK_GIZMO_PIXEL_HEIGHT 160
 #define CHUNK_GIZMO_Z_LAYER_HEIGHT 0.03f
 
-enum ui_element_index
-{
-    UI_ELEMENT_CONTAINER_GIZMO,
-    UI_ELEMENT_CUSTOM_GIZMO,
-    UI_ELEMENT_CONTAINER_TOGGLE_LEGEND,
-    UI_ELEMENT_PANEL_LEGEND,
-    UI_ELEMENT_COUNT
+enum ui_element_index {
+	UI_ELEMENT_CONTAINER_GIZMO,
+	UI_ELEMENT_CUSTOM_GIZMO,
+	UI_ELEMENT_CONTAINER_TOGGLE_LEGEND,
+	UI_ELEMENT_PANEL_LEGEND,
+	UI_ELEMENT_COUNT
 }; /* ui_element_index */
 
 /**
  *  @brief one entry in a chunk gizmo render buffer.
  */
-struct chunk_gizmo_entry
-{
-    v4i8 pos;
-    v4u8 color;
-    f32 offset; /* z offset, in normalized coordinates */
+struct chunk_gizmo_entry {
+	v4i8 pos;
+	v4u8 color;
+	f32 offset; /* z offset, in normalized coordinates */
 }; /* chunk_gizmo_entry */
 
 /**
  *  @brief chunk gizmo render buffer data for chunk colors.
  */
-struct chunk_gizmo
-{
-    b8 initialized;
-    GLuint vao;
-    GLuint data_buf;            /* format: 0xxxyyzz00, 0xrrggbbaa */
-    fsl_mem_handle handle;
-    struct chunk_gizmo_entry *p; /* cached pointer from `handle` */
+struct chunk_gizmo {
+	b8 initialized;
+	GLuint vao;
+	GLuint data_buf;		/* format: 0xxxyyzz00, 0xrrggbbaa */
+	fsl_mem_handle handle;
+	struct chunk_gizmo_entry *p;	/* cached pointer from `handle` */
 }; /* chunk_gizmo */
 
 /* ---- section: declarations ----------------------------------------------- */
@@ -67,18 +64,17 @@ u64 ui_element_gizmo_gen[UI_ELEMENT_COUNT] = {0};
 u64 ui_element_color_gen[CHUNK_DEBUG_COLOR_COUNT] = {0};
 u64 ui_element_color_label_gen[CHUNK_DEBUG_COLOR_COUNT] = {0};
 
-str *str_chunk_gizmo_legend_label[CHUNK_DEBUG_COLOR_COUNT] =
-{
-    "none",
-    "loading",
-    "generating",
-    "meshing",
-    "lighting",
-    "ao",
-    "finishing",
-    "done",
-    "done non-visible",
-    "done air"
+str *str_chunk_gizmo_legend_label[CHUNK_DEBUG_COLOR_COUNT] = {
+	"none",
+	"loading",
+	"generating",
+	"meshing",
+	"lighting",
+	"ao",
+	"finishing",
+	"done",
+	"done non-visible",
+	"done air"
 };
 
 f32 chunk_gizmo_layer_position[CHUNK_DEBUG_COLOR_COUNT] = {0};
@@ -109,301 +105,297 @@ static void chunk_debug_container_gizmo_click_func(fsl_ui_event event, void *dat
 
 static void chunk_gizmo_layer_position_set_internal(u32 index, i32 gizmo_z_layer)
 {
-    chunk_gizmo_layer_position[index] = (f32)gizmo_z_layer * CHUNK_GIZMO_Z_LAYER_HEIGHT;
+	chunk_gizmo_layer_position[index] = (f32)gizmo_z_layer * CHUNK_GIZMO_Z_LAYER_HEIGHT;
 }
 
 u32 chunk_gizmo_init_internal(fsl_len chunk_count)
 {
-    u32 i = 0;
-    u64 entry_stride = sizeof(struct chunk_gizmo_entry);
-    fsl_ui_element *p = NULL;
-    u64 *p_gen = NULL;
+	u32 i = 0;
+	u64 entry_stride = sizeof(struct chunk_gizmo_entry);
+	fsl_ui_element *p = NULL;
+	u64 *p_gen = NULL;
 
-    if (chunk_gizmo.initialized)
-    {
-        *GAME_ERR = FSL_ERR_SUCCESS;
-        return *GAME_ERR;
-    }
+	if (chunk_gizmo.initialized) {
+		*GAME_ERR = FSL_ERR_SUCCESS;
+		return *GAME_ERR;
+	}
 
-    if (!memory_arena_chunk_debug_internal.buf ||
-            fsl_mem_arena_push(&memory_arena_chunk_debug_internal, &chunk_gizmo.handle,
-                chunk_count * entry_stride,
-                "chunk_gizmo_init_internal().chunk_gizmo.handle") != FSL_ERR_SUCCESS)
-        goto cleanup;
+	if (!memory_arena_chunk_debug_internal.buf ||
+	    fsl_mem_arena_push(&memory_arena_chunk_debug_internal, &chunk_gizmo.handle,
+	    chunk_count * entry_stride,
+	    "chunk_gizmo_init_internal().chunk_gizmo.handle") != FSL_ERR_SUCCESS)
+		goto cleanup;
 
-    chunk_gizmo.p = fsl_mem_handle_get(chunk_gizmo.handle);
+	chunk_gizmo.p = fsl_mem_handle_get(chunk_gizmo.handle);
 
-    glGenVertexArrays(1, &chunk_gizmo.vao);
-    glGenBuffers(1, &chunk_gizmo.data_buf);
+	glGenVertexArrays(1, &chunk_gizmo.vao);
+	glGenBuffers(1, &chunk_gizmo.data_buf);
 
-    glBindVertexArray(chunk_gizmo.vao);
+	glBindVertexArray(chunk_gizmo.vao);
 
-    glBindBuffer(GL_ARRAY_BUFFER, chunk_gizmo.data_buf);
-    glBufferData(GL_ARRAY_BUFFER, chunk_count * entry_stride, NULL, GL_DYNAMIC_DRAW);
+	glBindBuffer(GL_ARRAY_BUFFER, chunk_gizmo.data_buf);
+	glBufferData(GL_ARRAY_BUFFER, chunk_count * entry_stride, NULL, GL_DYNAMIC_DRAW);
 
-    glEnableVertexAttribArray(0);
-    glVertexAttribIPointer(0, 4, GL_BYTE, entry_stride, (void*)0);
-    glVertexAttribDivisor(0, 1);
+	glEnableVertexAttribArray(0);
+	glVertexAttribIPointer(0, 4, GL_BYTE, entry_stride, (void*)0);
+	glVertexAttribDivisor(0, 1);
 
-    glEnableVertexAttribArray(1);
-    glVertexAttribIPointer(1, 4, GL_UNSIGNED_BYTE, entry_stride, (void*)sizeof(v4i8));
-    glVertexAttribDivisor(1, 1);
+	glEnableVertexAttribArray(1);
+	glVertexAttribIPointer(1, 4, GL_UNSIGNED_BYTE, entry_stride, (void*)sizeof(v4i8));
+	glVertexAttribDivisor(1, 1);
 
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, entry_stride, (void*)(2 * sizeof(v4u8)));
-    glVertexAttribDivisor(2, 1);
+	glEnableVertexAttribArray(2);
+	glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, entry_stride, (void*)(2 * sizeof(v4u8)));
+	glVertexAttribDivisor(2, 1);
 
-    glBindVertexArray(0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_NONE, 3);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LOADING, 2);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING, 0);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_MESHING, 0);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LIGHTING, 0);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_AO, 0);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_FINISHING, 0);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_DONE, 0);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_DONE_NON_VISIBLE, 1);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_DONE_AIR, 1);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_NONE, 3);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LOADING, 2);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING, 0);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_MESHING, 0);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LIGHTING, 0);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_AO, 0);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_FINISHING, 0);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_DONE, 0);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_DONE_NON_VISIBLE, 1);
+	chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_DONE_AIR, 1);
 
-    /* ---- region.start: chunk gizmo UI layout ----------------------------- */
+	/* ---- region.start: chunk gizmo UI layout ------------------------- */
 
-    /* element: gizmo container */
-    p = &ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO];
-    p_gen = &ui_element_gizmo_gen[UI_ELEMENT_CONTAINER_GIZMO];
-    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_size_set(p, 0, 0, CHUNK_GIZMO_PIXEL_HEIGHT, CHUNK_GIZMO_PIXEL_HEIGHT);
-    fsl_ui_element_alignment_set(p, 1.0f, 0.0f);
-    fsl_ui_element_justification_set(p, 1.0f, 0.0f);
-    fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
-    fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
+	/* element: gizmo container */
+	p = &ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO];
+	p_gen = &ui_element_gizmo_gen[UI_ELEMENT_CONTAINER_GIZMO];
+	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
+	fsl_ui_element_size_set(p, 0, 0, CHUNK_GIZMO_PIXEL_HEIGHT, CHUNK_GIZMO_PIXEL_HEIGHT);
+	fsl_ui_element_alignment_set(p, 1.0f, 0.0f);
+	fsl_ui_element_justification_set(p, 1.0f, 0.0f);
+	fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
+	fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
 
-    /* element: toggle-legend container */
-    p = &ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND];
-    p_gen = &ui_element_gizmo_gen[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND];
-    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_position_set(p, 0, 0, 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT / 2,
-            CHUNK_GIZMO_PIXEL_HEIGHT / 2);
-    fsl_ui_element_size_set(p, 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT * FSL_HALF_PI / 2.0,
-            CHUNK_GIZMO_PIXEL_HEIGHT * FSL_HALF_PI / 2.0);
-    fsl_ui_element_alignment_set(p, 0.5f, 0.5f);
-    fsl_ui_element_event_callback_set(p, FSL_UI_EVENT_TYPE_CLICK,
-            chunk_debug_container_gizmo_click_func, NULL);
-    fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
-    fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
-    fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO], p);
+	/* element: toggle-legend container */
+	p = &ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND];
+	p_gen = &ui_element_gizmo_gen[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND];
+	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
+	fsl_ui_element_position_set(p, 0, 0, 0, 0,
+		CHUNK_GIZMO_PIXEL_HEIGHT / 2,
+		CHUNK_GIZMO_PIXEL_HEIGHT / 2);
+	fsl_ui_element_size_set(p, 0, 0,
+		CHUNK_GIZMO_PIXEL_HEIGHT * FSL_HALF_PI / 2.0,
+		CHUNK_GIZMO_PIXEL_HEIGHT * FSL_HALF_PI / 2.0);
+	fsl_ui_element_alignment_set(p, 0.5f, 0.5f);
+	fsl_ui_element_event_callback_set(p, FSL_UI_EVENT_TYPE_CLICK,
+		chunk_debug_container_gizmo_click_func, NULL);
+	fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
+	fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
+	fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO], p);
 
-    /* element: gizmo drawable */
-    p = &ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO];
-    p_gen = &ui_element_gizmo_gen[UI_ELEMENT_CUSTOM_GIZMO];
-    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CUSTOM);
-    fsl_ui_element_size_set(p, 0, 0, CHUNK_GIZMO_PIXEL_HEIGHT, CHUNK_GIZMO_PIXEL_HEIGHT);
-    fsl_ui_element_alignment_set(p, -0.5f, -0.5f);
-    fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
-    fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
-    fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO], p);
+	/* element: gizmo drawable */
+	p = &ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO];
+	p_gen = &ui_element_gizmo_gen[UI_ELEMENT_CUSTOM_GIZMO];
+	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CUSTOM);
+	fsl_ui_element_size_set(p, 0, 0, CHUNK_GIZMO_PIXEL_HEIGHT, CHUNK_GIZMO_PIXEL_HEIGHT);
+	fsl_ui_element_alignment_set(p, -0.5f, -0.5f);
+	fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
+	fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
+	fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO], p);
 
-    /* element: legend panel */
-    p = &ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND];
-    p_gen = &ui_element_gizmo_gen[UI_ELEMENT_PANEL_LEGEND];
-    fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_PANEL);
-    fsl_ui_element_position_set(p, 0, 0, 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT / 2,
-            CHUNK_GIZMO_PIXEL_HEIGHT);
-    fsl_ui_element_size_set(p, 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT * 0.6 + SET_MARGIN * 2,
-            (CHUNK_DEBUG_COLOR_COUNT - 1) * 6 + (CHUNK_DEBUG_COLOR_COUNT - 2) * 3 + SET_MARGIN * 2);
-    fsl_ui_element_alignment_set(p, 0.5f, 0.0f);
-    fsl_ui_element_tint_hex_set(p, 0xffffffa0);
-    fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
-    fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
-    fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO], p);
+	/* element: legend panel */
+	p = &ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND];
+	p_gen = &ui_element_gizmo_gen[UI_ELEMENT_PANEL_LEGEND];
+	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_PANEL);
+	fsl_ui_element_position_set(p, 0, 0, 0, 0,
+		CHUNK_GIZMO_PIXEL_HEIGHT / 2,
+		CHUNK_GIZMO_PIXEL_HEIGHT);
+	fsl_ui_element_size_set(p, 0, 0,
+		CHUNK_GIZMO_PIXEL_HEIGHT * 0.6 + SET_MARGIN * 2,
+		(CHUNK_DEBUG_COLOR_COUNT - 1) * 6 +
+		(CHUNK_DEBUG_COLOR_COUNT - 2) * 3 + SET_MARGIN * 2);
+	fsl_ui_element_alignment_set(p, 0.5f, 0.0f);
+	fsl_ui_element_tint_hex_set(p, 0xffffffa0);
+	fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func, p_gen, FALSE);
+	fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func, p_gen);
+	fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO], p);
 
-    /* elements: legend color rectangles */
-    for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
-    {
-        fsl_ui_element_init(&ui_element_color[i], FSL_UI_ELEMENT_TYPE_RECTANGLE);
-        fsl_ui_element_position_set(&ui_element_color[i], 0, 0, 0, 0,
-                SET_MARGIN, SET_MARGIN + 9 * (i - 1));
-        fsl_ui_element_size_set(&ui_element_color[i], 0, 0, 6, 6);
-        fsl_ui_element_tint_rgba_set(&ui_element_color[i],
-                (f32)chunk_debug_color[i].x / 0xff,
-                (f32)chunk_debug_color[i].y / 0xff,
-                (f32)chunk_debug_color[i].z / 0xff,
-                (f32)chunk_debug_color[i].w / 0xff);
-        fsl_ui_element_bake_notify_callback_set(&ui_element_color[i],
-                gui_bake_notify_func, &ui_element_color_gen[i], FALSE);
-        fsl_ui_element_pre_bake_callback_set(&ui_element_color[i],
-                gui_pre_bake_func, &ui_element_color_gen[i]);
-        fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
-                &ui_element_color[i]);
+	/* elements: legend color rectangles */
+	for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i) {
+		fsl_ui_element_init(&ui_element_color[i], FSL_UI_ELEMENT_TYPE_RECTANGLE);
+		fsl_ui_element_position_set(&ui_element_color[i], 0, 0, 0, 0,
+			SET_MARGIN, SET_MARGIN + 9 * (i - 1));
+		fsl_ui_element_size_set(&ui_element_color[i], 0, 0, 6, 6);
+		fsl_ui_element_tint_rgba_set(&ui_element_color[i],
+			(f32)chunk_debug_color[i].x / 0xff,
+			(f32)chunk_debug_color[i].y / 0xff,
+			(f32)chunk_debug_color[i].z / 0xff,
+			(f32)chunk_debug_color[i].w / 0xff);
+		fsl_ui_element_bake_notify_callback_set(&ui_element_color[i],
+			gui_bake_notify_func, &ui_element_color_gen[i], FALSE);
+		fsl_ui_element_pre_bake_callback_set(&ui_element_color[i],
+			gui_pre_bake_func, &ui_element_color_gen[i]);
+		fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
+			&ui_element_color[i]);
 
-        fsl_ui_element_init(&ui_element_color_label[i], FSL_UI_ELEMENT_TYPE_LABEL);
-        fsl_ui_element_position_set(&ui_element_color_label[i], 0, 0, 0, 0, 9, 0);
-        fsl_ui_element_alignment_set(&ui_element_color_label[i], 0.0f, 0.5f);
-        fsl_ui_element_justification_set(&ui_element_color_label[i], 0.0f, 0.5f);
-        fsl_ui_element_tint_hex_set(&ui_element_color_label[i], 0xbcbcbcff);
-        fsl_ui_element_attach(&ui_element_color[i], &ui_element_color_label[i]);
-        fsl_ui_element_text_font_set(&ui_element_color_label[i], hhc_font_buf[FONT_MONO_BOLD]);
-        fsl_ui_element_text_font_size_set(&ui_element_color_label[i], 0, 8);
-        fsl_ui_element_text_string_set(&ui_element_color_label[i],
-                str_chunk_gizmo_legend_label[i], NULL);
-        fsl_ui_element_bake_notify_callback_set(&ui_element_color_label[i],
-                gui_bake_notify_func, &ui_element_color_label_gen[i], FALSE);
-        fsl_ui_element_pre_bake_callback_set(&ui_element_color_label[i],
-                gui_pre_bake_func, &ui_element_color_label_gen[i]);
-    }
+		fsl_ui_element_init(&ui_element_color_label[i], FSL_UI_ELEMENT_TYPE_LABEL);
+		fsl_ui_element_position_set(&ui_element_color_label[i], 0, 0, 0, 0, 9, 0);
+		fsl_ui_element_alignment_set(&ui_element_color_label[i], 0.0f, 0.5f);
+		fsl_ui_element_justification_set(&ui_element_color_label[i], 0.0f, 0.5f);
+		fsl_ui_element_tint_hex_set(&ui_element_color_label[i], 0xbcbcbcff);
+		fsl_ui_element_attach(&ui_element_color[i], &ui_element_color_label[i]);
+		fsl_ui_element_text_font_set(&ui_element_color_label[i],
+				hhc_font_buf[FONT_MONO_BOLD]);
+		fsl_ui_element_text_font_size_set(&ui_element_color_label[i], 0, 8);
+		fsl_ui_element_text_string_set(&ui_element_color_label[i],
+			str_chunk_gizmo_legend_label[i], NULL);
+		fsl_ui_element_bake_notify_callback_set(&ui_element_color_label[i],
+			gui_bake_notify_func, &ui_element_color_label_gen[i], FALSE);
+		fsl_ui_element_pre_bake_callback_set(&ui_element_color_label[i],
+			gui_pre_bake_func, &ui_element_color_label_gen[i]);
+	}
 
-    /* ---- region.end: chunk gizmo UI layout ------------------------------- */
+	/* ---- region.end: chunk gizmo UI layout --------------------------- */
 
-    chunk_gizmo.initialized = TRUE;
+	chunk_gizmo.initialized = TRUE;
 
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
 
 cleanup:
-
-    chunk_gizmo_free_internal();
-    return *GAME_ERR;
+	chunk_gizmo_free_internal();
+	return *GAME_ERR;
 }
 
 void chunk_gizmo_free_internal(void)
 {
-    if (chunk_gizmo.initialized)
-    {
-        chunk_gizmo.initialized = FALSE;
-        glDeleteBuffers(1, &chunk_gizmo.data_buf);
-        glDeleteVertexArrays(1, &chunk_gizmo.vao);
-        fsl_mem_arena_pop(&chunk_gizmo.handle, "chunk_gizmo_free_internal().chunk_gizmo.handle");
-    }
+	if (chunk_gizmo.initialized) {
+		chunk_gizmo.initialized = FALSE;
+		glDeleteBuffers(1, &chunk_gizmo.data_buf);
+		glDeleteVertexArrays(1, &chunk_gizmo.vao);
+		fsl_mem_arena_pop(&chunk_gizmo.handle,
+			"chunk_gizmo_free_internal().chunk_gizmo.handle");
+	}
 }
 
 void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camera)
 {
-    u32 i = 0;
+	u32 i = 0;
 
-    if (gizmo)
-    {
-        fsl_ui_element_draw_callback_set(gizmo, chunk_gizmo_draw_func, camera);
-        fsl_ui_element_draw(gizmo);
-    }
-    else
-    {
-        fsl_ui_element_draw_callback_set(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO],
-                chunk_gizmo_draw_func, camera);
-        fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO]);
-        fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO]);
-        fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND]);
+	if (gizmo) {
+		fsl_ui_element_draw_callback_set(gizmo, chunk_gizmo_draw_func, camera);
+		fsl_ui_element_draw(gizmo);
+	} else {
+		fsl_ui_element_draw_callback_set(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO],
+			chunk_gizmo_draw_func, camera);
+		fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO]);
+		fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO]);
+		fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND]);
 
-        if (core.debug.chunk_gizmo_legend)
-        {
-            fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND]);
+		if (core.debug.chunk_gizmo_legend) {
+			fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND]);
 
-            for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
-                fsl_ui_element_draw(&ui_element_color[i]);
+			for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+				fsl_ui_element_draw(&ui_element_color[i]);
 
-            for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
-                fsl_ui_element_draw(&ui_element_color_label[i]);
-        }
-    }
+			for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+				fsl_ui_element_draw(&ui_element_color_label[i]);
+		}
+	}
 }
 
 static void chunk_gizmo_draw_func(fsl_ui_element *element, void *data)
 {
-    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
-    const fsl_camera *camera = (const fsl_camera*)data;
-    f32 scale = ((f32)element->transform.baked.size.y / 2.0f / (f32)settings.chunk_buf_diameter) *
-        render->ndc_scale.y;
-    m4f32 mat_scale = {0};
-    m4f32 mat_offset = {0};
-    m4f32 mat_transform = {0};
+	fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
+	const fsl_camera *camera = (const fsl_camera*)data;
+	f32 scale = ((f32)element->transform.baked.size.y / 2.0f /
+		(f32)settings.chunk_buf_diameter) * render->ndc_scale.y;
+	m4f32 mat_scale = {0};
+	m4f32 mat_offset = {0};
+	m4f32 mat_transform = {0};
 
-    mat_scale.a11 = scale;
-    mat_scale.a22 = scale;
-    mat_scale.a33 = scale;
-    mat_scale.a44 = 1.0f;
+	mat_scale.a11 = scale;
+	mat_scale.a22 = scale;
+	mat_scale.a33 = scale;
+	mat_scale.a44 = 1.0f;
 
-    mat_offset.a11 = 1.0f;
-    mat_offset.a22 = 1.0f;
-    mat_offset.a33 = 1.0f;
-    mat_offset.a41 = custom->quad.quad.pos.x;
-    mat_offset.a42 = custom->quad.quad.pos.y;
-    mat_offset.a44 = 1.0f;
+	mat_offset.a11 = 1.0f;
+	mat_offset.a22 = 1.0f;
+	mat_offset.a33 = 1.0f;
+	mat_offset.a41 = custom->quad.quad.pos.x;
+	mat_offset.a42 = custom->quad.quad.pos.y;
+	mat_offset.a44 = 1.0f;
 
-    mat_transform = fsl_multiply_m4f32(mat_scale, camera->projection.target);
-    mat_transform = fsl_multiply_m4f32(mat_transform, camera->projection.rotation);
-    mat_transform = fsl_multiply_m4f32(mat_transform, camera->projection.orientation);
-    mat_transform = fsl_multiply_m4f32(mat_transform, camera->projection.projection);
-    mat_transform = fsl_multiply_m4f32(mat_transform, mat_offset);
+	mat_transform = fsl_multiply_m4f32(mat_scale, camera->projection.target);
+	mat_transform = fsl_multiply_m4f32(mat_transform, camera->projection.rotation);
+	mat_transform = fsl_multiply_m4f32(mat_transform, camera->projection.orientation);
+	mat_transform = fsl_multiply_m4f32(mat_transform, camera->projection.projection);
+	mat_transform = fsl_multiply_m4f32(mat_transform, mat_offset);
 
-    glUseProgram(hhc_shader_buf[SHADER_GIZMO_CHUNK].asset.id);
+	glUseProgram(hhc_shader_buf[SHADER_GIZMO_CHUNK].asset.id);
 
-    glUniform2iv(uniform.gizmo_chunk.render_size, 1, (GLint*)&render->size);
-    glUniform1i(uniform.gizmo_chunk.chunk_buf_diameter, settings.chunk_buf_diameter);
-    glUniformMatrix4fv(uniform.gizmo_chunk.mat_projection, 1, GL_FALSE, (GLfloat*)&mat_transform);
-    glUniform3f(uniform.gizmo_chunk.camera_position,
-            -camera->yaw.cos * camera->pitch.cos,
-            camera->yaw.sin * camera->pitch.cos,
-            camera->pitch.sin);
+	glUniform2iv(uniform.gizmo_chunk.render_size, 1, (GLint*)&render->size);
+	glUniform1i(uniform.gizmo_chunk.chunk_buf_diameter, settings.chunk_buf_diameter);
+	glUniformMatrix4fv(uniform.gizmo_chunk.mat_projection, 1, GL_FALSE,
+		(GLfloat*)&mat_transform);
+	glUniform3f(uniform.gizmo_chunk.camera_position,
+		-camera->yaw.cos * camera->pitch.cos,
+		camera->yaw.sin * camera->pitch.cos,
+		camera->pitch.sin);
 
-    glDisable(GL_BLEND);
-    glEnable(GL_DEPTH_TEST);
-    glClear(GL_DEPTH_BUFFER_BIT);
-    glBindVertexArray(chunk_gizmo.vao);
-    glDrawArraysInstanced(GL_TRIANGLES, 0, 36, chunk_order.chunks_max);
-    glEnable(GL_BLEND);
+	glDisable(GL_BLEND);
+	glEnable(GL_DEPTH_TEST);
+	glClear(GL_DEPTH_BUFFER_BIT);
+	glBindVertexArray(chunk_gizmo.vao);
+	glDrawArraysInstanced(GL_TRIANGLES, 0, 36, chunk_order.chunks_max);
+	glEnable(GL_BLEND);
 }
 
 void chunk_debug_chunk_gizmo_write(const struct chunk *chunk)
 {
-    u32 index = chunk_order.inv[chunk->cti];
-    i8 radius = settings.chunk_buf_radius;
-    struct chunk_gizmo_entry *entry = &chunk_gizmo.p[index];
-    v4u8 color = chunk_debug_color[chunk->status];
+	u32 index = chunk_order.inv[chunk->cti];
+	i8 radius = settings.chunk_buf_radius;
+	struct chunk_gizmo_entry *entry = &chunk_gizmo.p[index];
+	v4u8 color = chunk_debug_color[chunk->status];
 
-    if (chunk->flag & FLAG_CHUNK_LOADED)
-    {
-        entry->pos.x = (chunk->cti % settings.chunk_buf_diameter) - radius;
-        entry->pos.y = ((chunk->cti / settings.chunk_buf_diameter) % settings.chunk_buf_diameter) - radius;
-        entry->pos.z = (chunk->cti / settings.chunk_buf_layer) - radius;
-    }
+	if (chunk->flag & FLAG_CHUNK_LOADED) {
+		entry->pos.x = (chunk->cti % settings.chunk_buf_diameter) - radius;
+		entry->pos.y = ((chunk->cti / settings.chunk_buf_diameter) %
+			settings.chunk_buf_diameter) - radius;
+		entry->pos.z = (chunk->cti / settings.chunk_buf_layer) - radius;
+	}
 
-    entry->color.x = (u8)fsl_clamp_i32(color.x + chunk->debug_color_bias, 0, 0xff);
-    entry->color.y = (u8)fsl_clamp_i32(color.y + chunk->debug_color_bias, 0, 0xff);
-    entry->color.z = (u8)fsl_clamp_i32(color.z + chunk->debug_color_bias, 0, 0xff);
-    entry->color.w = color.w;
-    entry->offset = chunk_gizmo_layer_position[chunk->status];
+	entry->color.x = (u8)fsl_clamp_i32(color.x + chunk->debug_color_bias, 0, 0xff);
+	entry->color.y = (u8)fsl_clamp_i32(color.y + chunk->debug_color_bias, 0, 0xff);
+	entry->color.z = (u8)fsl_clamp_i32(color.z + chunk->debug_color_bias, 0, 0xff);
+	entry->color.w = color.w;
+	entry->offset = chunk_gizmo_layer_position[chunk->status];
 }
 
 void chunk_debug_chunk_gizmo_bake(b8 hard)
 {
-    static u64 bake_interval = 0;
-    u64 refresh_rate = FSL_SEC2NSEC / CHUNK_GIZMO_REFRESH_RATE;
+	static u64 bake_interval = 0;
+	u64 refresh_rate = FSL_SEC2NSEC / CHUNK_GIZMO_REFRESH_RATE;
 
-    if ((hard || core.debug.chunk_gizmo) &&
-            fsl_on_time_interval(&bake_interval, refresh_rate, render->time))
-    {
-        glBindBuffer(GL_ARRAY_BUFFER, chunk_gizmo.data_buf);
-        glBufferData(GL_ARRAY_BUFFER, chunk_order.chunks_max * sizeof(struct chunk_gizmo_entry),
-                chunk_gizmo.p, GL_DYNAMIC_DRAW);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-    }
+	if ((hard || core.debug.chunk_gizmo) && fsl_on_time_interval(
+	    &bake_interval, refresh_rate, render->time)) {
+		glBindBuffer(GL_ARRAY_BUFFER, chunk_gizmo.data_buf);
+		glBufferData(GL_ARRAY_BUFFER, chunk_order.chunks_max *
+			sizeof(struct chunk_gizmo_entry),
+			chunk_gizmo.p, GL_DYNAMIC_DRAW);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+	}
 }
 
 static void chunk_debug_container_gizmo_click_func(fsl_ui_event event, void *data)
 {
-    (void)event;
-    (void)data;
+	(void)event;
+	(void)data;
 
-    core.debug.chunk_gizmo_legend ^= 1;
+	core.debug.chunk_gizmo_legend ^= 1;
 
-    if (core.debug.chunk_gizmo_legend)
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Gizmo Legend On");
-    else
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Chunk Gizmo Legend Off");
+	if (core.debug.chunk_gizmo_legend)
+		LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+			"Chunk Gizmo Legend On");
+	else
+		LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+			"Chunk Gizmo Legend Off");
 }

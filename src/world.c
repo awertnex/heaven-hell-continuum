@@ -402,16 +402,12 @@ static u32 world_load_func(void)
 
     player_init(world_curr.player, "Lily");
 
-    if (player_state_deserialize(&world_curr) != FSL_ERR_SUCCESS)
-    {
-        world_curr.player->state.time_world_enter = fsl_time_raw_msec_get();
-        player_state_serialize(&world_curr);
-    }
+    player_world_join(world_curr.player, &world_curr);
 
     if (terrain_init_func(world_curr.state.seed) != FSL_ERR_SUCCESS)
         goto fail;
 
-    if (chunking_init(&world_curr.player->state.ch_delta) != FSL_ERR_SUCCESS)
+    if (chunking_init(&world_curr.player->chunk_last) != FSL_ERR_SUCCESS)
         goto fail;
 
     gui_graphs_bake();
@@ -453,8 +449,8 @@ static u32 world_generate_mandatory_chunks_func(void)
     if (world_core.chunks_mandatory >= limit)
         goto cleanup;
 
-    world_core.chunks_mandatory += chunking_update(world_curr.player->state.ch,
-            &world_curr.player->state.ch_delta, world_curr.player->hit,
+    world_core.chunks_mandatory += chunking_update(world_curr.player->chunk,
+            &world_curr.player->chunk_last, world_curr.player->hit,
             CHUNK_WORK_BUDGET_CRITICAL);
     percentage = (i32)(((f32)world_core.chunks_mandatory / limit) * 100.0f);
 
@@ -538,7 +534,7 @@ static u32 world_update_func(void)
             render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
 
     if (MODE_INTERNAL_LOAD_CHUNKS)
-        chunking_update(world_curr.player->state.ch, &world_curr.player->state.ch_delta,
+        chunking_update(world_curr.player->chunk, &world_curr.player->chunk_last,
                 world_curr.player->hit, CHUNK_WORK_BUDGET_DEFAULT);
     player_target_update(world_curr.player);
 
