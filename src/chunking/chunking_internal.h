@@ -125,6 +125,11 @@ struct chunk_scheduler {
 	u32 priority;		/* index of current bucket being parsed */
 }; /* chunk_scheduler */
 
+struct chunk_shift_context {
+	v3i32 delta; /* how many shifts should happen and in which direction */
+	i32 increment;
+}; /* chunk-shift_context */
+
 /* ---- section: declarations ----------------------------------------------- */
 
 extern struct chunk_scheduler chunk_sched;
