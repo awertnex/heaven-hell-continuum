@@ -5,12 +5,11 @@
 
 #include "deps/fossil/math/vector.h"
 
-struct block_hit
-{
-    v3i64 pos;
-    v3f64 normal;
-    u16 *block;
-    b8 hit;
+struct block_hit {
+	v3i64 pos;
+	v3f64 normal;
+	u16 *block;
+	b8 hit;
 }; /* block_hit */
 
 #endif /* HHC_RAYCAST_H */

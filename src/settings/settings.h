@@ -4,66 +4,62 @@
 #include "deps/fossil/common/limits.h"
 #include "deps/fossil/common/types.h"
 
-struct setting_handle_header
-{
-    u32 id; /* setting unique ID */
-    u64 gen; /* generational index */
+struct setting_handle_header {
+	u32 id; /* setting unique ID */
+	u64 gen; /* generational index */
 }; /* setting_handle_header */
 
-struct setting_handle
-{
-    struct setting_handle_header header;
-    str name[FSL_ID_CAP];
+struct setting_handle {
+	struct setting_handle_header header;
+	str name[FSL_ID_CAP];
 
-    struct /* flag */
-    {
-        b8 initialized; /* ID and data given */
-        b8 dirty;       /* setting has changed */
-        b8 applied;     /* change request confirmed */
-    } flag;
+	struct /* flag */ {
+		b8 initialized;	/* ID and data given */
+		b8 dirty;	/* setting has changed */
+		b8 applied;	/* change request confirmed */
+	} flag;
 
-    void *data;     /* address of setting value */
+	void *data;		/* address of setting value */
 }; /* setting_handle */
 
-struct settings
-{
-    struct /* gen */
-    {
-        u64 render_distance;
-        u64 gui_scale;
-    } gen;
+struct settings {
 
-    /* ---- internal -------------------------------------------------------- */
+	struct /* gen */ {
+		u64 render_distance;
+		u64 gui_scale;
+	} gen;
 
-    b8 vsync;
-    u32 fps;
-    f32 lerp_speed;
-    u32 chunk_buf_radius;
-    u32 chunk_buf_diameter;
-    u32 chunk_buf_layer;
-    u32 chunk_buf_volume;
-    u32 chunk_tab_center;
+	/* ---- internal ---------------------------------------------------- */
 
-    u32 hotbar_slot_selected; /* player selected hotbar slot */
-    f64 reach_distance; /* player reach (arm length) */
+	b8 vsync;
+	u32 fps;
+	f32 lerp_speed;
+	u32 chunk_buf_radius;
+	u32 chunk_buf_diameter;
+	u32 chunk_buf_layer;
+	u32 chunk_buf_volume;
+	u32 chunk_tab_center;
 
-    /* ---- controls -------------------------------------------------------- */
+	u32 hotbar_slot_selected; /* player selected hotbar slot */
+	f64 reach_distance; /* player reach (arm length) */
 
-    f32 mouse_sensitivity;
+	/* ---- controls ---------------------------------------------------- */
 
-    /* ---- video ----------------------------------------------------------- */
+	f32 mouse_sensitivity;
 
-    f32 gui_scale;
-    f32 font_size;
-    u64 target_fps; /* in nanoseconds */
+	/* ---- video ------------------------------------------------------- */
 
-    /* ---- graphics -------------------------------------------------------- */
+	f32 gui_scale;
+	f32 font_size;
+	u64 target_fps; /* in nanoseconds */
 
-    f32 fov;
-    u32 render_distance;
-    b8 anti_aliasing;
-    b8 screen_space_ambient_occlusion;
-    f32 line_width; /* width of line geometry. (e.g., bounding boxes) */
+	/* ---- graphics ---------------------------------------------------- */
+
+	f32 fov;
+	u32 render_distance;
+	b8 anti_aliasing;
+	b8 screen_space_ambient_occlusion;
+	f32 line_width; /* width of line geometry. (e.g., bounding boxes) */
 }; /* settings */
 
 extern struct settings settings;

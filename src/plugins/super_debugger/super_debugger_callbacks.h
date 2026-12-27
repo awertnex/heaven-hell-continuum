@@ -15,7 +15,10 @@ void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, vo
 void super_debugger_button_click_func_toggle_bounding_boxes(fsl_ui_event event, void *data);
 void super_debugger_button_click_func_toggle_chunk_bounds(fsl_ui_event event, void *data);
 void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, void *data);
-void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(fsl_ui_event event, void *data);
+
+void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(
+	fsl_ui_event event, void *data);
+
 void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *data);
 void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, void *data);
 

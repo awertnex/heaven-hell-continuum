@@ -13,50 +13,46 @@
 
 /* ---- section: definitions ------------------------------------------------ */
 
-#define FRICTION_BLOCK_SLIPPERY 0.02
-#define FRICTION_BLOCK_WET      0.1
-#define FRICTION_BLOCK_HARD     0.6
+#define FRICTION_BLOCK_SLIPPERY	0.02
+#define FRICTION_BLOCK_WET	0.1
+#define FRICTION_BLOCK_HARD	0.6
 
-struct g_buffer
-{
-    fsl_asset asset;
-    GLuint fbo;
-    GLuint color_buf_pos;
-    GLuint color_buf_normal;
-    GLuint color_buf_albedo_specular;
-    GLuint rbo;
+struct g_buffer {
+	fsl_asset asset;
+	GLuint fbo;
+	GLuint color_buf_pos;
+	GLuint color_buf_normal;
+	GLuint color_buf_albedo_specular;
+	GLuint rbo;
 }; /* g_buffer */
 
-enum block_id
-{
-    BLOCK_NONE,
-    BLOCK_GRASS,
-    BLOCK_DIRT,
-    BLOCK_DIRTUP,
-    BLOCK_STONE,
-    BLOCK_SAND,
-    BLOCK_GLASS,
-    BLOCK_WOOD_BIRCH_LOG,
-    BLOCK_WOOD_BIRCH_PLANKS,
-    BLOCK_WOOD_CHERRY_LOG,
-    BLOCK_WOOD_CHERRY_PLANKS,
-    BLOCK_WOOD_OAK_LOG,
-    BLOCK_WOOD_OAK_PLANKS,
-    BLOCK_BLOOD,
-    BLOCK_COUNT
+enum block_id {
+	BLOCK_NONE,
+	BLOCK_GRASS,
+	BLOCK_DIRT,
+	BLOCK_DIRTUP,
+	BLOCK_STONE,
+	BLOCK_SAND,
+	BLOCK_GLASS,
+	BLOCK_WOOD_BIRCH_LOG,
+	BLOCK_WOOD_BIRCH_PLANKS,
+	BLOCK_WOOD_CHERRY_LOG,
+	BLOCK_WOOD_CHERRY_PLANKS,
+	BLOCK_WOOD_OAK_LOG,
+	BLOCK_WOOD_OAK_PLANKS,
+	BLOCK_BLOOD,
+	BLOCK_COUNT
 }; /* block_id */
 
-enum block_state
-{
-    BLOCK_STATE_SOLID = 1
+enum block_state {
+	BLOCK_STATE_SOLID = 1
 }; /* block_state */
 
-struct block
-{
-    fsl_asset asset;
-    u32 texture_index[6]; /* px, nx, py, ny, pz, nz */
-    enum block_state state;
-    fsl_physics_material physics_material;
+struct block {
+	fsl_asset asset;
+	u32 texture_index[6]; /* px, nx, py, ny, pz, nz */
+	enum block_state state;
+	fsl_physics_material physics_material;
 }; /* block */
 
 /* ---- section: declarations ----------------------------------------------- */
@@ -110,7 +106,7 @@ void ssao_kernel_samples_generate(u32 count);
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 block_texture_init(u32 index,
-		const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file);
+	const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file);
 
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.

@@ -6,8 +6,7 @@
 #define CONTAINER_HOTBAR_SLOTS_MAX 10
 #define CONTAINER_INVENTORY_SLOTS_MAX (CONTAINER_HOTBAR_SLOTS_MAX * 4)
 
-struct container_slot
-{
+struct container_slot {
     u32 id;
     u32 count;
 }; /* container_slot */

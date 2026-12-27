@@ -8,41 +8,39 @@
 
 #include "player.h"
 
-#define WORLD_TICK_SPEED        20.0
+#define WORLD_TICK_SPEED	20.0
 
-#define WORLD_DRAG_AIR          0.2
-#define WORLD_DRAG_WATER        2.0
+#define WORLD_DRAG_AIR		0.2
+#define WORLD_DRAG_WATER	2.0
 
 #define WORLD_STATE_SERIALIZE_INTERVAL (FSL_SEC2NSEC * 5) /* every 5 seconds, in nanoseconds */
 #define DAY_TIME_INITIALIZATION_PREFERENCE_MIN (FSL_SEC2MSEC * 7000 / WORLD_TICK_SPEED)
 #define DAY_TIME_INITIALIZATION_PREFERENCE_MAX (FSL_SEC2MSEC * 17000 / WORLD_TICK_SPEED)
 
-enum world_status
-{
-    STATUS_WORLD_IDLE,
-    STATUS_WORLD_LOADING,
-    STATUS_WORLD_GENERATING_MANDATORY_CHUNKS,
-    STATUS_WORLD_SAVING,
-    STATUS_WORLD_ENTERING,
-    STATUS_WORLD_UPDATE,
-    STATUS_WORLD_EXITING,
-    STATUS_WORLD_COUNT
+enum world_status {
+	STATUS_WORLD_IDLE,
+	STATUS_WORLD_LOADING,
+	STATUS_WORLD_GENERATING_MANDATORY_CHUNKS,
+	STATUS_WORLD_SAVING,
+	STATUS_WORLD_ENTERING,
+	STATUS_WORLD_UPDATE,
+	STATUS_WORLD_EXITING,
+	STATUS_WORLD_COUNT
 }; /* world_status */
 
-struct world_info
-{
-    struct world_state state;
-    enum world_status status;
-    str name[FSL_ID_CAP];
-    str path[FSL_PATH_CAP];
-    struct time_info time; /* time played in world unpaused, in milliseconds */
-    u64 time_open; /* time world was opened in current game session, in milliseconds */
-    u64 tick_start;
-    u64 tick;
-    u64 hour;
-    u64 minute;
-    u64 days;
-    struct player *player;
+struct world_info {
+	struct world_state state;
+	enum world_status status;
+	str name[FSL_ID_CAP];
+	str path[FSL_PATH_CAP];
+	struct time_info time; /* time played in world unpaused, in milliseconds */
+	u64 time_open; /* time world was opened in current game session, in milliseconds */
+	u64 tick_start;
+	u64 tick;
+	u64 hour;
+	u64 minute;
+	u64 days;
+	struct player *player;
 }; /* world_info */
 
 /**

@@ -5,140 +5,129 @@
 
 #include "deps/fossil/engine/engine.h"
 
-struct hhc_core
-{
-    struct /* flag */
-    {
-        b8 paused;
-        b8 hud;
-        b8 debug;
-        b8 super_debug;
-        b8 fullscreen;
-        b8 fps_cap;
-        b8 world_loaded;
-        b8 world_entered;
-        b8 chunks_initialized;
-    } flag;
+struct hhc_core {
 
-    struct /* debug */
-    {
-        b8 logger;
-        b8 trans_blocks;
-        b8 bounding_boxes;
-        b8 chunk_bounds;
-        b8 chunk_gizmo;
-        b8 chunk_gizmo_legend;
-        b8 chunk_scheduler_visualizer;
-        u32 chunk_draw_version;
-    } debug;
+	struct /* flag */ {
+		b8 paused;
+		b8 hud;
+		b8 debug;
+		b8 super_debug;
+		b8 fullscreen;
+		b8 fps_cap;
+		b8 world_loaded;
+		b8 world_entered;
+		b8 chunks_initialized;
+	} flag;
+
+	struct /* debug */ {
+		b8 logger;
+		b8 trans_blocks;
+		b8 bounding_boxes;
+		b8 chunk_bounds;
+		b8 chunk_gizmo;
+		b8 chunk_gizmo_legend;
+		b8 chunk_scheduler_visualizer;
+		u32 chunk_draw_version;
+	} debug;
 
 }; /* hhc_core */
 
-struct hhc_uniform
-{
-    struct /* defaults */
-    {
-        GLint location;
-        GLint scale;
-        GLint mat_rotation;
-        GLint mat_perspective;
-        GLint sun_rotation;
-        GLint sky_color;
-    } defaults;
+struct hhc_uniform {
 
-    struct /* skybox */
-    {
-        GLint mat_translation;
-        GLint mat_rotation;
-        GLint mat_sun_rotation;
-        GLint mat_orientation;
-        GLint mat_projection;
-        GLint texture_sky;
-        GLint texture_horizon;
-        GLint texture_stars;
-        GLint texture_sun;
-        GLint sun_rotation;
-        GLint sky_color;
-        GLint horizon_color;
-        GLint render_layer;
-    } skybox;
+	struct /* defaults */ {
+		GLint location;
+		GLint scale;
+		GLint mat_rotation;
+		GLint mat_perspective;
+		GLint sun_rotation;
+		GLint sky_color;
+	} defaults;
 
-    struct /* gizmo */
-    {
-        GLint ndc_scale;
-    } gizmo;
+	struct /* skybox */ {
+		GLint mat_translation;
+		GLint mat_rotation;
+		GLint mat_sun_rotation;
+		GLint mat_orientation;
+		GLint mat_projection;
+		GLint texture_sky;
+		GLint texture_horizon;
+		GLint texture_stars;
+		GLint texture_sun;
+		GLint sun_rotation;
+		GLint sky_color;
+		GLint horizon_color;
+		GLint render_layer;
+	} skybox;
 
-    struct /* gizmo_chunk */
-    {
-        GLint render_size;
-        GLint chunk_buf_diameter;
-        GLint mat_projection;
-        GLint camera_position;
-    } gizmo_chunk;
+	struct /* gizmo */ {
+		GLint ndc_scale;
+	} gizmo;
 
-    struct /* post_processing */
-    {
-        GLint texture_world;
-        GLint texture_hud;
-        GLint time;
-    } post_processing;
+	struct /* gizmo_chunk */ {
+		GLint render_size;
+		GLint chunk_buf_diameter;
+		GLint mat_projection;
+		GLint camera_position;
+	} gizmo_chunk;
 
-    struct /* voxel */
-    {
-        GLint mat_view;
-        GLint mat_perspective;
-        GLint block_world_offset;
-        GLint sun_rotation;
-        GLint sky_light;
-        GLint moon_light;
-        GLint chunk_position;
-        GLint color;
-        GLint opacity;
-        GLint camera_position;
-        GLint camera_far;
-        GLint camera_near;
-        GLint render_distance;
+	struct /* post_processing */ {
+		GLint texture_world;
+		GLint texture_hud;
+		GLint time;
+	} post_processing;
 
-        struct /* spotlight */
-        {
-            GLint pos;
-            GLint direction;
-            GLint cutoff;
-            GLint feather_factor;
-            GLint intensity;
-        } spotlight;
+	struct /* voxel */ {
+		GLint mat_view;
+		GLint mat_perspective;
+		GLint block_world_offset;
+		GLint sun_rotation;
+		GLint sky_light;
+		GLint moon_light;
+		GLint chunk_position;
+		GLint color;
+		GLint opacity;
+		GLint camera_position;
+		GLint camera_far;
+		GLint camera_near;
+		GLint render_distance;
 
-    } voxel;
+		struct /* spotlight */
+		{
+			GLint pos;
+			GLint direction;
+			GLint cutoff;
+			GLint feather_factor;
+			GLint intensity;
+		} spotlight;
 
-    struct /* ssao */
-    {
-        GLint texture_world_pos;
-        GLint texture_world_normal;
-        GLint texture_world_albedo_specular;
-        GLint mat_projection;
-        GLint camera_far;
-        GLint camera_near;
-        GLint ssao_enable;
-        GLint time;
-    } ssao;
+	} voxel;
 
-    struct /* bounding_box */
-    {
-        GLint mat_perspective;
-        GLint position;
-        GLint size;
-        GLint color;
-    } bounding_box;
+	struct /* ssao */ {
+		GLint texture_world_pos;
+		GLint texture_world_normal;
+		GLint texture_world_albedo_specular;
+		GLint mat_projection;
+		GLint camera_far;
+		GLint camera_near;
+		GLint ssao_enable;
+		GLint time;
+	} ssao;
+
+	struct /* bounding_box */ {
+		GLint mat_perspective;
+		GLint position;
+		GLint size;
+		GLint color;
+	} bounding_box;
 
 }; /* hhc_uniform */
 
-struct spotlight
-{
-    v3f32 pos;
-    v3f32 direction;
-    f32 cutoff;
-    f32 feather_factor;
-    f32 intensity;
+struct spotlight {
+	v3f32 pos;
+	v3f32 direction;
+	f32 cutoff;
+	f32 feather_factor;
+	f32 intensity;
 }; /* spotlight */
 
 extern fsl_render *render;

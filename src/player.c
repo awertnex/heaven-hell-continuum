@@ -104,6 +104,18 @@ u32 player_init(struct player *p, const str *name)
     return *GAME_ERR;
 }
 
+void player_world_join(struct player *player, const void *world_info_struct)
+{
+	const struct world_info *world = (const struct world_info *)world_info_struct;
+	if (player_state_deserialize(world) != FSL_ERR_SUCCESS)
+	{
+		player->state.time_world_enter = fsl_time_raw_msec_get();
+		player_state_serialize(world);
+	}
+
+	player_world_overflow_update(player);
+}
+
 void player_update(struct player *p, f64 dt)
 {
     fsl_physics_force *force = &p->force;
@@ -213,7 +225,7 @@ void player_collision_update(struct player *p, f64 dt)
     displacement.x = velocity.x * dt;
     displacement.y = velocity.y * dt;
     displacement.z = velocity.z * dt;
-    collision_capsule = make_collision_capsule(p->state.bbox, p->state.ch, displacement);
+    collision_capsule = make_collision_capsule(p->state.bbox, p->chunk, displacement);
     MIN.x = (i32)collision_capsule.pos.x;
     MIN.y = (i32)collision_capsule.pos.y;
     MIN.z = (i32)collision_capsule.pos.z;
@@ -478,37 +490,37 @@ static void player_world_overflow_update(struct player *p)
     if (p->state.transform.pos.x > edge)
     {
         p->state.transform.pos.x -= diameter;
-        p->state.ch_delta.x -= WORLD_DIAMETER;
+        p->chunk_last.x -= WORLD_DIAMETER;
     }
     if (p->state.transform.pos.x < -edge)
     {
         p->state.transform.pos.x += diameter;
-        p->state.ch_delta.x += WORLD_DIAMETER;
+        p->chunk_last.x += WORLD_DIAMETER;
     }
     if (p->state.transform.pos.y > edge)
     {
         p->state.transform.pos.y -= diameter;
-        p->state.ch_delta.y -= WORLD_DIAMETER;
+        p->chunk_last.y -= WORLD_DIAMETER;
     }
     if (p->state.transform.pos.y < -edge)
     {
         p->state.transform.pos.y += diameter;
-        p->state.ch_delta.y += WORLD_DIAMETER;
+        p->chunk_last.y += WORLD_DIAMETER;
     }
     if (p->state.transform.pos.z > edge_v)
     {
         p->state.transform.pos.z -= diamerer_v;
-        p->state.ch_delta.z -= WORLD_DIAMETER_VERTICAL;
+        p->chunk_last.z -= WORLD_DIAMETER_VERTICAL;
     }
     if (p->state.transform.pos.z < -edge_v)
     {
         p->state.transform.pos.z += diamerer_v;
-        p->state.ch_delta.z += WORLD_DIAMETER_VERTICAL;
+        p->chunk_last.z += WORLD_DIAMETER_VERTICAL;
     }
 
-    p->state.ch.x = (i32)fsl_floor_f32(p->state.transform.pos.x / CHUNK_DIAMETER);
-    p->state.ch.y = (i32)fsl_floor_f32(p->state.transform.pos.y / CHUNK_DIAMETER);
-    p->state.ch.z = (i32)fsl_floor_f32(p->state.transform.pos.z / CHUNK_DIAMETER);
+    p->chunk.x = (i32)fsl_floor_f32(p->state.transform.pos.x / CHUNK_DIAMETER);
+    p->chunk.y = (i32)fsl_floor_f32(p->state.transform.pos.y / CHUNK_DIAMETER);
+    p->chunk.z = (i32)fsl_floor_f32(p->state.transform.pos.z / CHUNK_DIAMETER);
 }
 
 void player_camera_movement_update(struct player *p, v2f64 mouse_delta, b8 use_mouse)
@@ -709,12 +721,6 @@ u32 player_state_serialize(const void *world_info_struct)
     cursor += fsl_write_be_f64(data + cursor, player->state.health);
     cursor += fsl_write_be_u32(data + cursor, player->state.camera_mode);
 
-    cursor += fsl_write_be_i32(data + cursor, player->state.ch.x);
-    cursor += fsl_write_be_i32(data + cursor, player->state.ch.y);
-    cursor += fsl_write_be_i32(data + cursor, player->state.ch.z);
-    cursor += fsl_write_be_i32(data + cursor, player->state.ch_delta.x);
-    cursor += fsl_write_be_i32(data + cursor, player->state.ch_delta.y);
-    cursor += fsl_write_be_i32(data + cursor, player->state.ch_delta.z);
     cursor += fsl_write_be_i64(data + cursor, player->state.spawn.x);
     cursor += fsl_write_be_i64(data + cursor, player->state.spawn.y);
     cursor += fsl_write_be_i64(data + cursor, player->state.spawn.z);
@@ -852,12 +858,6 @@ u32 player_state_deserialize(const void *world_info_struct)
             cursor += fsl_read_be_buf_f64(data + cursor, &player->state.health, 1);
             cursor += fsl_read_be_buf_u32(data + cursor, &player->state.camera_mode, 1);
 
-            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.x, 1);
-            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.y, 1);
-            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch.z, 1);
-            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch_delta.x, 1);
-            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch_delta.y, 1);
-            cursor += fsl_read_be_buf_i32(data + cursor, &player->state.ch_delta.z, 1);
             cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.x, 1);
             cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.y, 1);
             cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.z, 1);

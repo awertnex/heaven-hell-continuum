@@ -6,39 +6,38 @@
 
 #include "../h/assets.h"
 
-enum biome_noise_index
-{
-    BIOME_NOISE_TEMPERATURE,
-    BIOME_NOISE_HUMIDITY,
-    BIOME_NOISE_EXTREMITY, /* big detail height */
-    BIOME_NOISE_ROUGHNESS, /* small detail height */
-    BIOME_NOISE_DEPTH,
-    BIOME_NOISE_LIFE,
-    BIOME_NOISE_COUNT
+enum biome_noise_index {
+	BIOME_NOISE_TEMPERATURE,
+	BIOME_NOISE_HUMIDITY,
+	BIOME_NOISE_EXTREMITY, /* big detail height */
+	BIOME_NOISE_ROUGHNESS, /* small detail height */
+	BIOME_NOISE_DEPTH,
+	BIOME_NOISE_LIFE,
+	BIOME_NOISE_COUNT
 }; /* biome_noise_index */
 
-enum biome_index
-{
-    BIOME_HILLS,
-    BIOME_STONE,
-    BIOME_SANDSTORM,
-    BIOME_DECAYING_LANDS,
-    BIOME_JUNGLE,
-    BIOME_COUNT
+enum biome_index {
+	BIOME_HILLS,
+	BIOME_STONE,
+	BIOME_SANDSTORM,
+	BIOME_DECAYING_LANDS,
+	BIOME_JUNGLE,
+	BIOME_COUNT
 }; /* biome_index */
 
-struct biome
-{
-    str name[FSL_ID_CAP];
-    f64 spec[BIOME_NOISE_COUNT]; /* preferred value for each noise */
-    enum block_id favorite_block;
+struct biome {
+	str name[FSL_ID_CAP];
+	f64 spec[BIOME_NOISE_COUNT]; /* preferred value for each noise */
+	enum block_id favorite_block;
 }; /* biome */
 
 /**
  *  @brief initialize a biome.
  */
-struct biome biome_init(str *name, f64 temperature, f64 humidity, f64 extremity,
-        f64 roughness, f64 depth, f64 life, enum block_id favorite_block);
+struct biome biome_init(str *name,
+	f64 temperature, f64 humidity, f64 extremity,
+	f64 roughness, f64 depth, f64 life,
+	enum block_id favorite_block);
 
 /**
  *  @brief initialize a single parameter for a biome.

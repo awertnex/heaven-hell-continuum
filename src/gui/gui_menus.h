@@ -13,40 +13,40 @@
 /**
  *  menu can show cursor when opened.
  */
-#define FLAG_MENU_USE_CURSOR        (1 << 0)
+#define FLAG_MENU_USE_CURSOR		(1 << 0)
 
 /**
  *  menu can show cursor when opened.
  */
-#define FLAG_MENU_HIDE_CURSOR       (1 << 1)
+#define FLAG_MENU_HIDE_CURSOR		(1 << 1)
 
 /**
  *  menu can pause game when opened.
  */
-#define FLAG_MENU_CAN_PAUSE         (1 << 2)
+#define FLAG_MENU_CAN_PAUSE		(1 << 2)
 
 /**
  *  menu can stop mouse from moving player camera when opened.
  */
-#define FLAG_MENU_USE_PLAYER_CAMERA (1 << 3)
+#define FLAG_MENU_USE_PLAYER_CAMERA	(1 << 3)
 
 /**
  *  menu can respond to user input.
  */
-#define FLAG_MENU_USE_INPUT         (1 << 4)
+#define FLAG_MENU_USE_INPUT		(1 << 4)
 
 /* ---- section: signatures ------------------------------------------------- */
 
 void gui_menus_init(void);
 
 void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
-        fsl_ui_event_func click_func, b8 is_functional);
+	fsl_ui_event_func click_func, b8 is_functional);
 
 void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
-        i32 size_x, i32 size_y, f32 align_x, f32 align_y);
+	i32 size_x, i32 size_y, f32 align_x, f32 align_y);
 
 void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
-        const str *string, f32 align_x, f32 align_y);
+	const str *string, f32 align_x, f32 align_y);
 
 void gui_cursor_enable(void);
 void gui_cursor_disable(void);
