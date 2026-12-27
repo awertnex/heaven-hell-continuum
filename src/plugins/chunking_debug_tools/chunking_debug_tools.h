@@ -68,7 +68,7 @@ void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camer
 /**
  *  @brief write single entry to chunk gizmo buffer.
  */
-void chunk_debug_chunk_gizmo_write(const hhc_chunk *chunk);
+void chunk_debug_chunk_gizmo_write(const struct chunk *chunk);
 
 /**
  *  @brief upload entire chunk gizmo buffer to VRAM.

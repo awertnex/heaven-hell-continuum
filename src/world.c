@@ -40,7 +40,7 @@
  *
  *  @return time played in world unpaused.
  */
-static hhc_time_info world_play_time_get(u64 time_curr);
+static struct time_info world_play_time_get(u64 time_curr);
 
 /**
  *  @brief initialize world directory and save to disk.
@@ -134,7 +134,7 @@ static u32 (*world_status_func[STATUS_WORLD_COUNT])(void) =
     world_exit_func
 };
 
-hhc_world_info world_curr = {0};
+struct world_info world_curr = {0};
 u64 world_state_serialize_interval = WORLD_STATE_SERIALIZE_INTERVAL;
 
 struct /* world_core */
@@ -146,7 +146,7 @@ struct /* world_core */
             b8 requested;
             u64 seed;
             str name[FSL_ID_CAP];
-            hhc_player *player;
+            struct player *player;
         } world_load;
 
         b8 world_exit;
@@ -154,12 +154,12 @@ struct /* world_core */
 
     /* chunks generated required for the world to load, this is an accumulator */
     u32 chunks_mandatory;
-    hhc_terrain_shaper_context terrain_shaper_context;
+    struct terrain_shaper_context terrain_shaper_context;
 } world_core = {0};
 
-static hhc_time_info world_play_time_get(u64 time_curr)
+static struct time_info world_play_time_get(u64 time_curr)
 {
-    hhc_time_info info = {0};
+    struct time_info info = {0};
     static b8 pause_last = FALSE;
     static u64 pause_start = 0;
     static u64 pause_time = 0;
@@ -248,7 +248,7 @@ static u32 world_init(const str *name)
     return *GAME_ERR;
 }
 
-void request_world_load(const str *name, u64 seed, hhc_player *player)
+void request_world_load(const str *name, u64 seed, struct player *player)
 {
     if (core.flag.world_loaded)
         return;
@@ -288,7 +288,7 @@ void world_notify_chunk_dump(void)
 static u32 world_load_request_respond(void)
 {
     str str_temp[FSL_PATH_CAP] = {0};
-    hhc_world_info *world = &world_curr;
+    struct world_info *world = &world_curr;
     u64 seed = world_core.request.world_load.seed;
     str name[FSL_ID_CAP] = {0};
 
@@ -559,7 +559,7 @@ static u32 world_update_func(void)
 
 static u32 world_exit_func(void)
 {
-    hhc_world_info noworld = {0};
+    struct world_info noworld = {0};
 
     world_core.request.world_exit = FALSE;
 
@@ -585,8 +585,8 @@ static u32 world_exit_func(void)
 
 static u32 world_state_serialize(const str *path)
 {
-    hhc_format_head head = {0};
-    hhc_world_info *world = &world_curr;
+    struct serialization_format_head head = {0};
+    struct world_info *world = &world_curr;
     u64 file_len_pos = 0;
     u64 hash_pos = 0;
     u8 *data = NULL;
@@ -596,7 +596,7 @@ static u32 world_state_serialize(const str *path)
     head.magic = WORLD_STATE_MAGIC;
     head.version = WORLD_STATE_VERSION;
 
-    if (fsl_mem_alloc((void*)&data, sizeof(hhc_world_state) + sizeof(hhc_format_head),
+    if (fsl_mem_alloc((void*)&data, sizeof(struct world_state) + sizeof(struct serialization_format_head),
                 "world_state_serialize().data") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
@@ -649,8 +649,8 @@ cleanup:
 
 static u32 world_state_deserialize(const str *path)
 {
-    hhc_format_head head = {0};
-    hhc_world_info *world = &world_curr;
+    struct serialization_format_head head = {0};
+    struct world_info *world = &world_curr;
     u8 *data = NULL;
     u64 cursor = 0;
     u64 len = 0;

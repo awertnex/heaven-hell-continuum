@@ -6,7 +6,7 @@
 
 #include "../h/assets.h"
 
-typedef enum hhc_biome_noise_index
+enum biome_noise_index
 {
     BIOME_NOISE_TEMPERATURE,
     BIOME_NOISE_HUMIDITY,
@@ -15,9 +15,9 @@ typedef enum hhc_biome_noise_index
     BIOME_NOISE_DEPTH,
     BIOME_NOISE_LIFE,
     BIOME_NOISE_COUNT
-} hhc_biome_noise_index;
+}; /* biome_noise_index */
 
-typedef enum hhc_biome_index
+enum biome_index
 {
     BIOME_HILLS,
     BIOME_STONE,
@@ -25,19 +25,19 @@ typedef enum hhc_biome_index
     BIOME_DECAYING_LANDS,
     BIOME_JUNGLE,
     BIOME_COUNT
-} hhc_biome_index;
+}; /* biome_index */
 
-typedef struct hhc_biome
+struct biome
 {
     str name[FSL_ID_CAP];
     f64 spec[BIOME_NOISE_COUNT]; /* preferred value for each noise */
     enum block_id favorite_block;
-} hhc_biome;
+}; /* biome */
 
 /**
  *  @brief initialize a biome.
  */
-hhc_biome biome_init(str *name, f64 temperature, f64 humidity, f64 extremity,
+struct biome biome_init(str *name, f64 temperature, f64 humidity, f64 extremity,
         f64 roughness, f64 depth, f64 life, enum block_id favorite_block);
 
 /**
@@ -52,6 +52,6 @@ f64 biome_param_set(f64 param, f64 min, f64 max);
  *
  *  @return biome score.
  */
-f64 biome_score_get(hhc_biome a, hhc_biome b);
+f64 biome_score_get(struct biome a, struct biome b);
 
 #endif /* HHC_BIOME_H */

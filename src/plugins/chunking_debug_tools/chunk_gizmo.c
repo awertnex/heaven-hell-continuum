@@ -38,24 +38,24 @@ enum ui_element_index
 /**
  *  @brief one entry in a chunk gizmo render buffer.
  */
-typedef struct hhc_chunk_gizmo_entry
+struct chunk_gizmo_entry
 {
     v4i8 pos;
     v4u8 color;
     f32 offset; /* z offset, in normalized coordinates */
-} hhc_chunk_gizmo_entry;
+}; /* chunk_gizmo_entry */
 
 /**
  *  @brief chunk gizmo render buffer data for chunk colors.
  */
-typedef struct hhc_chunk_gizmo
+struct chunk_gizmo
 {
     b8 initialized;
     GLuint vao;
     GLuint data_buf;            /* format: 0xxxyyzz00, 0xrrggbbaa */
     fsl_mem_handle handle;
-    hhc_chunk_gizmo_entry *p;   /* cached pointer from `handle` */
-} hhc_chunk_gizmo;
+    struct chunk_gizmo_entry *p; /* cached pointer from `handle` */
+}; /* chunk_gizmo */
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -86,7 +86,7 @@ f32 chunk_gizmo_layer_position[CHUNK_DEBUG_COLOR_COUNT] = {0};
 /**
  *  @brief 3D chunk gizmo to showcase chunk status.
  */
-hhc_chunk_gizmo chunk_gizmo = {0};
+struct chunk_gizmo chunk_gizmo = {0};
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -115,7 +115,7 @@ static void chunk_gizmo_layer_position_set_internal(u32 index, i32 gizmo_z_layer
 u32 chunk_gizmo_init_internal(fsl_len chunk_count)
 {
     u32 i = 0;
-    u64 entry_stride = sizeof(hhc_chunk_gizmo_entry);
+    u64 entry_stride = sizeof(struct chunk_gizmo_entry);
     fsl_ui_element *p = NULL;
     u64 *p_gen = NULL;
 
@@ -357,11 +357,11 @@ static void chunk_gizmo_draw_func(fsl_ui_element *element, void *data)
     glEnable(GL_BLEND);
 }
 
-void chunk_debug_chunk_gizmo_write(const hhc_chunk *chunk)
+void chunk_debug_chunk_gizmo_write(const struct chunk *chunk)
 {
     u32 index = chunk_order.inv[chunk->cti];
     i8 radius = settings.chunk_buf_radius;
-    hhc_chunk_gizmo_entry *entry = &chunk_gizmo.p[index];
+    struct chunk_gizmo_entry *entry = &chunk_gizmo.p[index];
     v4u8 color = chunk_debug_color[chunk->status];
 
     if (chunk->flag & FLAG_CHUNK_LOADED)
@@ -387,7 +387,7 @@ void chunk_debug_chunk_gizmo_bake(b8 hard)
             fsl_on_time_interval(&bake_interval, refresh_rate, render->time))
     {
         glBindBuffer(GL_ARRAY_BUFFER, chunk_gizmo.data_buf);
-        glBufferData(GL_ARRAY_BUFFER, chunk_order.chunks_max * sizeof(hhc_chunk_gizmo_entry),
+        glBufferData(GL_ARRAY_BUFFER, chunk_order.chunks_max * sizeof(struct chunk_gizmo_entry),
                 chunk_gizmo.p, GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }

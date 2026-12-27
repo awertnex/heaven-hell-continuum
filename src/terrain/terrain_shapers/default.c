@@ -43,14 +43,14 @@ enum terrain_shaper_noise_count
     TERRAIN_SHAPER_NOISE_COUNT_BASE_TERRAIN = TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT
 }; /* terrain_shaper_noise_count */
 
-hhc_terrain_shaper_context ctx_default = {0};
-hhc_terrain_noise_spec spec_default = {0};
+struct terrain_shaper_context ctx_default = {0};
+struct terrain_noise_spec spec_default = {0};
 
 static b8 sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx, u8 axis);
 
 static void sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx);
 
-static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
+static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain,
         fsl_torus_sampler_context *ctx);
 
 static void terrain_free_default_func(void);
@@ -192,12 +192,12 @@ static void sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx)
     }
 }
 
-static chunk_work_cost terrain_shape_default_func(hhc_terrain_sample *terrain,
+static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain,
         fsl_torus_sampler_context *ctx)
 {
     f64 *noise_dst_buf = ctx->sampler->torus_buf.noise_dst_buf;
-    hhc_terrain_sample noterrain = {0};
-    hhc_biome biome = {0};
+    struct terrain_sample noterrain = {0};
+    struct biome biome = {0};
     f64 biome_score = 0.0;
     f64 biome_best_score = FSL_INFINITY;
     i32 biome_best_index = 0;

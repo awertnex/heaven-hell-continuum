@@ -132,14 +132,14 @@ struct hhc_uniform
 
 }; /* hhc_uniform */
 
-typedef struct hhc_spotlight
+struct spotlight
 {
     v3f32 pos;
     v3f32 direction;
     f32 cutoff;
     f32 feather_factor;
     f32 intensity;
-} hhc_spotlight;
+}; /* spotlight */
 
 extern fsl_render *render;
 extern struct hhc_core core;

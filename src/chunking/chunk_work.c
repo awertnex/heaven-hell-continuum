@@ -29,10 +29,10 @@ static str str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] =
  *
  *  @internal
  */
-static void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *receipt,
+static void chunk_work_receipt_present_internal(struct chunk_receipt_printed *receipt,
         u64 len_name_best, u64 len_value_best);
 
-void chunk_work_receipt_evaluate(hhc_chunk_receipt *receipt, u32 chunk_cpi)
+void chunk_work_receipt_evaluate(struct chunk_receipt *receipt, u32 chunk_cpi)
 {
     u32 i = 0;
     f32 distance_multiplier = fsl_sqrt_f32(chunk_cpi) * CHUNK_WORK_PAYCUT;
@@ -51,7 +51,8 @@ void chunk_work_receipt_evaluate(hhc_chunk_receipt *receipt, u32 chunk_cpi)
     receipt->total = receipt->cost[CHUNK_RECEIPT_ITEM_TOTAL];
 }
 
-void chunk_work_receipt_print(const hhc_chunk_receipt *src, hhc_chunk_receipt_printed *dst)
+void chunk_work_receipt_print(const struct chunk_receipt *src,
+	struct chunk_receipt_printed *dst)
 {
     u32 i = 0;
     u64 len_name = 0;
@@ -87,7 +88,7 @@ void chunk_work_receipt_print(const hhc_chunk_receipt *src, hhc_chunk_receipt_pr
     chunk_work_receipt_present_internal(dst, len_name_best, len_value_best);
 }
 
-static void chunk_work_receipt_present_internal(hhc_chunk_receipt_printed *receipt,
+static void chunk_work_receipt_present_internal(struct chunk_receipt_printed *receipt,
         u64 len_name_best, u64 len_value_best)
 {
     str str_header[2][16] = {"Chunk", "Receipt"};

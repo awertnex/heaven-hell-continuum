@@ -103,7 +103,7 @@ static struct /* menu_stack_internal */
     /**
      *  index 0 is always @ref MENU_ID_NONE, opened menus start on index 1.
      */
-    hhc_menu_id buf[GUI_MENU_STACK_CAP];
+    enum menu_id buf[GUI_MENU_STACK_CAP];
 
 } menu_stack_internal = {0};
 
@@ -112,10 +112,10 @@ static struct /* menu_core_internal */
     struct /* request */
     {
         b8 menu_open;
-        hhc_menu_id menu_open_id;
+        enum menu_id menu_open_id;
     } request;
 
-    hhc_gui_cursor_state gui_cursor;
+    enum gui_cursor_state gui_cursor;
 } menu_core_internal = {0};
 
 static v2i32 menu_button_size = {256, 32};
@@ -127,7 +127,7 @@ static i32 menu_button_font_size = 12;
 /**
  *  @internal
  */
-static void gui_menu_stack_push_internal(hhc_menu_id menu_id);
+static void gui_menu_stack_push_internal(enum menu_id menu_id);
 
 /**
  *  @internal
@@ -576,7 +576,7 @@ void gui_menu_world_load_update(void)
 
 void gui_menus_draw(void)
 {
-    hhc_menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
+    enum menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
     b8 menu_main = FALSE;
     u32 i = 0;
 
@@ -680,12 +680,12 @@ void gui_cursor_center(void)
     fsl_request_mouse_delta_skip();
 }
 
-hhc_menu_id gui_menu_id_get(void)
+enum menu_id gui_menu_id_get(void)
 {
     return menu_stack_internal.buf[menu_stack_internal.i];
 }
 
-static void gui_menu_stack_push_internal(hhc_menu_id menu_id)
+static void gui_menu_stack_push_internal(enum menu_id menu_id)
 {
     menu_stack_internal.i = gui_menu_level_def_internal[menu_id];
     menu_stack_internal.buf[menu_stack_internal.i] = menu_id;
@@ -708,9 +708,9 @@ static void gui_menu_stack_pop_internal(void)
     --menu_stack_internal.i;
 }
 
-void gui_request_menu_open(hhc_menu_id menu_index, b8 hard)
+void gui_request_menu_open(enum menu_id menu_index, b8 hard)
 {
-    hhc_menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
+    enum menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
 
     if (menu_index < MENU_ID_NONE || menu_index >= MENU_ID_COUNT)
     {
@@ -731,8 +731,8 @@ void gui_menu_open_request_respond(void)
 {
     b8 menu_is_open = menu_stack_internal.i ? TRUE : FALSE;
     b8 menu_main = FALSE;
-    hhc_menu_id menu_id = menu_core_internal.request.menu_open_id;
-    hhc_menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
+    enum menu_id menu_id = menu_core_internal.request.menu_open_id;
+    enum menu_id menu_curr = menu_stack_internal.buf[menu_stack_internal.i];
 
     if (!menu_core_internal.request.menu_open)
         return;
@@ -805,7 +805,7 @@ void gui_menu_open_request_respond(void)
 void gui_menu_stack_print(void)
 {
     i32 i = 0;
-    hhc_menu_id menu_id = MENU_ID_NONE;
+    enum menu_id menu_id = MENU_ID_NONE;
 
     printf("menu stack {\n");
     for (; i < GUI_MENU_STACK_CAP; ++i)

@@ -11,14 +11,14 @@ str allowed_chars[126] =
     ",-  0123456789   =                                 _ "
     "abcdefghijklmnopqrstuvwxyz{ }";
 
-enum hhc_token_index
+enum token
 {
     HHC_TOKEN_MOUSE_SENSITIVITY,
     HHC_TOKEN_FOV,
     HHC_TOKEN_RENDER_DISTANCE,
     HHC_TOKEN_TARGET_FPS,
     HHC_TOKEN_COUNT
-}; /* hhc_token_index */
+}; /* token */
 
 str tokens[HHC_TOKEN_COUNT][FSL_ID_CAP] = {0};
 

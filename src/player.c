@@ -38,11 +38,11 @@
  *    since if player chunk delta is too big, the chunk system will dump all
  *    chunks and parse them again.
  */
-static void player_world_overflow_update(hhc_player *p);
+static void player_world_overflow_update(struct player *p);
 
-u32 player_init(hhc_player *p, const str *name)
+u32 player_init(struct player *p, const str *name)
 {
-    hhc_player noplayer = {0};
+    struct player noplayer = {0};
 
     *p = noplayer;
 
@@ -104,7 +104,7 @@ u32 player_init(hhc_player *p, const str *name)
     return *GAME_ERR;
 }
 
-void player_update(hhc_player *p, f64 dt)
+void player_update(struct player *p, f64 dt)
 {
     fsl_physics_force *force = &p->force;
     fsl_physics_material *material = &p->physics_material;
@@ -185,9 +185,9 @@ void player_update(hhc_player *p, f64 dt)
     player_world_overflow_update(p);
 }
 
-void player_collision_update(hhc_player *p, f64 dt)
+void player_collision_update(struct player *p, f64 dt)
 {
-    hhc_chunk *ch = NULL;
+    struct chunk *ch = NULL;
     u16 *block = NULL;
     f64 speed;
     v3f64 velocity = {0};
@@ -354,7 +354,7 @@ void player_collision_update(hhc_player *p, f64 dt)
     }
 }
 
-void player_bounding_box_update(hhc_player *p)
+void player_bounding_box_update(struct player *p)
 {
     p->state.bbox.pos.x = p->state.transform.pos.x - p->size.x * 0.5f;
     p->state.bbox.pos.y = p->state.transform.pos.y - p->size.y * 0.5f;
@@ -420,7 +420,7 @@ fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velo
     return result;
 }
 
-static void player_world_overflow_update(hhc_player *p)
+static void player_world_overflow_update(struct player *p)
 {
     i64 diameter = WORLD_DIAMETER * CHUNK_DIAMETER;
     i64 diamerer_v = WORLD_DIAMETER_VERTICAL * CHUNK_DIAMETER;
@@ -511,7 +511,7 @@ static void player_world_overflow_update(hhc_player *p)
     p->state.ch.z = (i32)fsl_floor_f32(p->state.transform.pos.z / CHUNK_DIAMETER);
 }
 
-void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mouse)
+void player_camera_movement_update(struct player *p, v2f64 mouse_delta, b8 use_mouse)
 {
     f64 zoom = 0.0;
     f64 sensitivity = 0.0;
@@ -616,7 +616,7 @@ void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mous
             p->camera.yaw.angle);
 }
 
-void player_target_update(hhc_player *p)
+void player_target_update(struct player *p)
 {
     v3f64 origin = {0};
     v3f64 start = {0};
@@ -639,9 +639,9 @@ void player_target_update(hhc_player *p)
 
 u32 player_state_serialize(const void *world_info_struct)
 {
-    hhc_format_head head = {0};
-    const hhc_world_info *world = (const hhc_world_info *)world_info_struct;
-    hhc_player *player = world->player;
+    struct serialization_format_head head = {0};
+    const struct world_info *world = (const struct world_info *)world_info_struct;
+    struct player *player = world->player;
     str path[FSL_PATH_CAP] = {0};
     u64 file_len_pos = 0;
     u64 hash_pos = 0;
@@ -653,7 +653,7 @@ u32 player_state_serialize(const void *world_info_struct)
     head.magic = PLAYER_STATE_MAGIC;
     head.version = PLAYER_STATE_VERSION;
 
-    if (fsl_mem_alloc((void*)&data, sizeof(hhc_player_state) + sizeof(hhc_format_head),
+    if (fsl_mem_alloc((void*)&data, sizeof(struct player_state) + sizeof(struct serialization_format_head),
                 "player_state_serialize().data") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
@@ -762,9 +762,9 @@ cleanup:
 
 u32 player_state_deserialize(const void *world_info_struct)
 {
-    hhc_format_head head = {0};
-    const hhc_world_info *world = (const hhc_world_info *)world_info_struct;
-    hhc_player *player = world->player;
+    struct serialization_format_head head = {0};
+    const struct world_info *world = (const struct world_info *)world_info_struct;
+    struct player *player = world->player;
     str path[FSL_PATH_CAP] = {0};
     u8 *data = NULL;
     u64 cursor = 0;
@@ -906,7 +906,7 @@ cleanup:
     return *GAME_ERR;
 }
 
-void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z)
+void player_set_pos(struct player *p, f64 x, f64 y, f64 z)
 {
     p->state.transform.pos.x = x;
     p->state.transform.pos.y = y;
@@ -922,21 +922,21 @@ void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z)
     p->kn_forces[1].velocity.z = 0.0;
 }
 
-void player_set_block(hhc_player *p, i64 x, i64 y, i64 z)
+void player_set_block(struct player *p, i64 x, i64 y, i64 z)
 {
     p->state.transform.pos.x = (f64)x + 0.5;
     p->state.transform.pos.y = (f64)y + 0.5;
     p->state.transform.pos.z = (f64)z + 0.5;
 }
 
-void player_set_spawn(hhc_player *p, i64 x, i64 y, i64 z)
+void player_set_spawn(struct player *p, i64 x, i64 y, i64 z)
 {
     p->state.spawn.x = x;
     p->state.spawn.y = y;
     p->state.spawn.z = z;
 }
 
-void player_spawn(hhc_player *p, b8 hard)
+void player_spawn(struct player *p, b8 hard)
 {
     player_set_pos(p,
             p->state.spawn.x + 0.5,
@@ -950,7 +950,7 @@ void player_spawn(hhc_player *p, b8 hard)
     }
 }
 
-void player_toggle_flying(hhc_player *p)
+void player_toggle_flying(struct player *p)
 {
     p->state.flag ^= FLAG_PLAYER_FLYING;
 
@@ -972,7 +972,7 @@ void player_toggle_flying(hhc_player *p)
     }
 }
 
-void player_toggle_cinematic_motion(hhc_player *p)
+void player_toggle_cinematic_motion(struct player *p)
 {
     p->state.flag ^= FLAG_PLAYER_CINEMATIC_MOTION;
 
@@ -1001,7 +1001,7 @@ void player_toggle_cinematic_motion(hhc_player *p)
     }
 }
 
-void player_kill(hhc_player *p)
+void player_kill(struct player *p)
 {
     p->state.health = 0.0;
     p->state.flag |= FLAG_PLAYER_DEAD;
@@ -1019,7 +1019,7 @@ void player_kill(hhc_player *p)
             fsl_logger_stringf("%s %s", p->state.name, get_death_str(p)));
 }
 
-str *get_death_str(hhc_player *p)
+str *get_death_str(struct player *p)
 {
     u64 index = fsl_rand_u32(fsl_time_raw_msec_get());
     index %= DEATH_STRINGS_MAX[p->death];

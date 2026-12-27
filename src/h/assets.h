@@ -17,55 +17,7 @@
 #define FRICTION_BLOCK_WET      0.1
 #define FRICTION_BLOCK_HARD     0.6
 
-enum shader_index
-{
-    SHADER_SKYBOX,
-    SHADER_GIZMO_AXIS,
-    SHADER_GIZMO_CHUNK,
-    SHADER_POST_PROCESSING,
-    SHADER_VOXEL,
-    SHADER_SCREEN_SPACE_AMBIENT_OCCLUSION,
-    SHADER_BOUNDING_BOX,
-    SHADER_COUNT
-}; /* shader_index */
-
-enum texture_index
-{
-    TEXTURE_SKYBOX_VAL,
-    TEXTURE_SKYBOX_HORIZON,
-    TEXTURE_SKYBOX_STARS,
-    TEXTURE_SUN,
-    TEXTURE_MOON,
-    TEXTURE_BUTTON,
-    TEXTURE_CROSSHAIR,
-    TEXTURE_HOTBAR,
-    TEXTURE_CONTAINER_INVENTORY_SURVIVAL,
-    TEXTURE_COUNT
-}; /* texture_index */
-
-enum texture_block_index
-{
-    TEXTURE_BLOCK_GRASS_SIDE,
-    TEXTURE_BLOCK_GRASS_TOP,
-    TEXTURE_BLOCK_DIRT,
-    TEXTURE_BLOCK_DIRTUP,
-    TEXTURE_BLOCK_STONE,
-    TEXTURE_BLOCK_SAND,
-    TEXTURE_BLOCK_GLASS,
-    TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE,
-    TEXTURE_BLOCK_WOOD_BIRCH_LOG_TOP,
-    TEXTURE_BLOCK_WOOD_BIRCH_PLANKS,
-    TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE,
-    TEXTURE_BLOCK_WOOD_CHERRY_LOG_TOP,
-    TEXTURE_BLOCK_WOOD_CHERRY_PLANKS,
-    TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE,
-    TEXTURE_BLOCK_WOOD_OAK_LOG_TOP,
-    TEXTURE_BLOCK_WOOD_OAK_PLANKS,
-    TEXTURE_BLOCK_BLOOD,
-    TEXTURE_BLOCK_COUNT
-}; /* texture_block_index */
-
-typedef struct hhc_g_buffer
+struct g_buffer
 {
     fsl_asset asset;
     GLuint fbo;
@@ -73,7 +25,7 @@ typedef struct hhc_g_buffer
     GLuint color_buf_normal;
     GLuint color_buf_albedo_specular;
     GLuint rbo;
-} hhc_g_buffer;
+}; /* g_buffer */
 
 enum block_id
 {
@@ -99,13 +51,13 @@ enum block_state
     BLOCK_STATE_SOLID = 1
 }; /* block_state */
 
-typedef struct hhc_block
+struct block
 {
     fsl_asset asset;
     u32 texture_index[6]; /* px, nx, py, ny, pz, nz */
     enum block_state state;
     fsl_physics_material physics_material;
-} hhc_block;
+}; /* block */
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -123,8 +75,8 @@ extern fsl_texture *hhc_texture_buf;
 extern fsl_mesh *hhc_mesh_buf;
 extern fsl_shader_program *hhc_shader_buf;
 extern fsl_font *hhc_font_buf[FONT_COUNT];
-extern hhc_block *hhc_block_buf;
-extern hhc_g_buffer g_buf;
+extern struct block *hhc_block_buf;
+extern struct g_buffer g_buf;
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -140,9 +92,9 @@ void assets_free(void);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 g_buffer_init(hhc_g_buffer *buf, i32 size_x, i32 size_y);
+u32 g_buffer_init(struct g_buffer *buf, i32 size_x, i32 size_y);
 
-void g_buffer_free(hhc_g_buffer *buf);
+void g_buffer_free(struct g_buffer *buf);
 
 /**
  *  @brief print an array of random vec3 values in range [-1, 1] in GLSL syntax
@@ -157,7 +109,8 @@ void ssao_kernel_samples_generate(u32 count);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 block_texture_init(u32 index, const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file);
+u32 block_texture_init(u32 index,
+		const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file);
 
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.

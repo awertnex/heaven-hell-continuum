@@ -46,7 +46,7 @@ u32 *const GAME_ERR = (u32*)&fsl_err;
 fsl_render *render = NULL;
 struct hhc_core core = {0};
 struct hhc_uniform uniform = {0};
-static hhc_player player = {0};
+static struct player player = {0};
 
 static struct /* skybox_data */
 {
@@ -69,7 +69,7 @@ static void callback_key(GLFWwindow *window, int key, int scancode, int action, 
 static void callback_scroll(GLFWwindow *window, double xoffset, double yoffset);
 
 static void bind_shader_uniforms(void);
-void world_draw_start(b8 clear);
+static void world_draw_start(b8 clear);
 static void draw_skybox(void);
 static void draw_world(void);
 static void draw_world_ssao(void);
@@ -242,7 +242,7 @@ f64 time_delta_get(void)
     return delta * (f64)!core.flag.paused;
 }
 
-void world_draw_start(b8 clear)
+static void world_draw_start(b8 clear)
 {
     if (settings.anti_aliasing)
         glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
@@ -407,8 +407,8 @@ static void draw_skybox(void)
 
 static void draw_world(void)
 {
-    static hhc_spotlight flashlight = {0};
-    static hhc_spotlight flashlight_last = {0};
+    static struct spotlight flashlight = {0};
+    static struct spotlight flashlight_last = {0};
     f32 flashlight_flicker = 0.0f;
     f32 flashlight_flicker_intensity = 2.0f;
     f32 flashlight_flicker_gathering = 0.8f;

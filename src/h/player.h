@@ -75,8 +75,7 @@ enum player_flag
     FLAG_PLAYER_OVERFLOW_PZ =       1 << 15
 }; /* player_flag */
 
-typedef u32 hhc_player_camera_mode;
-enum player_camera_mode_index
+enum player_camera_mode
 {
     PLAYER_CAMERA_MODE_1ST_PERSON,
     PLAYER_CAMERA_MODE_3RD_PERSON,
@@ -84,28 +83,28 @@ enum player_camera_mode_index
     PLAYER_CAMERA_MODE_STALKER,
     PLAYER_CAMERA_MODE_SPECTATOR,
     PLAYER_CAMERA_MODE_COUNT
-}; /* player_camera_mode_index */
+}; /* player_camera_mode */
 
-typedef enum hhc_player_death_reason
+enum player_death_reason
 {
     PLAYER_DEATH_REASON_NONE,
     PLAYER_DEATH_REASON_COLLISION_WALL,
     PLAYER_DEATH_REASON_COLLISION_FLOOR,
     PLAYER_DEATH_REASON_COLLISION_CEILING,
     PLAYER_DEATH_REASON_COUNT
-} hhc_player_death_reason;
+}; /* player_death_reason */
 
-enum entity_kinematics_index
+enum entity_kinematics
 {
     ENTITY_KINEMATICS_CONTROL,
     ENTITY_KINEMATICS_CONTROL_FLY,
     ENTITY_KINEMATICS_ENV,
     ENTITY_KINEMATICS_COUNT
-}; /* entity_kinematica_index */
+}; /* entity_kinematics */
 
-typedef struct hhc_player
+struct player
 {
-    hhc_player_state state;
+    struct player_state state;
     v3f32 size;                     /* size (for collision detection) */
     v3f64 target;                   /* arm */
 
@@ -136,11 +135,11 @@ typedef struct hhc_player
     fsl_camera camera_ui;
 
     f32 camera_distance;            /* for camera collision detection */
-    hhc_player_camera_mode camera_mode;
+    enum player_camera_mode camera_mode;
 
-    block_hit hit;                  /* information about the currently targeted block */
-    hhc_player_death_reason death;
-} hhc_player;
+    struct block_hit hit;           /* information about the currently targeted block */
+    enum player_death_reason death;
+}; /* player */
 
 /**
  *  @brief look-up table for @ref str_death_<x> buffer sizes.
@@ -153,7 +152,7 @@ extern str str_death_collision_wall[DEATH_STRING_COLLISION_WALL_COUNT][PLAYER_DE
 extern str str_death_collision_floor[DEATH_STRING_COLLISION_FLOOR_COUNT][PLAYER_DEATH_STRING_CAP];
 extern str str_death_collision_ceiling[DEATH_STRING_COLLISION_CEILING_COUNT][PLAYER_DEATH_STRING_CAP];
 
-u32 player_init(hhc_player *p, const str *name);
+u32 player_init(struct player *p, const str *name);
 
 /**
  *  @brief update everything related to a player.
@@ -168,10 +167,10 @@ u32 player_init(hhc_player *p, const str *name);
  *  5. update player current chunk.
  *  6. make entire chunk buffer dirty if player crosses a chunk boundary.
  */
-void player_update(hhc_player *p, f64 dt);
+void player_update(struct player *p, f64 dt);
 
-void player_collision_update(hhc_player *p, f64 dt);
-void player_bounding_box_update(hhc_player *p);
+void player_collision_update(struct player *p, f64 dt);
+void player_bounding_box_update(struct player *p);
 
 /**
  *  @brief make a collision capsule for collision detection.
@@ -192,9 +191,9 @@ fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velo
  *  @param use_mouse let mouse delta move the camera, useful for interacting
  *  with UI instead of player.
  */
-void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mouse);
+void player_camera_movement_update(struct player *p, v2f64 mouse_delta, b8 use_mouse);
 
-void player_target_update(hhc_player *p);
+void player_target_update(struct player *p);
 
 /**
  *  @brief serialize player state to disk.
@@ -214,38 +213,39 @@ u32 player_state_serialize(const void *world_info_struct);
  */
 u32 player_state_deserialize(const void *world_info_struct);
 
-void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z);
-void player_set_block(hhc_player *p, i64 x, i64 y, i64 z);
+void player_set_pos(struct player *p, f64 x, f64 y, f64 z);
+void player_set_block(struct player *p, i64 x, i64 y, i64 z);
 
 /**
  *  @brief set player spawn point.
  */
-void player_set_spawn(hhc_player *p, i64 x, i64 y, i64 z);
+void player_set_spawn(struct player *p, i64 x, i64 y, i64 z);
 
 /**
  *  @brief re-spawn player.
  *
- *  @param hard `TRUE` will reset all player stats, `FALSE` will only teleport to spawn.
+ *  @param hard `TRUE` will reset all player stats, `FALSE` will only teleport
+ *  to spawn.
  */
-void player_spawn(hhc_player *p, b8 hard);
+void player_spawn(struct player *p, b8 hard);
 
 /**
  *  @brief enable/disable flying for a player.
  */
-void player_toggle_flying(hhc_player *p);
+void player_toggle_flying(struct player *p);
 
 /**
  *  @brief enable/disable cinematic motion for a player (only seem while flying).
  */
-void player_toggle_cinematic_motion(hhc_player *p);
+void player_toggle_cinematic_motion(struct player *p);
 
-void player_kill(hhc_player *p);
+void player_kill(struct player *p);
 
 /**
  *  @brief get random string from string buffers in @ref common.c for player death reason.
  *
  *  @return `NULL` on failure.
  */
-str *get_death_str(hhc_player *p);
+str *get_death_str(struct player *p);
 
 #endif /* HHC_PLAYER_H */

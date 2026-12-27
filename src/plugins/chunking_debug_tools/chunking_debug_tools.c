@@ -79,8 +79,8 @@ void chunk_debug_tools_free(void)
 void chunk_debug_chunk_scheduler_visualizer_draw(const fsl_camera *camera)
 {
     u32 i = 0;
-    hhc_chunk *chunk = NULL;
-    hhc_chunk_bucket bucket = {0};
+    struct chunk *chunk = NULL;
+    struct chunk_bucket bucket = {0};
     u32 bucket_end = 0;
     u32 distance = 0;
     f32 distance_normalized = 0.0f;

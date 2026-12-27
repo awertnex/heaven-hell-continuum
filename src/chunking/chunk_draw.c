@@ -7,19 +7,19 @@
 #include "chunking.h"
 #include "chunking_internal.h"
 
-typedef struct hhc_draw_arrays_indirect_command
+struct draw_arrays_indirect_command
 {
     u32 count;
     u32 instance_count;
     u32 first;
     u32 base_instance;
-} hhc_draw_arrays_indirect_command;
+}; /* draw_arrays_indirect_command */
 
-hhc_chunk_draw chunk_draw = {0};
+struct chunk_draw chunk_draw = {0};
 fsl_mem_arena memory_arena_chunk_draw_internal = {0};
 
 fsl_mem_handle handle_draw_command = {0};
-static hhc_draw_arrays_indirect_command *draw_command = NULL;
+static struct draw_arrays_indirect_command *draw_command = NULL;
 GLuint vao_draw_command = 0;
 GLuint vbo_draw_command = 0;
 
@@ -33,7 +33,7 @@ u32 chunk_draw_init_internal(void)
                 "chunk_draw_init_internal().memory_arena_chunk_draw_internal") != FSL_ERR_SUCCESS ||
 
             fsl_mem_arena_push(&memory_arena_chunk_draw_internal, &handle_draw_command,
-                chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(hhc_draw_arrays_indirect_command),
+                chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(struct draw_arrays_indirect_command),
                 "chunk_draw_init_internal().handle_draw_command") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
@@ -45,7 +45,7 @@ u32 chunk_draw_init_internal(void)
 
 void chunk_draw_free_internal(void)
 {
-    hhc_chunk_draw nochunk_draw = {0};
+    struct chunk_draw nochunk_draw = {0};
     u32 i = 0;
 
     if (chunk_draw.p)
@@ -61,10 +61,10 @@ void chunk_draw_free_internal(void)
     chunk_draw = nochunk_draw;
 }
 
-void chunk_draw_push_internal(hhc_chunk *chunk, u32 *quad_buf, u8 *light_buf,
+void chunk_draw_push_internal(struct chunk *chunk, u32 *quad_buf, u8 *light_buf,
         u32 buf_len)
 {
-    hhc_chunk_mesh *mesh = NULL;
+    struct chunk_mesh *mesh = NULL;
     u32 end = chunk_draw.cursor;
     b8 pushed = FALSE;
 
@@ -141,10 +141,10 @@ cleanup:
             "Failed to Push to `chunk_draw`, Buffer Full");
 }
 
-void chunk_draw_pop_internal(hhc_chunk *chunk)
+void chunk_draw_pop_internal(struct chunk *chunk)
 {
-    hhc_chunk_mesh nomesh = {0};
-    hhc_chunk_mesh *mesh = chunk->mesh;
+    struct chunk_mesh nomesh = {0};
+    struct chunk_mesh *mesh = chunk->mesh;
 
     if (mesh && mesh->initialized)
     {
@@ -179,7 +179,7 @@ void chunk_draw_render(void)
 
 static void chunk_draw_render_v1_internal(void)
 {
-    hhc_chunk *chunk = NULL;
+    struct chunk *chunk = NULL;
     fsl_len draw_count = chunk_draw.count;
     i64 i = chunk_order.chunks_max - 1;
 
@@ -201,7 +201,7 @@ static void chunk_draw_render_v1_internal(void)
 
 static void chunk_draw_render_v2_internal(void)
 {
-    hhc_chunk_mesh *mesh = NULL;
+    struct chunk_mesh *mesh = NULL;
     fsl_len draw_count = chunk_draw.count;
     u32 i = 0;
 
@@ -225,6 +225,6 @@ static void chunk_draw_render_v3_internal(void) /* TODO: make the indirect rende
 {
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, vbo_draw_command);
     glMultiDrawArraysIndirect(GL_TRIANGLE_FAN, draw_command, chunk_draw.count,
-            sizeof(hhc_draw_arrays_indirect_command));
+            sizeof(struct draw_arrays_indirect_command));
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
 }
