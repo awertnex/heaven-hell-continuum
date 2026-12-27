@@ -121,7 +121,7 @@ void input_init(void)
     bind_toggle_super_debug = fsl_key_bind_init(FSL_KEY_GRAVE_ACCENT, 0, 0, 0, 0);
 }
 
-void input_update(hhc_player *p)
+void input_update(struct player *p)
 {
     fsl_physics_force noforce = {0};
     fsl_physics_force *force = &p->force;
@@ -241,26 +241,19 @@ void input_update(hhc_player *p)
         if (p->hit.hit && !gui_menu_id_get() && !core.flag.super_debug)
         {
             if (fsl_is_mouse_press(bind_attack_or_destroy))
-            {
                 block_break(p->hit);
-            }
 
             if (fsl_is_mouse_press(bind_build_or_use))
-            {
                 block_place(p->hit, p->state.hotbar_slots[settings.hotbar_slot_selected].id);
-            }
 
             if (fsl_is_key_press(bind_sample_block))
-            {
-                p->state.hotbar_slots[settings.hotbar_slot_selected].id = GET_BLOCK_ID(*p->hit.block);
-            }
+                p->state.hotbar_slots[settings.hotbar_slot_selected].id =
+			GET_BLOCK_ID(*p->hit.block);
         }
 
         for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
-        {
             if (fsl_is_key_press(bind_hotbar[0][i]) || fsl_is_key_press(bind_hotbar[1][i]))
                 settings_hotbar_slot_selected_set(fsl_mod_i32(i - 1, CONTAINER_HOTBAR_SLOTS_MAX));
-        }
 
         if (fsl_is_key_press(bind_inventory))
             gui_request_menu_open(MENU_ID_INVENTORY, FALSE);

@@ -13,7 +13,7 @@
 typedef i64 chunk_work_budget;
 typedef i64 chunk_work_cost;
 
-typedef enum hhc_chunk_receipt_item
+enum chunk_receipt_item
 {
     CHUNK_RECEIPT_ITEM_GENERATE,
     CHUNK_RECEIPT_ITEM_MESH,
@@ -32,23 +32,23 @@ typedef enum hhc_chunk_receipt_item
     CHUNK_RECEIPT_ITEM_TOTAL, /* 'subtotal' multiplied by 'priority' */
 
     CHUNK_RECEIPT_ITEM_COUNT
-} hhc_chunk_receipt_item;
+}; /* chunk_receipt_item */
 
-typedef struct hhc_chunk_receipt
+struct chunk_receipt
 {
     chunk_work_cost cost[CHUNK_RECEIPT_ITEM_COUNT];
     f64 priority_rate; /* 'subtotal' multiplier */
     chunk_work_cost total; /* 'subtotal' multiplied by `priority_rate` */
-} hhc_chunk_receipt;
+}; /* chunk_receipt */
 
-typedef struct hhc_chunk_receipt_printed
+struct chunk_receipt_printed
 {
     str cost[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP];
     str printed[CHUNK_RECEIPT_CAP];
-} hhc_chunk_receipt_printed;
+}; /* chunk_receipt_printed */
 
 /**
- *  @brief cost of work requested by chunks in a @ref hhc_chunk_scheduler.
+ *  @brief cost of work requested by chunks in a @ref struct chunk_scheduler.
  */
 enum chunk_work_cost_table
 {
@@ -64,7 +64,9 @@ enum chunk_work_cost_table
     CHUNK_WORK_COST_AO = 9032
 }; /* chunk_work_cost_table */
 
-void chunk_work_receipt_evaluate(hhc_chunk_receipt *receipt, u32 chunk_cpi);
-void chunk_work_receipt_print(const hhc_chunk_receipt *src, hhc_chunk_receipt_printed *dst);
+void chunk_work_receipt_evaluate(struct chunk_receipt *receipt, u32 chunk_cpi);
+
+void chunk_work_receipt_print(const struct chunk_receipt *src,
+        struct chunk_receipt_printed *dst);
 
 #endif /* HHC_CHUNK_WORK_H */

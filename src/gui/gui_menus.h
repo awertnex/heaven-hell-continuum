@@ -71,7 +71,7 @@ void gui_menu_world_load_label_status_text_string_set(const str *string);
  *
  *  @return ID of currently open menu, 0 if none open.
  */
-hhc_menu_id gui_menu_id_get(void);
+enum menu_id gui_menu_id_get(void);
 
 /**
  *  @brief send a menu open request.
@@ -81,7 +81,7 @@ hhc_menu_id gui_menu_id_get(void);
  *
  *  @remark passing @ref MENU_ID_NONE pauses the game.
  */
-void gui_request_menu_open(hhc_menu_id menu_index, b8 hard);
+void gui_request_menu_open(enum menu_id menu_index, b8 hard);
 
 /**
  *  @brief process a menu open request.

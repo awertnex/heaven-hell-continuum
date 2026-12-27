@@ -67,6 +67,6 @@ void input_init(void);
  *  @remark only updates player flags, no parameters are updated except for
  *  `p->input`.
  */
-void input_update(hhc_player *p);
+void input_update(struct player *p);
 
 #endif /* HHC_INPUT_H */

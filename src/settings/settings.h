@@ -4,15 +4,15 @@
 #include "deps/fossil/common/limits.h"
 #include "deps/fossil/common/types.h"
 
-typedef struct hhc_setting_handle_header
+struct setting_handle_header
 {
     u32 id; /* setting unique ID */
     u64 gen; /* generational index */
-} hhc_setting_handle_header;
+}; /* setting_handle_header */
 
-typedef struct hhc_setting_handle
+struct setting_handle
 {
-    hhc_setting_handle_header header;
+    struct setting_handle_header header;
     str name[FSL_ID_CAP];
 
     struct /* flag */
@@ -23,9 +23,9 @@ typedef struct hhc_setting_handle
     } flag;
 
     void *data;     /* address of setting value */
-} hhc_setting_handle;
+}; /* setting_handle */
 
-typedef struct hhc_settings
+struct settings
 {
     struct /* gen */
     {
@@ -64,9 +64,9 @@ typedef struct hhc_settings
     b8 anti_aliasing;
     b8 screen_space_ambient_occlusion;
     f32 line_width; /* width of line geometry. (e.g., bounding boxes) */
-} hhc_settings;
+}; /* settings */
 
-extern hhc_settings settings;
+extern struct settings settings;
 
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.

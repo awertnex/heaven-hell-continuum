@@ -29,9 +29,9 @@ fsl_texture *hhc_texture_buf = NULL;
 fsl_mesh *hhc_mesh_buf = NULL;
 fsl_shader_program *hhc_shader_buf = NULL;
 fsl_font *hhc_font_buf[FONT_COUNT] = {0};
-hhc_block *hhc_block_buf = NULL;
+struct block *hhc_block_buf = NULL;
 static fsl_texture *block_textures_internal = NULL;
-hhc_g_buffer g_buf = {0};
+struct g_buffer g_buf = {0};
 
 static GLuint ssbo_texture_indices_id = 0;
 static u32 ssbo_texture_indices[BLOCK_COUNT * 6] = {0};
@@ -104,7 +104,7 @@ u32 assets_init(void)
                 "assets_init().shader") != FSL_ERR_SUCCESS ||
 
             fsl_mem_arena_push(&memory_arena_assets_internal, &handle_block_internal,
-                BLOCK_COUNT * sizeof(hhc_block),
+                BLOCK_COUNT * sizeof(struct block),
                 "assets_init().blocks") != FSL_ERR_SUCCESS ||
 
             fsl_mem_arena_push(&memory_arena_assets_internal, &handle_block_textures_internal,
@@ -343,7 +343,7 @@ void assets_free(void)
     fsl_mem_arena_free(&memory_arena_assets_internal, "assets_free().memory_arena_assets_internal");
 }
 
-u32 g_buffer_init(hhc_g_buffer *buf, i32 size_x, i32 size_y)
+u32 g_buffer_init(struct g_buffer *buf, i32 size_x, i32 size_y)
 {
     GLuint status = 0;
     GLuint attachments[3] =
@@ -440,9 +440,9 @@ cleanup:
     return *GAME_ERR;
 }
 
-void g_buffer_free(hhc_g_buffer *buf)
+void g_buffer_free(struct g_buffer *buf)
 {
-    hhc_g_buffer nog_buf = {0};
+    struct g_buffer nog_buf = {0};
 
     if (!buf)
         return;

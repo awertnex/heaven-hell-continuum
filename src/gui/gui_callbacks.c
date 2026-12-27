@@ -1,7 +1,6 @@
 #include "deps/fossil/engine/engine.h"
 #include "deps/fossil/string/string.h"
-#include "deps/fossil/ui/ui_element.h"
-#include "deps/fossil/ui/ui_event.h"
+#include "deps/fossil/ui/ui_types.h"
 
 #include "../settings/settings.h"
 
@@ -13,7 +12,6 @@
 #include "gui_menus.h"
 
 #include "../plugins/chunking_debug_tools/chunking_debug_tools.h"
-#include "../plugins/super_debugger/super_debugger.h"
 
 void ui_button_enter_func(fsl_ui_event event, void *data)
 {

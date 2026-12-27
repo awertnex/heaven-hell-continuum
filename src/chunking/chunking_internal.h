@@ -60,85 +60,82 @@
 
 /* ---- section: chunk ------------------------------------------------------ */
 
-typedef void chunk_work_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+typedef void chunk_work_func(struct chunk *chunk, chunk_work_budget budget,
+        struct chunk_receipt *receipt);
 
 /**
  *  @brief a block and all six neighbors surrounding it.
  */
-typedef struct hhc_block_neighbors
+struct block_neighbors
 {
     u16 *b, *px, *nx, *py, *ny, *pz, *nz;
-} hhc_block_neighbors;
+}; /* block_neighbors */
 
 /**
  *  @brief a block and all 27 neighbors surrounding it.
  */
-typedef struct hhc_block_neighbors_full
+struct block_neighbors_full
 {
     u16 *b[3][3][3];
-} hhc_block_neighbors_full;
+}; /* block_neighbors_full */
 
 /**
  *  @brief a chunk and all six neighbors surrounding it.
  */
-typedef struct hhc_chunk_neighbors
+struct chunk_neighbors
 {
-    hhc_chunk *ch, *px, *nx, *py, *ny, *pz, *nz;
-} hhc_chunk_neighbors;
+    struct chunk *ch, *px, *nx, *py, *ny, *pz, *nz;
+}; /* chunk_neighbors */
 
 /**
  *  @brief a chunk and all 27 neighbors surrounding it.
  */
-typedef struct hhc_chunk_neighbors_full
+struct chunk_neighbors_full
 {
-    hhc_chunk *ch[3][3][3];
-} hhc_chunk_neighbors_full;
+    struct chunk *ch[3][3][3];
+}; /* chunk_neighbors_full */
 
 /**
  *  @brief chunk buffer, raw chunk data.
  */
-typedef struct hhc_chunk_buffer
+struct chunk_buffer
 {
-    /**
-     *  @brief position of first empty slot in `p`.
-     */
-    u32 cursor;
-
     fsl_mem_handle handle;
-    hhc_chunk *p;           /* cached pointer from `handle` */
-} hhc_chunk_buffer;
+    struct chunk *p; /* cached pointer from `handle` */
+    u32 cursor; /* position of first empty slot in `p` */
+}; /* chunk_buffer */
 
 /**
- *  @brief chunk-scheduler bucket for a unique distance away from @ref chunk_tab center index.
+ *  @brief chunk-scheduler bucket for a unique distance away from
+ *  @ref struct chunk_tab center index.
  */
-typedef struct hhc_chunk_bucket
+struct chunk_bucket
 {
     u32 count;  /* number of chunks scheduled */
-    u32 pos;    /* start position of bucket into @ref chunk_order.p */
+    u32 pos;    /* start position of bucket into @ref struct chunk_order.p */
     u32 len;    /* total number of slots in bucket */
     u32 push;   /* push position within bucket */
     u32 pop;    /* pop position within bucket */
-} hhc_chunk_bucket;
+}; /* chunk_bucket */
 
 /**
  *  @brief schedule of chunks to be processed.
  */
-typedef struct hhc_chunk_scheduler
+struct chunk_scheduler
 {
-    fsl_len count;          /* number of chunks scheduled */
+    fsl_len count;      /* number of chunks scheduled */
 
     fsl_mem_handle handle_p;
     fsl_mem_handle handle_bucket;
-    hhc_chunk **p;          /* cached pointer from `schedule` */
-    hhc_chunk_bucket *bucket; /* cached pointer from `schedule` */
-    u32 buckets_max;        /* total number of members in `bucket` */
+    struct chunk **p;   /* cached pointer from `schedule` */
+    struct chunk_bucket *bucket; /* cached pointer from `bucket` */
+    u32 buckets_max;    /* total number of members in `bucket` */
     u32 priority; /* index of current bucket being parsed */
-} hhc_chunk_scheduler;
+}; /* chunk_scheduler */
 
 /* ---- section: declarations ----------------------------------------------- */
 
-extern hhc_chunk_scheduler chunk_sched;
+extern struct chunk_scheduler chunk_sched;
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -146,21 +143,21 @@ u32 chunk_draw_init_internal(void);
 void chunk_draw_free_internal(void);
 
 /**
- *  @brief allocate a new mesh for a chunk onto a @ref hhc_chunk_draw or update
- *  existing allocated mesh.
+ *  @brief allocate a new mesh for a chunk onto a @ref struct chunk_draw or
+ *  update existing allocated mesh.
  */
-void chunk_draw_push_internal(hhc_chunk *chunk, u32 *quad_buf, u8 *light_buf,
+void chunk_draw_push_internal(struct chunk *chunk, u32 *quad_buf, u8 *light_buf,
         u32 buf_len);
 
-void chunk_draw_pop_internal(hhc_chunk *chunk);
+void chunk_draw_pop_internal(struct chunk *chunk);
 
 /**
  *  @brief get radius of sphere squared as per internal conventions.
  */
 u32 chunk_sphere_radius_get_internal(u32 radius);
 
-hhc_chunk_neighbors chunk_neighbors_get_internal(hhc_chunk *chunk);
-hhc_chunk_neighbors_full chunk_neighbors_full_get_internal(hhc_chunk *chunk);
+struct chunk_neighbors chunk_neighbors_get_internal(struct chunk *chunk);
+struct chunk_neighbors_full chunk_neighbors_full_get_internal(struct chunk *chunk);
 
 /**
  *  @brief chunk idle state function, do absolutely nothing.
@@ -182,8 +179,9 @@ chunk_work_func chunk_work_generate_func;
  *
  *  automatically called from @ref chunk_work_generate_func().
  */
-chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
-        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt);
+chunk_work_cost chunk_generate_internal(struct terrain_shaper *shaper,
+        struct chunk_neighbors_full *cnf,
+        chunk_work_budget budget, struct chunk_receipt *receipt);
 
 /**
  *  @brief make chunk mesh and upload to VRAM.

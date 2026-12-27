@@ -5,9 +5,9 @@
 
 #include "terrain.h"
 
-hhc_terrain_free_func terrain_free_func = NULL;
+hhc_terrain_free_func *terrain_free_func = NULL;
 
-u32 terrain_spec_init(hhc_terrain_noise_spec *spec, u64 terrain_noise_count,
+u32 terrain_spec_init(struct terrain_noise_spec *spec, u64 terrain_noise_count,
         u64 biome_count)
 {
     if (spec->initialized)
@@ -20,7 +20,7 @@ u32 terrain_spec_init(hhc_terrain_noise_spec *spec, u64 terrain_noise_count,
                 "terrain_spec_init().spec->freq") != FSL_ERR_SUCCESS ||
             fsl_mem_alloc((void*)&spec->offset, terrain_noise_count * sizeof(f64),
                 "terrain_spec_init().spec->offset") != FSL_ERR_SUCCESS ||
-            fsl_mem_alloc((void*)&spec->biome, biome_count * sizeof(hhc_biome),
+            fsl_mem_alloc((void*)&spec->biome, biome_count * sizeof(struct biome),
                 "terrain_spec_init().spec->biome") != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -37,7 +37,7 @@ cleanup:
     return *GAME_ERR;
 }
 
-void terrain_spec_set(hhc_terrain_noise_spec *spec, u64 noise_index,
+void terrain_spec_set(struct terrain_noise_spec *spec, u64 noise_index,
         f64 amp, f64 freq, f64 post_offset)
 {
     spec->amp[noise_index] = amp;
@@ -45,9 +45,9 @@ void terrain_spec_set(hhc_terrain_noise_spec *spec, u64 noise_index,
     spec->offset[noise_index] = post_offset;
 }
 
-void terrain_spec_free(hhc_terrain_noise_spec *spec)
+void terrain_spec_free(struct terrain_noise_spec *spec)
 {
-    hhc_terrain_noise_spec nospec = {0};
+    struct terrain_noise_spec nospec = {0};
 
     if (!spec->initialized)
         return;
@@ -58,19 +58,19 @@ void terrain_spec_free(hhc_terrain_noise_spec *spec)
             "terrain_spec_init().spec->freq");
     fsl_mem_free((void*)&spec->offset, spec->noise_count * sizeof(f64),
             "terrain_spec_init().spec->offset");
-    fsl_mem_free((void*)&spec->biome, spec->biome_count * sizeof(hhc_biome),
+    fsl_mem_free((void*)&spec->biome, spec->biome_count * sizeof(struct biome),
             "terrain_spec_init().spec->biome");
 
     *spec = nospec;
 }
 
-u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u64 seed,
+u32 terrain_shaper_context_init(struct terrain_shaper_context *ctx, u64 seed,
         hhc_terrain_free_func free_func, u32 count)
 {
     if (ctx->initialized)
         terrain_shaper_context_free(ctx);
 
-    if (fsl_mem_map((void*)&ctx->shaper, count * sizeof(hhc_terrain_shaper),
+    if (fsl_mem_map((void*)&ctx->shaper, count * sizeof(struct terrain_shaper),
                 "terrain_shaper_context_init().ctx->shaper") != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
@@ -84,13 +84,13 @@ u32 terrain_shaper_context_init(hhc_terrain_shaper_context *ctx, u64 seed,
     return *GAME_ERR;
 }
 
-u32 terrain_shaper_context_push(hhc_terrain_shaper_context *ctx,
+u32 terrain_shaper_context_push(struct terrain_shaper_context *ctx,
         hhc_sampler_noise_axis_update_func axis_update_x_func,
         hhc_sampler_noise_axis_update_func axis_update_y_func,
         hhc_sampler_noise_axis_update_func axis_update_z_func,
         hhc_sampler_noise_bake_func noise_bake_func,
         hhc_terrain_shape_func shape_func,
-        hhc_terrain_noise_spec *spec,
+        struct terrain_noise_spec *spec,
         u64 shaper_noise_count, u64 noise_sample_count,
         f64 map_radius_x, f64 map_radius_y, f64 map_radius_z,
         f64 map_diameter_x, f64 map_diameter_y, f64 map_diameter_z,
@@ -131,7 +131,7 @@ u32 terrain_shaper_context_push(hhc_terrain_shaper_context *ctx,
     return *GAME_ERR;
 }
 
-void terrain_shaper_context_free(hhc_terrain_shaper_context *ctx)
+void terrain_shaper_context_free(struct terrain_shaper_context *ctx)
 {
     u32 i = 0;
 
@@ -141,7 +141,7 @@ void terrain_shaper_context_free(hhc_terrain_shaper_context *ctx)
     for (; i < ctx->cursor; ++i)
         fsl_torus_sampler_free(&ctx->shaper[i].ts);
 
-    fsl_mem_unmap((void*)&ctx->shaper, ctx->count * sizeof(hhc_terrain_shaper),
+    fsl_mem_unmap((void*)&ctx->shaper, ctx->count * sizeof(struct terrain_shaper),
             "terrain_shaper_context_free().ctx->shaper");
 
     ctx->count = 0;

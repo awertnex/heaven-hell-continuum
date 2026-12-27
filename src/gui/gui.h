@@ -15,7 +15,7 @@
 #define UI_TINT_TEXT_BUTTON_DISABLED 0x242424ff
 #define UI_TINT_TEXT_BUTTON_SHADOW  0x00000020
 
-enum ui_element_index
+enum ui_element
 {
     /* ---- section: sprite ------------------------------------------------- */
 
@@ -119,7 +119,7 @@ enum ui_element_index
     UI_ELEMENT_DEBUG_INFO_MAX,
 
     UI_ELEMENT_COUNT = UI_ELEMENT_DEBUG_INFO_MAX
-}; /* ui_element_index */
+}; /* ui_element */
 
 #define UI_ELEMENT_MENU_TITLE_COUNT \
     (UI_ELEMENT_MENU_TITLE_MAX - UI_ELEMENT_MENU_TITLE_FIRST)
@@ -133,7 +133,7 @@ enum ui_element_index
 #define UI_ELEMENT_MENU_WORLD_LOAD_COUNT \
     (UI_ELEMENT_MENU_WORLD_LOAD_MAX - UI_ELEMENT_MENU_WORLD_LOAD_FIRST)
 
-enum menu_index
+enum menu
 {
     MENU_NONE,
     MENU_TITLE,
@@ -145,7 +145,7 @@ enum menu_index
     MENU_GAME_PAUSE,
     MENU_DEATH,
     MENU_COUNT
-}; /* menu_index */
+}; /* menu */
 
 extern fsl_ui_element *hhc_ui_element;
 extern u64 *hhc_ui_element_gen;

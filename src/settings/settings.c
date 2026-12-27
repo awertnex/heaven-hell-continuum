@@ -17,7 +17,7 @@
 
 #define SETTINGS_FILE_SIZE_MAX (8 * 1024)
 
-hhc_settings settings = {0};
+struct settings settings = {0};
 
 u32 settings_init(void)
 {

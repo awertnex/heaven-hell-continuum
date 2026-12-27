@@ -79,12 +79,6 @@
  *  31 [00000000 00000000 00000000 11110000] 00; */
 #define MASK_BLOCK_AO           0x00000000000000f0
 
-typedef struct hhc_chunk        hhc_chunk;
-typedef struct hhc_chunk_mesh   hhc_chunk_mesh;
-typedef struct hhc_chunk_order  hhc_chunk_order;
-typedef struct hhc_chunk_table  hhc_chunk_table;
-typedef struct hhc_chunk_draw   hhc_chunk_draw;
-
 enum quad_shift
 {
     SHIFT_QUAD_X =              0,
@@ -127,7 +121,7 @@ enum chunk_flag
 }; /* chunk_flag */
 
 typedef u8 hhc_chunk_status;
-enum chunk_status_index
+enum chunk_status
 {
     STATUS_CHUNK_IDLE,
     STATUS_CHUNK_LOADING,
@@ -140,12 +134,15 @@ enum chunk_status_index
     STATUS_CHUNK_DONE_NON_VISIBLE,
     STATUS_CHUNK_DONE_AIR,
     STATUS_CHUNK_COUNT
-}; /* chunk_status_index */
+}; /* chunk_status */
 
-struct hhc_chunk
+struct chunk;
+struct chunk_mesh;
+
+struct chunk
 {
-    hhc_chunk_flag flag; /* enum: @ref chunk_flag */
-    hhc_chunk_status status; /* enum: @ref chunk_status */
+    hhc_chunk_flag flag;
+    hhc_chunk_status status;
     v3i16 pos_world; /* world position, in chunk-space (for rendering) */
     v3i16 pos_wrap; /* canonical position, in chunk-space (for serialization) */
 
@@ -183,9 +180,9 @@ struct hhc_chunk
     u32 cpi;
 
     /**
-     *  @brief managed by a @ref hhc_chunk_draw, if needed.
+     *  @brief managed by a @ref struct chunk_draw, if needed.
      */
-    hhc_chunk_mesh *mesh;
+    struct chunk_mesh *mesh;
 
     u16 block[CHUNK_DIAMETER][CHUNK_DIAMETER][CHUNK_DIAMETER];
 
@@ -195,11 +192,11 @@ struct hhc_chunk
      *
      *  @remark only assigned by chunk scheduler @ref chunk_sched.
      */
-    hhc_chunk_receipt receipt;
+    struct chunk_receipt receipt;
 
-}; /* hhc_chunk */
+}; /* chunk */
 
-struct hhc_chunk_mesh
+struct chunk_mesh
 {
     b8 initialized;
     GLuint vao;
@@ -233,75 +230,74 @@ struct hhc_chunk_mesh
 
     u32 buf_len; /* length of both buffers */
 
-    hhc_chunk *chunk; /* chunk the mesh is a member of */
-}; /* hhc_chunk_mesh */
+    struct chunk *chunk; /* chunk the mesh is a member of */
+}; /* chunk_mesh */
 
 /**
- *  @brief chunk pointer look-up table that points to @ref chunk_buffer.p addresses.
+ *  @brief chunk pointer look-up table that points to @ref chunk_buffer.p
+ *  addresses.
  *
- *  @ref chunk_buffer.p addresses ordered by their positions in 3d space relative to player position.
+ *  @ref chunk_buffer.p addresses ordered by their positions in 3d space
+ *  relative to player position.
  */
-struct hhc_chunk_table
+struct chunk_table
 {
     fsl_mem_handle handle;
-    hhc_chunk **p; /* cached pointer from `handle` */
+    struct chunk **p; /* cached pointer from `handle` */
+    u32 index; /* player-relative `p` access */
 
-    /**
-     *  @brief player-relative `p` access.
-     */
-    u32 index;
-
-    hhc_chunk_receipt_printed receipt_center; /* receipt info of center-most chunk */
-}; /* hhc_chunk_table */
+    /* receipt info of player's current chunk */
+    struct chunk_receipt_printed receipt_center;
+}; /* chunk_table */
 
 /**
- *  @brief chunk pointer pointer look-up table that points to @ref chunk_table.p addresses.
+ *  @brief chunk pointer pointer look-up table that points to @ref chunk_table.p
+ *  addresses.
  *
- *  @ref chunk_table.p addresses ordered by distance from @ref chunk_tab center in ascending order.
+ *  @ref chunk_table.p addresses ordered by distance from @ref chunk_tab center,
+ *  in ascending order.
  */
-struct hhc_chunk_order
+struct chunk_order
 {
     fsl_mem_handle handle_p;
     fsl_mem_handle handle_inv;
     u32 *p; /* cached pointer from `handle_p` */
 
     /**
-     *  @brief inverse of @ref chunk_order.p, to translate @ref chunk_tab.p indices
+     *  @brief inverse of @ref chunk_order.p, translate @ref chunk_tab.p indices
      *  to @ref chunk_order.p indices.
-     *
-     *  @remark cached pointer from `handle_inv`.
      */
-    u32 *inv;
+    u32 *inv; /* cached pointer from `handle_inv` */
 
     /**
-     *  @brief look-up table to reduce redundant checking of untouched indices of @ref chunk_tab
-     *  and @ref chunk_order.
+     *  @brief look-up table to reduce redundant checking of untouched indices
+     *  of @ref chunk_tab and @ref chunk_order.
      *
-     *  1-based indexing, so to use render-distance as an index.
+     *  1-based indexing, for using render-distance as an index.
      *
-     *  the sphere of chunks around @ref chunk_tab center are the only chunks that ever
-     *  get processed, and since @ref chunk_order is a look-up that orders @ref chunk_tab
-     *  addresses by their distance from that table's center, it becomes easy to iterate
-     *  from @ref chunk_order.p[0] to @ref chunk_order.p[chunk_order.len[render_distance]]
-     *  (or @ref chunk_order.chunks_max) and get exactly that sphere.
+     *  the sphere of chunks around @ref chunk_tab center are the only chunks
+     *  that get processed, and since @ref chunk_order is a look-up that orders
+     *  @ref chunk_tab addresses by their distance from the center index, it
+     *  becomes easy to iterate from @ref chunk_order.p[0] to @ref
+     *  chunk_order.p[chunk_order.len[render_distance] - 1] (or @ref
+     *  chunk_order.chunks_max) and get exactly that sphere.
      *
-     *  @remark index 0 of this array is always 0 since render distance of 0 is not
-     *  possible (it is possible, but goofy).
+     *  @remark index 0 of this array is always 0 since render distance of 0 is
+     *  not possible (it is possible, but goofy).
      *
-     *  @remark read-only, initialized internally in @ref chunking_init().
+     *  @remark read-only, initialized internally.
      */
     u32 len[SET_RENDER_DISTANCE_MAX + 1];
 
     /**
-     *  @brief max number of chunks for current render distance setting,
-     *  cached from `len`.
+     *  @brief max chunk count for current render distance setting, cached from
+     *  `len`.
      *
-     *  @remark read-only, initialized internally in @ref chunking_init() and
-     *  updated in @ref setting_render_distance_set().
+     *  @remark read-only, updated internally.
      */
     u32 chunks_max;
 
-}; /* hhc_chunk_order */
+}; /* chunk_order */
 
 /**
  *  @brief buffer of drawable chunks.
@@ -311,15 +307,15 @@ struct hhc_chunk_order
  *
  *  @remark updated on a fixed time-step.
  */
-struct hhc_chunk_draw
+struct chunk_draw
 {
     fsl_len count;          /* number of chunks listed */
     u32 offset;             /* offset of draw into @ref chunk_order.p */
     u32 cursor;             /* dirty chunk scanner */
     fsl_mem_handle handle;
-    hhc_chunk_mesh *p;      /* cached pointer from `handle` */
+    struct chunk_mesh *p;   /* cached pointer from `handle` */
     fsl_len len;            /* number of members in `p` */
-}; /* hhc_chunk_draw */
+}; /* chunk_draw */
 
 #define GET_BLOCK_ID(block) \
     (block & MASK_BLOCK_ID)
@@ -344,9 +340,9 @@ struct hhc_chunk_draw
 
 /* ---- section: declarations ----------------------------------------------- */
 
-extern hhc_chunk_table chunk_tab;
-extern hhc_chunk_order chunk_order;
-extern hhc_chunk_draw chunk_draw;
+extern struct chunk_table chunk_tab;
+extern struct chunk_order chunk_order;
+extern struct chunk_draw chunk_draw;
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -376,7 +372,7 @@ u32 chunking_init(v3i32 *player_chunk_delta);
  *
  *  @return number of chunks generated on function invocation.
  */
-u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit,
+u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, struct block_hit hit,
         chunk_work_budget budget);
 
 void chunking_unload(void);
@@ -386,7 +382,7 @@ void chunking_free(void);
  *  @brief attach a terrain shaper context (a series of terrain shaper functions
  *  to use in chunk generation) for use in chunk work.
  */
-void chunking_terrain_shaper_context_attach(hhc_terrain_shaper_context *ctx);
+void chunking_terrain_shaper_context_attach(struct terrain_shaper_context *ctx);
 
 /**
  *  @brief draw all world chunks to a framebuffer of choice.
@@ -401,7 +397,7 @@ void chunk_draw_render(void);
  *  @return chunk at index if `x`, `y` and `z` are within chunk bounds and
  *  return the correct neighboring chunk otherwise.
  */
-hhc_chunk *chunk_resolved_get(u32 index, i32 x, i32 y, i32 z);
+struct chunk *chunk_resolved_get(u32 index, i32 x, i32 y, i32 z);
 
 /**
  *  @brief get index of chunk in @ref chunk_tab by world coordinates relative to chunk position.
@@ -420,22 +416,22 @@ u32 chunk_index_get(v3i32 chunk_pos, v3i64 pos);
  *  @return block address in chunk if `x`, `y` and `z` are within chunk bounds and
  *  return the correct block in the neighboring chunk otherwise.
  */
-u16 *block_resolved_get(hhc_chunk *chunk, i32 x, i32 y, i32 z);
+u16 *block_resolved_get(struct chunk *chunk, i32 x, i32 y, i32 z);
 
 /**
  *  @brief get first block pointed at by start point towards end point.
  *
  *  @param origin entity's origin point, used to get entity's current chunk.
  */
-block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start_z,
+struct block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start_z,
         f64 end_x, f64 end_y, f64 end_z, f64 distance_max);
 
 /**
  *  @param index index into global array @ref chunk_tab.
  *  @param normal face direction to place block onto.
  */
-void block_place(block_hit hit, enum block_id block_id);
+void block_place(struct block_hit hit, enum block_id block_id);
 
-void block_break(block_hit hit);
+void block_break(struct block_hit hit);
 
 #endif /* HHC_CHUNKING_H */

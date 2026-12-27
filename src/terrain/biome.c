@@ -20,10 +20,10 @@
 #define BIOME_NOISE_LIFE_MAX            140.0
 #define BIOME_NOISE_LIFE_MIN            2.0
 
-hhc_biome biome_init(str *name, f64 temperature, f64 humidity, f64 extremity,
+struct biome biome_init(str *name, f64 temperature, f64 humidity, f64 extremity,
         f64 roughness, f64 depth, f64 life, enum block_id favorite_block)
 {
-    hhc_biome biome = {0};
+    struct biome biome = {0};
 
     snprintf(biome.name, FSL_ID_CAP, "%s", name);
 
@@ -55,7 +55,7 @@ f64 biome_param_set(f64 param, f64 min, f64 max)
     return fsl_map_range_f64(param, min, max, 0.0, 1.0);
 }
 
-f64 biome_score_get(hhc_biome a, hhc_biome b)
+f64 biome_score_get(struct biome a, struct biome b)
 {
     u32 i = 0;
     f64 sum = 0.0;

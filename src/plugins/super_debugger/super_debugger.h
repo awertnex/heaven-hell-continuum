@@ -13,14 +13,14 @@
 #define super_debugger_button_update(button, row) \
     super_debugger_button_update_func((fsl_ui_element*)(button), (row))
 
-enum ui_element_panel_sdb_index
+enum ui_element_panel_sdb
 {
     UI_ELEMENT_SDB_PANEL_CONFIG,
     UI_ELEMENT_SDB_PANEL_LOGGER,
     UI_ELEMENT_SDB_PANEL_COUNT
-}; /* ui_element_panel_sdb_index */
+}; /* ui_element_panel_sdb */
 
-enum ui_element_button_sdb_index
+enum ui_element_button_sdb
 {
     UI_ELEMENT_SDB_TOGGLE_LOGGER,
     UI_ELEMENT_SDB_TOGGLE_TRANS_BLOCKS,
@@ -31,7 +31,7 @@ enum ui_element_button_sdb_index
     UI_ELEMENT_SDB_RELOAD_SHADERS,
     UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER,
     UI_ELEMENT_SDB_BUTTON_COUNT
-}; /* ui_element_button_sdb_index */
+}; /* ui_element_button_sdb */
 
 extern fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT];
 extern fsl_ui_element ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT];
