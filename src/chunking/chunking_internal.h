@@ -60,7 +60,8 @@
 
 /* ---- section: chunk ------------------------------------------------------ */
 
-typedef void (*chunk_work_func)(hhc_chunk *chunk, chunk_work_budget budget, hhc_chunk_receipt *receipt);
+typedef void chunk_work_func(hhc_chunk *chunk, chunk_work_budget budget,
+        hhc_chunk_receipt *receipt);
 
 /**
  *  @brief a block and all six neighbors surrounding it.
@@ -164,20 +165,17 @@ hhc_chunk_neighbors_full chunk_neighbors_full_get_internal(hhc_chunk *chunk);
 /**
  *  @brief chunk idle state function, do absolutely nothing.
  */
-chunk_work_func chunk_work_idle_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+chunk_work_func chunk_work_idle_func;
 
 /**
  *  @brief load chunk from disk and generate if not found.
  */
-chunk_work_func chunk_work_load_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+chunk_work_func chunk_work_load_func;
 
 /**
  *  @brief generate chunk blocks.
  */
-chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+chunk_work_func chunk_work_generate_func;
 
 /**
  *  @brief actually generate chunk blocks, can be called in series.
@@ -190,25 +188,21 @@ chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
 /**
  *  @brief make chunk mesh and upload to VRAM.
  */
-chunk_work_func chunk_work_mesh_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+chunk_work_func chunk_work_mesh_func;
 
 /**
  *  @brief calculate chunk lighting and upload to VRAM.
  */
-chunk_work_func chunk_work_light_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+chunk_work_func chunk_work_light_func;
 
 /**
  *  @brief calculate chunk ambient occlusion and upload to VRAM.
  */
-chunk_work_func chunk_work_ao_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+chunk_work_func chunk_work_ao_func;
 
 /**
  *  @brief finish chunk work and return to idle state.
  */
-chunk_work_func chunk_work_finish_func(hhc_chunk *chunk, chunk_work_budget budget,
-        hhc_chunk_receipt *receipt);
+chunk_work_func chunk_work_finish_func;
 
 #endif /* HHC_CHUNKING_INTERNAL_H */
