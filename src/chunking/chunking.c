@@ -127,7 +127,29 @@ static void chunk_buf_dump_internal(b8 hard);
 /**
  *  @internal
  */
+static hhc_mirror_index_get_func mirror_index_x_get_func;
+
+/**
+ *  @internal
+ */
+static hhc_mirror_index_get_func mirror_index_y_get_func;
+
+/**
+ *  @internal
+ */
+static hhc_mirror_index_get_func mirror_index_z_get_func;
+
+/**
+ *  @internal
+ */
 static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta);
+
+/**
+ *  @internal
+ */
+static struct buf_shift_context buf_shift_context_get(
+	u32 size_x, u32 size_y, u32 size_z,
+	i32 delta_x, i32 delta_y, i32 delta_z);
 
 /**
  *  @brief set new chunk position.
@@ -537,6 +559,7 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, struct block_
 	if (core.debug.chunk_gizmo)
 		chunk_debug_chunk_gizmo_bake(FALSE);
 
+#if MODE_INTERNAL_SHIFT_CHUNK_TAB
 	chunk_delta.x = player_chunk.x - player_chunk_delta->x;
 	chunk_delta.y = player_chunk.y - player_chunk_delta->y;
 	chunk_delta.z = player_chunk.z - player_chunk_delta->z;
@@ -547,6 +570,7 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, struct block_
 		chunk_buf_dump_internal(FALSE);
 		*player_chunk_delta = player_chunk;
 	}
+#endif /* MODE_INTERNAL_SHIFT_CHUNK_TAB */
 
 	chunk_buf_update_internal(player_chunk_delta);
 
@@ -1508,165 +1532,105 @@ static void chunk_buf_dump_internal(b8 hard)
 	world_notify_chunk_dump();
 }
 
+static u32 mirror_index_x_get_func(
+	i32 pos_x, i32 pos_y, i32 pos_z,
+	u32 size_x, u32 size_y, u32 size_z)
+{
+	(void)size_z;
+	return
+		size_x - 1 - pos_x +
+		pos_y * size_x +
+		pos_z * size_x * size_y;
+}
+
+static u32 mirror_index_y_get_func(
+	i32 pos_x, i32 pos_y, i32 pos_z,
+	u32 size_x, u32 size_y, u32 size_z)
+{
+	(void)size_z;
+	return
+		pos_x +
+		(size_y - 1 - pos_y) * size_x +
+		pos_z * size_x * size_y;
+}
+
+static u32 mirror_index_z_get_func(
+	i32 pos_x, i32 pos_y, i32 pos_z,
+	u32 size_x, u32 size_y, u32 size_z)
+{
+	return
+		pos_x +
+		pos_y * size_x +
+		(size_z - 1 - pos_z) * size_x * size_y;
+}
+
 static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta)
 {
-	u32 index_bound_start = 0;
-	u32 index_bound_end = 0;
-	v3u32 index_offsets_positive = {0};
-	v3u32 index_offsets_negative = {0};
-	u32 *index_bound = NULL;
-	u32 *index_bound_inv = NULL;
-	u32 *index_offset = NULL;
-	u32 *index_offset_inv = NULL;
-	v3u32 mirror_indices = {0};
-	u32 *mirror_index = NULL;
+	struct buf_shift_context ctx = {0};
+	u32 mirror_index = 0;
 	u32 target_index = 0;
 	b8 is_on_edge = FALSE;
-	v3u32 i = {0};
-	u32 j = 0;
-	v4u32 start = {0};
-	u32 end = 0;
-	u32 *coordinate = NULL;
-	v3i32 DELTA = {0};
-	u32 AXIS = 0;
-	i32 INCREMENT = 0;
-
-	index_bound_start = 0;
-	index_bound_end = settings.chunk_buf_diameter - 1;
-	index_offsets_positive.x = 1;
-	index_offsets_positive.y = settings.chunk_buf_diameter;
-	index_offsets_positive.z = settings.chunk_buf_layer;
-	index_offsets_negative.x = -1;
-	index_offsets_negative.y = -settings.chunk_buf_diameter;
-	index_offsets_negative.z = -settings.chunk_buf_layer;
-	end = settings.chunk_buf_diameter;
+	v3u32 pos = {0};
+	i32 i[3] = {0};
+	i32 j = 0;
 
 perform_shift:
-	DELTA.x = player_chunk.x - player_chunk_delta->x;
-	DELTA.y = player_chunk.y - player_chunk_delta->y;
-	DELTA.z = player_chunk.z - player_chunk_delta->z;
+	ctx = buf_shift_context_get(
+		settings.chunk_buf_diameter,
+		settings.chunk_buf_diameter,
+		settings.chunk_buf_diameter,
+		player_chunk.x - player_chunk_delta->x,
+		player_chunk.y - player_chunk_delta->y,
+		player_chunk.z - player_chunk_delta->z);
 
-	if (DELTA.x > 0) {
-		AXIS = 1;
-		INCREMENT = 1;
-		index_offset = &index_offsets_negative.x;
-		index_offset_inv = &index_offsets_positive.x;
-	} else if (DELTA.x < 0) {
-		AXIS = 1;
-		INCREMENT = -1;
-		index_offset = &index_offsets_positive.x;
-		index_offset_inv = &index_offsets_negative.x;
-	} else if (DELTA.y > 0) {
-		AXIS = 2;
-		INCREMENT = 1;
-		index_offset = &index_offsets_negative.y;
-		index_offset_inv = &index_offsets_positive.y;
-	} else if (DELTA.y < 0) {
-		AXIS = 2;
-		INCREMENT = -1;
-		index_offset = &index_offsets_positive.y;
-		index_offset_inv = &index_offsets_negative.y;
-	} else if (DELTA.z > 0) {
-		AXIS = 3;
-		INCREMENT = 1;
-		index_offset = &index_offsets_negative.z;
-		index_offset_inv = &index_offsets_positive.z;
-	} else if (DELTA.z < 0) {
-		AXIS = 3;
-		INCREMENT = -1;
-		index_offset = &index_offsets_positive.z;
-		index_offset_inv = &index_offsets_negative.z;
-	}
-
-	switch (AXIS) {
-	case 1:
-		DELTA.x -= INCREMENT;
-		player_chunk_delta->x += INCREMENT;
-		mirror_index = &mirror_indices.x;
-		coordinate = &i.x;
-		break;
-
-	case 2:
-		DELTA.y -= INCREMENT;
-		player_chunk_delta->y += INCREMENT;
-		mirror_index = &mirror_indices.y;
-		coordinate = &i.y;
-		break;
-
-	case 3:
-		DELTA.z -= INCREMENT;
-		player_chunk_delta->z += INCREMENT;
-		mirror_index = &mirror_indices.z;
-		coordinate = &i.z;
-		break;
-
-	default:
+	if (!ctx.diff[0] && !ctx.diff[1] && !ctx.diff[2])
+	{
 		*player_chunk_delta = player_chunk;
 		return;
 	}
 
-	switch (INCREMENT) {
-	case -1:
-		index_bound = &index_bound_end;
-		index_bound_inv = &index_bound_start;
-		start.x = settings.chunk_buf_diameter - 1;
-		start.y = settings.chunk_buf_diameter - 1;
-		start.z = settings.chunk_buf_diameter - 1;
-		start.w = settings.chunk_buf_volume - 1;
-		break;
+	player_chunk_delta->x += ctx.diff[0];
+	player_chunk_delta->y += ctx.diff[1];
+	player_chunk_delta->z += ctx.diff[2];
 
-	case 1:
-		index_bound = &index_bound_start;
-		index_bound_inv = &index_bound_end;
-		start.x = 0;
-		start.y = 0;
-		start.z = 0;
-		start.w = 0;
-		break;
-
-	default:
-		*player_chunk_delta = player_chunk;
-		return;
-	}
-
-	j = start.w;
-	for (i.z = start.z; i.z < end; i.z += INCREMENT) {
-		for (i.y = start.y; i.y < end; i.y += INCREMENT) {
-			for (i.x = start.x; i.x < end; i.x += INCREMENT, j += INCREMENT) {
+	for (i[2] = ctx.start[2]; i[2] != ctx.end[2]; i[2] += ctx.incr[2]) {
+		for (i[1] = ctx.start[1]; i[1] != ctx.end[1]; i[1] += ctx.incr[1]) {
+			for (i[0] = ctx.start[0]; i[0] != ctx.end[0]; i[0] += ctx.incr[0]) {
+				j =
+					i[0] +
+					i[1] * ctx.size[0] +
+					i[2] * ctx.size[0] * ctx.size[1];
 				if (!chunk_tab.p[j])
 					continue;
 
 				/* ---- mark chunks on edge ----------------- */
 
-				is_on_edge = *coordinate == *index_bound ||
-					!chunk_tab.p[j + *index_offset];
+				is_on_edge = i[ctx.axis] == ctx.index_bound ||
+					!chunk_tab.p[j + ctx.index_offset];
 				if (is_on_edge) {
-					mirror_indices.x =
-						j + settings.chunk_buf_diameter - 1 - i.x * 2;
-					mirror_indices.y =
-						i.z * settings.chunk_buf_layer +
-						(settings.chunk_buf_diameter - 1 - i.y) *
-						settings.chunk_buf_diameter + i.x;
-					mirror_indices.z =
-						(settings.chunk_buf_diameter - 1 - i.z) *
-						settings.chunk_buf_layer +
-						i.y * settings.chunk_buf_diameter + i.x;
-
-					chunk_tab.p[j]->flag &= ~(FLAG_CHUNK_LOADED | FLAG_CHUNK_VISIBLE);
+					chunk_tab.p[j]->flag &=
+						~(FLAG_CHUNK_LOADED | FLAG_CHUNK_VISIBLE);
 					chunk_tab.p[j]->status = 0;
 
-					if (chunk_tab.p[*mirror_index])
-						chunk_tab.p[*mirror_index]->flag |= FLAG_CHUNK_EDGE;
+					mirror_index = ctx.mirror_index_get_func(
+						i[0], i[1], i[2],
+						ctx.size[0], ctx.size[1], ctx.size[2]);
+
+					if (chunk_tab.p[mirror_index])
+						chunk_tab.p[mirror_index]->flag |= FLAG_CHUNK_EDGE;
 				}
 
 				/* ---- shift chunk table ------------------- */
 
-				target_index = *coordinate == *index_bound_inv ?
-					j : j + *index_offset_inv;
+				target_index = i[ctx.axis] == ctx.index_bound_inv ?
+					j : j + ctx.index_offset_inv;
 				chunk_tab.p[j] = chunk_tab.p[target_index];
 				if (chunk_tab.p[j]) {
+					pos.x = i[0];
+					pos.y = i[1];
+					pos.z = i[2];
 					chunk_pos_set_internal(chunk_tab.p[j],
-							*player_chunk_delta, i);
+							*player_chunk_delta, pos);
 
 					if (chunk_tab.p[j]->flag & FLAG_CHUNK_EDGE) {
 						chunk_tab.p[j]->flag &= ~FLAG_CHUNK_EDGE;
@@ -1679,8 +1643,95 @@ perform_shift:
 		}
 	}
 
-	if (DELTA.x || DELTA.y || DELTA.z)
+	if (ctx.delta[0] || ctx.delta[1] || ctx.delta[2])
 		goto perform_shift;
+}
+
+static struct buf_shift_context buf_shift_context_get(
+	u32 size_x, u32 size_y, u32 size_z,
+	i32 delta_x, i32 delta_y, i32 delta_z)
+{
+	struct buf_shift_context ctx = {0};
+	u32 i = 0;
+
+	ctx.size[0] = size_x;
+	ctx.size[1] = size_y;
+	ctx.size[2] = size_z;
+	ctx.delta[0] = delta_x;
+	ctx.delta[1] = delta_y;
+	ctx.delta[2] = delta_z;
+
+	if (delta_x > 0) {
+		ctx.axis = 0;
+		ctx.diff[0] = 1;
+		ctx.index_offset = -1;
+		ctx.index_offset_inv = 1;
+		ctx.index_bound = 0;
+		ctx.index_bound_inv = size_x - 1;
+	} else if (delta_x < 0) {
+		ctx.axis = 0;
+		ctx.diff[0] = -1;
+		ctx.index_offset = 1;
+		ctx.index_offset_inv = -1;
+		ctx.index_bound = size_x - 1;
+		ctx.index_bound_inv = 0;
+	} else if (delta_y > 0) {
+		ctx.axis = 1;
+		ctx.diff[1] = 1;
+		ctx.index_offset = -size_x;
+		ctx.index_offset_inv = size_x;
+		ctx.index_bound = 0;
+		ctx.index_bound_inv = size_y - 1;
+	} else if (delta_y < 0) {
+		ctx.axis = 1;
+		ctx.diff[1] = -1;
+		ctx.index_offset = size_x;
+		ctx.index_offset_inv = -size_x;
+		ctx.index_bound = size_y - 1;
+		ctx.index_bound_inv = 0;
+	} else if (delta_z > 0) {
+		ctx.axis = 2;
+		ctx.diff[2] = 1;
+		ctx.index_offset = -size_x * size_y;
+		ctx.index_offset_inv = size_x * size_y;
+		ctx.index_bound = 0;
+		ctx.index_bound_inv = size_z - 1;
+	} else if (delta_z < 0) {
+		ctx.axis = 2;
+		ctx.diff[2] = -1;
+		ctx.index_offset = size_x * size_y;
+		ctx.index_offset_inv = -size_x * size_y;
+		ctx.index_bound = size_z - 1;
+		ctx.index_bound_inv = 0;
+	}
+
+	ctx.delta[ctx.axis] -= ctx.diff[ctx.axis];
+
+	switch (ctx.axis) {
+	case 0:
+		ctx.mirror_index_get_func = mirror_index_x_get_func;
+		break;
+	case 1:
+		ctx.mirror_index_get_func = mirror_index_y_get_func;
+		break;
+	case 2:
+		ctx.mirror_index_get_func = mirror_index_z_get_func;
+		break;
+	}
+
+	for (; i < 3; ++i) {
+		if (ctx.diff[i] < 0) {
+			ctx.incr[i] = -1;
+			ctx.start[i] = ctx.size[i] - 1;
+			ctx.end[i] = -1;
+		} else {
+			ctx.incr[i] = 1;
+			ctx.start[i] = 0;
+			ctx.end[i] = ctx.size[i];
+		}
+	}
+
+	return ctx;
 }
 
 /* ---- section: implementation: chunk scheduler ---------------------------- */

@@ -114,6 +114,9 @@ void player_world_join(struct player *player, const void *world_info_struct)
 	}
 
 	player_world_overflow_update(player);
+	player->chunk_last.x = player->chunk.x;
+	player->chunk_last.y = player->chunk.y;
+	player->chunk_last.z = player->chunk.z;
 }
 
 void player_update(struct player *p, f64 dt)

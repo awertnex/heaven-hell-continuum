@@ -45,6 +45,8 @@
  */
 #define MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET		1
 
+#define MODE_INTERNAL_SHIFT_CHUNK_TAB			1
+
 /* ---- section: release preferences ---------------------------------------- */
 
 #ifdef HHC_RELEASE_BUILD

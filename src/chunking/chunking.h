@@ -135,6 +135,12 @@ enum chunk_status {
 struct chunk;
 struct chunk_mesh;
 
+struct chunk_delta {
+	v3f64 canon;
+	v3i32 pos;
+	v3i32 last;
+}; /* chunk_delta */
+
 struct chunk {
 	hhc_chunk_flag flag;
 	hhc_chunk_status status;

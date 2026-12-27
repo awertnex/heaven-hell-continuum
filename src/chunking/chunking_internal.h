@@ -60,8 +60,14 @@
 
 /* ---- section: chunk ------------------------------------------------------ */
 
+struct buf_shift_context;
+
 typedef void chunk_work_func(struct chunk *chunk, chunk_work_budget budget,
 	struct chunk_receipt *receipt);
+
+typedef u32 hhc_mirror_index_get_func(
+	i32 pos_x, i32 pos_y, i32 pos_z,
+	u32 size_x, u32 size_y, u32 size_z);
 
 /**
  *  @brief a block and all six neighbors surrounding it.
@@ -125,10 +131,22 @@ struct chunk_scheduler {
 	u32 priority;		/* index of current bucket being parsed */
 }; /* chunk_scheduler */
 
-struct chunk_shift_context {
-	v3i32 delta; /* how many shifts should happen and in which direction */
-	i32 increment;
-}; /* chunk-shift_context */
+struct buf_shift_context {
+	u64 size[3];
+	i32 delta[3]; /* how many shifts should happen and in which direction */
+	i32 diff[3]; /* counter delta for the current iteration */
+	i32 incr[3];
+	u32 axis;
+
+	u32 index_bound;
+	u32 index_bound_inv;
+	i32 index_offset;
+	i32 index_offset_inv;
+	i32 start[3];
+	i32 end[3];
+
+	hhc_mirror_index_get_func *mirror_index_get_func;
+}; /* buf_shift_context */
 
 /* ---- section: declarations ----------------------------------------------- */
 
