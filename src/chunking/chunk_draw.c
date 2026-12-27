@@ -49,7 +49,7 @@ void chunk_draw_free_internal(void)
 	u32 i = 0;
 
 	if (chunk_draw.p) {
-		for (; i < chunk_order.chunks_max && i < chunk_draw.len; ++i)
+		for (; i < chunk_draw.len; ++i)
 			if (chunk_draw.p[i].initialized)
 				chunk_draw_pop_internal(chunk_draw.p[i].chunk);
 	}
@@ -83,7 +83,7 @@ void chunk_draw_push_internal(struct chunk *chunk, u32 *quad_buf, u8 *light_buf,
 		return;
 	}
 
-	if (chunk_draw.count >= chunk_order.chunks_max)
+	if (chunk_draw.count >= chunk_draw.len)
 		goto cleanup;
 
 	do {
@@ -176,7 +176,7 @@ static void chunk_draw_render_v1_internal(void)
 {
 	struct chunk *chunk = NULL;
 	fsl_len draw_count = chunk_draw.count;
-	i64 i = chunk_order.chunks_max - 1;
+	i64 i = chunk_draw.len - 1;
 
 	for (; i >= 0 && draw_count; --i) {
 		chunk = chunk_tab.p[chunk_order.p[i]];

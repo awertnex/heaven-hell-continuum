@@ -62,11 +62,12 @@ void input_init(void);
 /**
  *  @brief update input from keyboard.
  *
- *  handle all key binds listed above and perform their logic on mostly `p->flag`.
+ *  handle all key binds listed above and perform their logic on mostly
+ *  `player->flag`.
  *
  *  @remark only updates player flags, no parameters are updated except for
- *  `p->input`.
+ *  `player->input`.
  */
-void input_update(struct player *p);
+void input_update(struct player *player);
 
 #endif /* HHC_INPUT_H */
