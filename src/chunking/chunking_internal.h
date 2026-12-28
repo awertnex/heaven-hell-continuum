@@ -65,7 +65,7 @@ struct buf_shift_context;
 typedef void chunk_work_func(struct chunk *chunk, chunk_work_budget budget,
 	struct chunk_receipt *receipt);
 
-typedef u32 hhc_mirror_index_get_func(i32 *pos, u32 *size);
+typedef u32 hhc_mirror_index_get_func(const i32 *pos, const u32 *size);
 
 /**
  *  @brief a block and all six neighbors surrounding it.
