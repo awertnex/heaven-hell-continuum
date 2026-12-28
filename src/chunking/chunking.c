@@ -31,7 +31,6 @@
 #include "../plugins/chunking_debug_tools/chunking_debug_tools.h"
 
 #include <stdio.h>
-#include <string.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 

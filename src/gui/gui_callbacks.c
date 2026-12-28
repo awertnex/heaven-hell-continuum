@@ -13,8 +13,6 @@
 
 #include "../plugins/chunking_debug_tools/chunking_debug_tools.h"
 
-#include <stdio.h>
-
 void ui_button_enter_func(fsl_ui_event event, void *data)
 {
 	fsl_ui_element_tint_hex_set(event.caller, UI_TINT_BUTTON_ACTIVE);
