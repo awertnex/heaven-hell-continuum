@@ -1771,7 +1771,6 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 		}
 	}
 
-skip_push:
 	if (!chunk_sched.count || budget <= 0)
 		goto cleanup;
 
