@@ -478,11 +478,12 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 
 	/* ---- calculate distances ----------------------------------------- */
 
-	LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
 		"Building Chunking Look-ups..");
 
 	chunk_scheduler_dump_internal(TRUE);
 	chunk_buf_dump_internal(TRUE);
+	world_notify_chunk_dump();
 
 	center.x = radius;
 	center.y = radius;
@@ -569,6 +570,7 @@ u32 chunking_update(struct chunk_delta *delta, struct block_hit hit,
 		chunk_tab_shift_internal(delta);
 	} else {
 		chunk_buf_dump_internal(FALSE);
+		world_notify_chunk_dump();
 		delta->last = delta->pos;
 	}
 #endif /* MODE_INTERNAL_SHIFT_CHUNK_TAB */
@@ -586,6 +588,7 @@ void chunking_unload(void)
 {
 	chunk_scheduler_dump_internal(FALSE);
 	chunk_buf_dump_internal(TRUE);
+	world_notify_chunk_dump();
 }
 
 void chunking_free(void)
@@ -595,6 +598,7 @@ void chunking_free(void)
 
 	chunk_scheduler_dump_internal(TRUE);
 	chunk_buf_dump_internal(TRUE);
+	world_notify_chunk_dump();
 	chunk_debug_tools_free();
 	chunk_draw_free_internal();
 
@@ -1541,7 +1545,6 @@ static void chunk_buf_dump_internal(b8 hard)
 	}
 
 	chunk_buf.cursor = 0;
-	world_notify_chunk_dump();
 }
 
 static u32 mirror_index_x_get_func(const i32 *pos, const u32 *size)
@@ -1837,8 +1840,10 @@ work:
 	}
 
 	chunk_sched.priority = i;
+	return dookie;
 
 cleanup:
+	chunk_sched.priority = 0;
 	return dookie;
 }
 
@@ -1871,8 +1876,10 @@ static chunk_work_cost chunk_scheduler_pop_internal(struct chunk *chunk)
 	u32 bucket_end = bucket->pos + bucket->len;
 	chunk->flag &= ~FLAG_CHUNK_QUEUED;
 	chunk_sched.p[bucket->pop] = NULL;
-	--chunk_sched.count;
-	--bucket->count;
+	if (chunk_sched.count)
+		--chunk_sched.count;
+	if (bucket->count)
+		--bucket->count;
 	++bucket->pop;
 	if (bucket->pop >= bucket_end)
 		bucket->pop = bucket->pos;
