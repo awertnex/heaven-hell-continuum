@@ -4,6 +4,8 @@
 #include "deps/fossil/common/types.h"
 #include "deps/fossil/common/limits.h"
 
+#include "deps/fossil/math/vector.h"
+
 #define CHUNK_WORK_BUDGET_DEFAULT 3000000000ul
 #define CHUNK_WORK_BUDGET_CRITICAL 6000000000ul
 #define CHUNK_WORK_PAYCUT 1.4
@@ -14,7 +16,10 @@ typedef i64 chunk_work_budget;
 typedef i64 chunk_work_cost;
 
 enum chunk_receipt_item {
-	CHUNK_RECEIPT_ITEM_GENERATE,
+	CHUNK_RECEIPT_ITEM_ID,
+
+	CHUNK_RECEIPT_ITEM_WORK_FIRST,
+	CHUNK_RECEIPT_ITEM_GENERATE = CHUNK_RECEIPT_ITEM_WORK_FIRST,
 	CHUNK_RECEIPT_ITEM_MESH,
 	CHUNK_RECEIPT_ITEM_LIGHT,
 	CHUNK_RECEIPT_ITEM_AO,
@@ -34,6 +39,8 @@ enum chunk_receipt_item {
 }; /* chunk_receipt_item */
 
 struct chunk_receipt {
+	u64 id; /* chunk ID */
+	v3i16 pos; /* chunk position */
 	chunk_work_cost cost[CHUNK_RECEIPT_ITEM_COUNT];
 	f64 priority_rate; /* 'subtotal' multiplier */
 	chunk_work_cost total; /* 'subtotal' multiplied by `priority_rate` */
@@ -60,7 +67,7 @@ enum chunk_work_cost {
 	CHUNK_WORK_COST_AO = 9032
 }; /* chunk_work_cost */
 
-void chunk_work_receipt_evaluate(struct chunk_receipt *receipt, u32 chunk_cpi);
+void chunk_work_receipt_evaluate(struct chunk_receipt *receipt, u32 chunk_cpi, u64 chunk_id);
 
 void chunk_work_receipt_print(const struct chunk_receipt *src,
 	struct chunk_receipt_printed *dst);

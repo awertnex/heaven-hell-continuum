@@ -709,10 +709,6 @@ static void draw_debug_info(void)
 					player.state.kn.velocity.y,
 					player.state.kn.velocity.z,
 					player.state.kn.speed), NULL);
-
-			fsl_ui_element_text_string_set(
-				&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
-				chunk_tab.receipt_center.printed, NULL);
 #if 0
 			fsl_text_push(fsl_stringf(
 					"OVERFLOW    [%s %s %s]\r",
@@ -755,8 +751,6 @@ static void draw_debug_info(void)
 				&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL]);
 			fsl_ui_element_draw(
 				&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL]);
-			fsl_ui_element_draw(
-				&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL]);
 
 			if (player.hit.hit) {
 				block_id = GET_BLOCK_ID(*player.hit.block);
@@ -839,17 +833,27 @@ static void draw_everything(void)
 	gui_menus_draw();
 	draw_debug_info();
 
-	if (core.flag.hud && core.flag.debug && !core.flag.paused) {
-		if (!gui_menu_id_get()) {
+	if (!core.flag.paused) {
+		if (core.flag.hud && core.flag.debug) {
+			if (!gui_menu_id_get()) {
+				fsl_ui_start(FALSE);
+				draw_debug_gizmo_axis();
+			}
 			fsl_ui_start(FALSE);
-			draw_debug_gizmo_axis();
+			gui_graphs_draw();
 		}
-		fsl_ui_start(FALSE);
-		gui_graphs_draw();
-	}
 
-	if (core.debug.chunk_gizmo && !core.flag.paused)
-		chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
+		if (core.debug.chunk_receipt) {
+			fsl_ui_element_text_string_set(
+				&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
+				chunk_tab.receipt_center.printed, NULL);
+			fsl_ui_element_draw(
+				&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL]);
+		}
+
+		if (core.debug.chunk_gizmo)
+			chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
+	}
 
 	fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
 	fsl_ui_stop();

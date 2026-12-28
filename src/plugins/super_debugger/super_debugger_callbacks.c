@@ -137,7 +137,7 @@ void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, voi
 }
 
 void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(
-		fsl_ui_event event, void *data)
+	fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -152,6 +152,23 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(
 	else
 		LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
 			"Chunk Scheduler Visualizer Off");
+}
+
+void super_debugger_button_click_func_toggle_chunk_receipt(fsl_ui_event event, void *data)
+{
+	super_debugger_button_click_func(event, data);
+
+	if (!core.flag.world_entered)
+		return;
+
+	core.debug.chunk_receipt ^= 1;
+
+	if (core.debug.chunk_receipt)
+		LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+			"Chunk Receipt On");
+	else
+		LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+			"Chunk Receipt Off");
 }
 
 void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *data)

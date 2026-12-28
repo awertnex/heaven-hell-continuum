@@ -27,6 +27,7 @@ struct hhc_core {
 		b8 chunk_gizmo;
 		b8 chunk_gizmo_legend;
 		b8 chunk_scheduler_visualizer;
+		b8 chunk_receipt;
 		u32 chunk_draw_version;
 	} debug;
 

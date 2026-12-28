@@ -19,6 +19,7 @@ void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, voi
 void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(
 	fsl_ui_event event, void *data);
 
+void super_debugger_button_click_func_toggle_chunk_receipt(fsl_ui_event event, void *data);
 void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *data);
 void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, void *data);
 

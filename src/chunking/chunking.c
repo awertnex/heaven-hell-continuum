@@ -1820,8 +1820,8 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 work:
 			chunk_work_func_internal[chunk->status](chunk, budget, &receipt);
 
-			chunk_work_receipt_evaluate(&receipt, chunk->cpi);
-			chunk_work_receipt_evaluate(&chunk->receipt, chunk->cpi);
+			chunk_work_receipt_evaluate(&receipt, chunk->cpi, chunk->id);
+			chunk_work_receipt_evaluate(&chunk->receipt, chunk->cpi, chunk->id);
 			budget -= receipt.total;
 			receipt = noreceipt;
 

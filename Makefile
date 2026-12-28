@@ -4,7 +4,7 @@ GAME_NAME_FULL = "Heaven-Hell Continuum"
 GAME_VERSION_STABLE =
 GAME_VERSION_BETA = 	-beta
 GAME_VERSION_ALPHA = 	-alpha
-GAME_VERSION_DEV = 		-dev
+GAME_VERSION_DEV = 	-dev
 
 GAME_VERSION_MAJOR = 0
 GAME_VERSION_MINOR = 6
@@ -58,22 +58,22 @@ ifeq ($(filter release,$(MAKECMDGOALS)),release)
 	BUILD_TYPE = Release
 	DIR_OBJ_BUILD = $(DIR_OBJ)/release
 	CFLAGS += -DHHC_RELEASE_BUILD \
-			  -DFSL_DEBUG_DISABLE_ASSERTIONS \
-			  -DFSL_DEBUG_DISABLE_STATIC_ASSERTIONS \
-			  -DFSL_DEBUG_DISABLE_DEBUG_LOGS \
-			  -DFSL_DEBUG_DISABLE_TRACE_LOGS \
-			  -Ofast
+		  -DFSL_DEBUG_DISABLE_ASSERTIONS \
+		  -DFSL_DEBUG_DISABLE_STATIC_ASSERTIONS \
+		  -DFSL_DEBUG_DISABLE_DEBUG_LOGS \
+		  -DFSL_DEBUG_DISABLE_TRACE_LOGS \
+		  -Ofast
 else
 	BUILD_TYPE = Debug
 	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
 	CFLAGS += -Wall \
-			  -Wextra \
-			  -Wpedantic \
-			  -Wformat-truncation=0 \
-			  -Werror=implicit-function-declaration \
-			  -Wno-long-long \
-			  -O0 \
-			  -ggdb
+		  -Wextra \
+		  -Wpedantic \
+		  -Wformat-truncation=0 \
+		  -Werror=implicit-function-declaration \
+		  -Wno-long-long \
+		  -O0 \
+		  -ggdb
 endif
 
 # ---- section.end: build type ----------------------------------------------- #
@@ -83,27 +83,27 @@ LDFLAGS += -Wl,-rpath,'$(RPATH)' -Llib/$(PLATFORM)/
 LDLIBS += -lm -lglfw -lfossil
 
 SRC = main.c \
-	  chunking/chunk_draw.c \
-	  chunking/chunk_work.c \
-	  chunking/chunking.c \
-	  gui/gui.c \
-	  gui/gui_callbacks.c \
-	  gui/gui_graphs.c \
-	  gui/gui_menus.c \
-	  plugins/chunking_debug_tools/chunk_gizmo.c \
-	  plugins/chunking_debug_tools/chunking_debug_tools.c \
-	  plugins/super_debugger/super_debugger.c \
-	  plugins/super_debugger/super_debugger_callbacks.c \
-	  settings/settings.c \
-	  terrain/biome.c \
-	  terrain/terrain.c \
-	  terrain/terrain_shapers/default.c \
-	  assets.c \
-	  common.c \
-	  dir.c \
-	  input.c \
-	  player.c \
-	  world.c
+      chunking/chunk_draw.c \
+      chunking/chunk_work.c \
+      chunking/chunking.c \
+      gui/gui.c \
+      gui/gui_callbacks.c \
+      gui/gui_graphs.c \
+      gui/gui_menus.c \
+      plugins/chunking_debug_tools/chunk_gizmo.c \
+      plugins/chunking_debug_tools/chunking_debug_tools.c \
+      plugins/super_debugger/super_debugger.c \
+      plugins/super_debugger/super_debugger_callbacks.c \
+      settings/settings.c \
+      terrain/biome.c \
+      terrain/terrain.c \
+      terrain/terrain_shapers/default.c \
+      assets.c \
+      common.c \
+      dir.c \
+      input.c \
+      player.c \
+      world.c
 
 OBJ = $(patsubst %.c,$(DIR_OBJ_BUILD)/%.o,$(SRC))
 
@@ -125,7 +125,7 @@ link: $(OBJ)
 release: link package archive-$(PLATFORM) notify
 
 package: link
-	@cp -pr LICENSE	version.txt	assets/	fossil/fossil/*	\
+	@cp -pr LICENSE	version.txt assets/	fossil/fossil/*	\
 		$(GAME_NAME_FULL)/
 
 archive-windows: package
