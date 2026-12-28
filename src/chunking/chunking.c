@@ -107,12 +107,12 @@ static u32 chunking_lookups_build_internal(u32 render_distance);
 /**
  *  @internal
  */
-static void chunk_buf_update_internal(v3i32 *player_chunk_delta);
+static void chunk_buf_update_internal(const struct chunk_delta *delta);
 
 /**
  *  @internal
  */
-static void chunk_buf_push_internal(u32 index, v3i32 player_chunk_delta);
+static void chunk_buf_push_internal(u32 index, const struct chunk_delta *delta);
 
 /**
  *  @internal
@@ -142,7 +142,7 @@ static hhc_mirror_index_get_func mirror_index_z_get_func;
 /**
  *  @internal
  */
-static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta);
+static void chunk_tab_shift_internal(struct chunk_delta *delta);
 
 /**
  *  @internal
@@ -159,7 +159,7 @@ static struct buf_shift_context buf_shift_context_get(
  *  set chunk position and wrapped position.
  *  set chunk ID, cti and cpi.
  */
-static void chunk_pos_set_internal(struct chunk *chunk, v3i32 player_chunk_delta,
+static void chunk_pos_set_internal(struct chunk *chunk, const struct chunk_delta *delta,
 	v3u32 chunk_tab_pos);
 
 /**
@@ -288,7 +288,7 @@ static u32 quad_ao_compile_internal(struct block_neighbors_full *bn, u32 face_in
 
 /* ---- section: implementation: chunk -------------------------------------- */
 
-u32 chunking_init(v3i32 *player_chunk_delta)
+u32 chunking_init(void)
 {
 #define HANDLE_COUNT 7
 	fsl_mem_handle *handle[HANDLE_COUNT] = {
@@ -537,7 +537,7 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 	return *GAME_ERR;
 }
 
-u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, struct block_hit hit,
+u32 chunking_update(struct chunk_delta *delta, struct block_hit hit,
 	chunk_work_budget budget)
 {
 	v3i32 chunk_delta = {0};
@@ -552,7 +552,7 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, struct block_
 	    chunking_render_distance_set(settings.render_distance) != FSL_ERR_SUCCESS)
 		return result;
 
-	chunk_tab.index = chunk_index_get(player_chunk, hit.pos);
+	chunk_tab.index = chunk_index_get(delta->pos, hit.pos);
 
 	result = chunk_scheduler_update_internal(budget);
 
@@ -560,19 +560,19 @@ u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, struct block_
 		chunk_debug_chunk_gizmo_bake(FALSE);
 
 #if MODE_INTERNAL_SHIFT_CHUNK_TAB
-	chunk_delta.x = player_chunk.x - player_chunk_delta->x;
-	chunk_delta.y = player_chunk.y - player_chunk_delta->y;
-	chunk_delta.z = player_chunk.z - player_chunk_delta->z;
+	chunk_delta.x = delta->pos.x - delta->last.x;
+	chunk_delta.y = delta->pos.y - delta->last.y;
+	chunk_delta.z = delta->pos.z - delta->last.z;
 	render_distance = chunk_sphere_radius_get_internal(chunk_core.render_distance);
 	if (fsl_len_squared_v3i32(chunk_delta) < render_distance) {
-		chunk_tab_shift_internal(player_chunk, player_chunk_delta);
+		chunk_tab_shift_internal(delta);
 	} else {
 		chunk_buf_dump_internal(FALSE);
-		*player_chunk_delta = player_chunk;
+		delta->last = delta->pos;
 	}
 #endif /* MODE_INTERNAL_SHIFT_CHUNK_TAB */
 
-	chunk_buf_update_internal(player_chunk_delta);
+	chunk_buf_update_internal(delta);
 
 	if (chunk_tab.p[settings.chunk_tab_center])
 		chunk_work_receipt_print(&chunk_tab.p[settings.chunk_tab_center]->receipt,
@@ -646,6 +646,13 @@ u32 chunk_index_get(v3i32 chunk_pos, v3i64 pos)
 	return index;
 }
 
+void chunk_delta_update(v3f64 pos, struct chunk_delta *delta)
+{
+	delta->pos.x = (i32)fsl_floor_f32(pos.x / CHUNK_DIAMETER);
+	delta->pos.y = (i32)fsl_floor_f32(pos.y / CHUNK_DIAMETER);
+	delta->pos.z = (i32)fsl_floor_f32(pos.z / CHUNK_DIAMETER);
+}
+
 struct chunk_neighbors chunk_neighbors_get_internal(struct chunk *chunk)
 {
 	struct chunk_neighbors cn = {0};
@@ -708,7 +715,7 @@ struct chunk_neighbors_full chunk_neighbors_full_get_internal(struct chunk *chun
 	return cnf;
 }
 
-static void chunk_pos_set_internal(struct chunk *chunk, v3i32 player_chunk_delta,
+static void chunk_pos_set_internal(struct chunk *chunk, const struct chunk_delta *delta,
 	v3u32 chunk_tab_pos)
 {
 	v3u32 center = {0};
@@ -717,11 +724,11 @@ static void chunk_pos_set_internal(struct chunk *chunk, v3i32 player_chunk_delta
 	center.y = chunk_core.render_distance;
 	center.z = chunk_core.render_distance;
 
-	chunk->pos_world.x = player_chunk_delta.x + chunk_tab_pos.x -
+	chunk->pos_world.x = delta->last.x + chunk_tab_pos.x -
 		settings.chunk_buf_radius;
-	chunk->pos_world.y = player_chunk_delta.y + chunk_tab_pos.y -
+	chunk->pos_world.y = delta->last.y + chunk_tab_pos.y -
 		settings.chunk_buf_radius;
-	chunk->pos_world.z = player_chunk_delta.z + chunk_tab_pos.z -
+	chunk->pos_world.z = delta->last.z + chunk_tab_pos.z -
 		settings.chunk_buf_radius;
 
 	chunk->pos_wrap.x = fsl_mod_i32(chunk->pos_world.x + WORLD_RADIUS,
@@ -1421,18 +1428,18 @@ finish_import:
 	++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_SERVICES];
 }
 
-static void chunk_buf_update_internal(v3i32 *player_chunk_delta)
+static void chunk_buf_update_internal(const struct chunk_delta *delta)
 {
 	i32 i = 0;
 	i32 end = chunk_order.chunks_max;
 
 	for (; i < end; ++i) {
 		if (!chunk_tab.p[chunk_order.p[i]])
-			chunk_buf_push_internal(chunk_order.p[i], *player_chunk_delta);
+			chunk_buf_push_internal(chunk_order.p[i], delta);
 	}
 }
 
-static void chunk_buf_push_internal(u32 index, v3i32 player_chunk_delta)
+static void chunk_buf_push_internal(u32 index, const struct chunk_delta *delta)
 {
 	struct chunk nochunk = {0};
 	v3u32 chunk_tab_pos = {0};
@@ -1460,7 +1467,7 @@ static void chunk_buf_push_internal(u32 index, v3i32 player_chunk_delta)
 			/* don't remove, so chunks can load from disk instead of generating */
 			chunk->status = STATUS_CHUNK_LOADING;
 
-			chunk_pos_set_internal(chunk, player_chunk_delta, chunk_tab_pos);
+			chunk_pos_set_internal(chunk, delta, chunk_tab_pos);
 
 			seed = chunk->pos_wrap.x ^ 823948;
 			seed ^= seed << 12;
@@ -1532,39 +1539,31 @@ static void chunk_buf_dump_internal(b8 hard)
 	world_notify_chunk_dump();
 }
 
-static u32 mirror_index_x_get_func(
-	i32 pos_x, i32 pos_y, i32 pos_z,
-	u32 size_x, u32 size_y, u32 size_z)
-{
-	(void)size_z;
-	return
-		size_x - 1 - pos_x +
-		pos_y * size_x +
-		pos_z * size_x * size_y;
-}
-
-static u32 mirror_index_y_get_func(
-	i32 pos_x, i32 pos_y, i32 pos_z,
-	u32 size_x, u32 size_y, u32 size_z)
-{
-	(void)size_z;
-	return
-		pos_x +
-		(size_y - 1 - pos_y) * size_x +
-		pos_z * size_x * size_y;
-}
-
-static u32 mirror_index_z_get_func(
-	i32 pos_x, i32 pos_y, i32 pos_z,
-	u32 size_x, u32 size_y, u32 size_z)
+static u32 mirror_index_x_get_func(i32 *pos, u32 *size)
 {
 	return
-		pos_x +
-		pos_y * size_x +
-		(size_z - 1 - pos_z) * size_x * size_y;
+		(size[0] - 1 - pos[0]) +
+		pos[1] * size[0] +
+		pos[2] * size[0] * size[1];
 }
 
-static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta)
+static u32 mirror_index_y_get_func(i32 *pos, u32 *size)
+{
+	return
+		pos[0] +
+		(size[1] - 1 - pos[1]) * size[0] +
+		pos[2] * size[0] * size[1];
+}
+
+static u32 mirror_index_z_get_func(i32 *pos, u32 *size)
+{
+	return
+		pos[0] +
+		pos[1] * size[0] +
+		(size[2] - 1 - pos[2]) * size[0] * size[1];
+}
+
+static void chunk_tab_shift_internal(struct chunk_delta *delta)
 {
 	struct buf_shift_context ctx = {0};
 	u32 mirror_index = 0;
@@ -1579,19 +1578,19 @@ perform_shift:
 		settings.chunk_buf_diameter,
 		settings.chunk_buf_diameter,
 		settings.chunk_buf_diameter,
-		player_chunk.x - player_chunk_delta->x,
-		player_chunk.y - player_chunk_delta->y,
-		player_chunk.z - player_chunk_delta->z);
+		delta->pos.x - delta->last.x,
+		delta->pos.y - delta->last.y,
+		delta->pos.z - delta->last.z);
 
 	if (!ctx.diff[0] && !ctx.diff[1] && !ctx.diff[2])
 	{
-		*player_chunk_delta = player_chunk;
+		delta->last = delta->pos;
 		return;
 	}
 
-	player_chunk_delta->x += ctx.diff[0];
-	player_chunk_delta->y += ctx.diff[1];
-	player_chunk_delta->z += ctx.diff[2];
+	delta->last.x += ctx.diff[0];
+	delta->last.y += ctx.diff[1];
+	delta->last.z += ctx.diff[2];
 
 	for (i[2] = ctx.start[2]; i[2] != ctx.end[2]; i[2] += ctx.incr[2]) {
 		for (i[1] = ctx.start[1]; i[1] != ctx.end[1]; i[1] += ctx.incr[1]) {
@@ -1613,8 +1612,7 @@ perform_shift:
 					chunk_tab.p[j]->status = 0;
 
 					mirror_index = ctx.mirror_index_get_func(
-						i[0], i[1], i[2],
-						ctx.size[0], ctx.size[1], ctx.size[2]);
+						i, ctx.size);
 
 					if (chunk_tab.p[mirror_index])
 						chunk_tab.p[mirror_index]->flag |= FLAG_CHUNK_EDGE;
@@ -1630,7 +1628,7 @@ perform_shift:
 					pos.y = i[1];
 					pos.z = i[2];
 					chunk_pos_set_internal(chunk_tab.p[j],
-							*player_chunk_delta, pos);
+							delta, pos);
 
 					if (chunk_tab.p[j]->flag & FLAG_CHUNK_EDGE) {
 						chunk_tab.p[j]->flag &= ~FLAG_CHUNK_EDGE;

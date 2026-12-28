@@ -114,9 +114,7 @@ void player_world_join(struct player *player, const void *world_info_struct)
 	}
 
 	player_world_overflow_update(player);
-	player->chunk_last.x = player->chunk.x;
-	player->chunk_last.y = player->chunk.y;
-	player->chunk_last.z = player->chunk.z;
+	chunk_delta_update(player->state.transform.pos, &player->chunk);
 }
 
 void player_update(struct player *p, f64 dt)
@@ -228,7 +226,7 @@ void player_collision_update(struct player *p, f64 dt)
     displacement.x = velocity.x * dt;
     displacement.y = velocity.y * dt;
     displacement.z = velocity.z * dt;
-    collision_capsule = make_collision_capsule(p->state.bbox, p->chunk, displacement);
+    collision_capsule = make_collision_capsule(p->state.bbox, p->chunk.pos, displacement);
     MIN.x = (i32)collision_capsule.pos.x;
     MIN.y = (i32)collision_capsule.pos.y;
     MIN.z = (i32)collision_capsule.pos.z;
@@ -493,37 +491,35 @@ static void player_world_overflow_update(struct player *p)
     if (p->state.transform.pos.x > edge)
     {
         p->state.transform.pos.x -= diameter;
-        p->chunk_last.x -= WORLD_DIAMETER;
+        p->chunk.last.x -= WORLD_DIAMETER;
     }
     if (p->state.transform.pos.x < -edge)
     {
         p->state.transform.pos.x += diameter;
-        p->chunk_last.x += WORLD_DIAMETER;
+        p->chunk.last.x += WORLD_DIAMETER;
     }
     if (p->state.transform.pos.y > edge)
     {
         p->state.transform.pos.y -= diameter;
-        p->chunk_last.y -= WORLD_DIAMETER;
+        p->chunk.last.y -= WORLD_DIAMETER;
     }
     if (p->state.transform.pos.y < -edge)
     {
         p->state.transform.pos.y += diameter;
-        p->chunk_last.y += WORLD_DIAMETER;
+        p->chunk.last.y += WORLD_DIAMETER;
     }
     if (p->state.transform.pos.z > edge_v)
     {
         p->state.transform.pos.z -= diamerer_v;
-        p->chunk_last.z -= WORLD_DIAMETER_VERTICAL;
+        p->chunk.last.z -= WORLD_DIAMETER_VERTICAL;
     }
     if (p->state.transform.pos.z < -edge_v)
     {
         p->state.transform.pos.z += diamerer_v;
-        p->chunk_last.z += WORLD_DIAMETER_VERTICAL;
+        p->chunk.last.z += WORLD_DIAMETER_VERTICAL;
     }
 
-    p->chunk.x = (i32)fsl_floor_f32(p->state.transform.pos.x / CHUNK_DIAMETER);
-    p->chunk.y = (i32)fsl_floor_f32(p->state.transform.pos.y / CHUNK_DIAMETER);
-    p->chunk.z = (i32)fsl_floor_f32(p->state.transform.pos.z / CHUNK_DIAMETER);
+    chunk_delta_update(p->state.transform.pos, &p->chunk);
 }
 
 void player_camera_movement_update(struct player *p, v2f64 mouse_delta, b8 use_mouse)
