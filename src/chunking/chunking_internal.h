@@ -65,9 +65,7 @@ struct buf_shift_context;
 typedef void chunk_work_func(struct chunk *chunk, chunk_work_budget budget,
 	struct chunk_receipt *receipt);
 
-typedef u32 hhc_mirror_index_get_func(
-	i32 pos_x, i32 pos_y, i32 pos_z,
-	u32 size_x, u32 size_y, u32 size_z);
+typedef u32 hhc_mirror_index_get_func(i32 *pos, u32 *size);
 
 /**
  *  @brief a block and all six neighbors surrounding it.
@@ -132,7 +130,7 @@ struct chunk_scheduler {
 }; /* chunk_scheduler */
 
 struct buf_shift_context {
-	u64 size[3];
+	u32 size[3];
 	i32 delta[3]; /* how many shifts should happen and in which direction */
 	i32 diff[3]; /* counter delta for the current iteration */
 	i32 incr[3];

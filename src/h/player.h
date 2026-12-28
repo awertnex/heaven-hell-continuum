@@ -6,6 +6,8 @@
 #include "deps/fossil/physics/collision.h"
 #include "deps/fossil/physics/physics_types.h"
 
+#include "../chunking/chunking_shared.h"
+
 #include "raycast.h"
 #include "serialization/file_format_player_state.h"
 
@@ -131,8 +133,7 @@ struct player {
 	struct block_hit hit;		/* information about the currently targeted block */
 	enum player_death_reason death;
 
-	v3i32 chunk; /* current chunk */
-	v3i32 chunk_last;
+	struct chunk_delta chunk; /* current chunk */
 }; /* player */
 
 /**

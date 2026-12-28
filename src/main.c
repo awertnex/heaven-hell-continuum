@@ -580,9 +580,9 @@ static void draw_world_ssao(void)
 
 	if (core.debug.chunk_bounds) {
 		glUniform3f(uniform.bounding_box.position,
-			(f32)player.chunk.x * CHUNK_DIAMETER,
-			(f32)player.chunk.y * CHUNK_DIAMETER,
-			(f32)player.chunk.z * CHUNK_DIAMETER);
+			(f32)player.chunk.pos.x * CHUNK_DIAMETER,
+			(f32)player.chunk.pos.y * CHUNK_DIAMETER,
+			(f32)player.chunk.pos.z * CHUNK_DIAMETER);
 		glUniform3f(uniform.bounding_box.size,
 			CHUNK_DIAMETER, CHUNK_DIAMETER, CHUNK_DIAMETER);
 		glUniform4f(uniform.bounding_box.color, 0.9f, 0.6f, 0.3f, 1.0f);
@@ -696,10 +696,10 @@ static void draw_debug_info(void)
 					floor(player.state.transform.pos.x),
 					floor(player.state.transform.pos.y),
 					floor(player.state.transform.pos.z),
-					player.chunk.x, player.chunk.y, player.chunk.z,
-					fsl_floor_f32((f32)player.chunk.x / CHUNK_REGION_DIAMETER),
-					fsl_floor_f32((f32)player.chunk.y / CHUNK_REGION_DIAMETER),
-					fsl_floor_f32((f32)player.chunk.z / CHUNK_REGION_DIAMETER),
+					player.chunk.pos.x, player.chunk.pos.y, player.chunk.pos.z,
+					fsl_floor_f32((f32)player.chunk.pos.x / CHUNK_REGION_DIAMETER),
+					fsl_floor_f32((f32)player.chunk.pos.y / CHUNK_REGION_DIAMETER),
+					fsl_floor_f32((f32)player.chunk.pos.z / CHUNK_REGION_DIAMETER),
 					player.state.transform.rot.y,
 					player.state.transform.rot.z,
 					player.state.kn.acceleration.x,

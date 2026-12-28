@@ -407,7 +407,7 @@ static u32 world_load_func(void)
     if (terrain_init_func(world_curr.state.seed) != FSL_ERR_SUCCESS)
         goto fail;
 
-    if (chunking_init(&world_curr.player->chunk_last) != FSL_ERR_SUCCESS)
+    if (chunking_init() != FSL_ERR_SUCCESS)
         goto fail;
 
     gui_graphs_bake();
@@ -449,9 +449,8 @@ static u32 world_generate_mandatory_chunks_func(void)
     if (world_core.chunks_mandatory >= limit)
         goto cleanup;
 
-    world_core.chunks_mandatory += chunking_update(world_curr.player->chunk,
-            &world_curr.player->chunk_last, world_curr.player->hit,
-            CHUNK_WORK_BUDGET_CRITICAL);
+    world_core.chunks_mandatory += chunking_update(&world_curr.player->chunk,
+            world_curr.player->hit, CHUNK_WORK_BUDGET_CRITICAL);
     percentage = (i32)(((f32)world_core.chunks_mandatory / limit) * 100.0f);
 
     player_camera_movement_update(world_curr.player, render->mouse_delta,
@@ -534,8 +533,8 @@ static u32 world_update_func(void)
             render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
 
     if (MODE_INTERNAL_LOAD_CHUNKS)
-        chunking_update(world_curr.player->chunk, &world_curr.player->chunk_last,
-                world_curr.player->hit, CHUNK_WORK_BUDGET_DEFAULT);
+        chunking_update(&world_curr.player->chunk, world_curr.player->hit,
+		CHUNK_WORK_BUDGET_DEFAULT);
     player_target_update(world_curr.player);
 
     fsl_projection_perspective_update(world_curr.player->camera_hud,

@@ -11,6 +11,7 @@
 
 #include "../terrain/terrain.h"
 
+#include "chunking_shared.h"
 #include "chunk_work.h"
 
 #define VOXEL_FACES_MAX		6
@@ -134,12 +135,6 @@ enum chunk_status {
 
 struct chunk;
 struct chunk_mesh;
-
-struct chunk_delta {
-	v3f64 canon;
-	v3i32 pos;
-	v3i32 last;
-}; /* chunk_delta */
 
 struct chunk {
 	hhc_chunk_flag flag;
@@ -353,7 +348,7 @@ extern struct chunk_draw chunk_draw;
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-u32 chunking_init(v3i32 *player_chunk_delta);
+u32 chunking_init(void);
 
 /**
  *  @update everything about chunks during gameplay.
@@ -370,7 +365,7 @@ u32 chunking_init(v3i32 *player_chunk_delta);
  *
  *  @return number of chunks generated on function invocation.
  */
-u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, struct block_hit hit,
+u32 chunking_update(struct chunk_delta *delta, struct block_hit hit,
 	chunk_work_budget budget);
 
 void chunking_unload(void);
