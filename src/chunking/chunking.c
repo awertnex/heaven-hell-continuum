@@ -1539,7 +1539,7 @@ static void chunk_buf_dump_internal(b8 hard)
 	world_notify_chunk_dump();
 }
 
-static u32 mirror_index_x_get_func(i32 *pos, u32 *size)
+static u32 mirror_index_x_get_func(const i32 *pos, const u32 *size)
 {
 	return
 		(size[0] - 1 - pos[0]) +
@@ -1547,7 +1547,7 @@ static u32 mirror_index_x_get_func(i32 *pos, u32 *size)
 		pos[2] * size[0] * size[1];
 }
 
-static u32 mirror_index_y_get_func(i32 *pos, u32 *size)
+static u32 mirror_index_y_get_func(const i32 *pos, const u32 *size)
 {
 	return
 		pos[0] +
@@ -1555,7 +1555,7 @@ static u32 mirror_index_y_get_func(i32 *pos, u32 *size)
 		pos[2] * size[0] * size[1];
 }
 
-static u32 mirror_index_z_get_func(i32 *pos, u32 *size)
+static u32 mirror_index_z_get_func(const i32 *pos, const u32 *size)
 {
 	return
 		pos[0] +
