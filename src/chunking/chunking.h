@@ -403,6 +403,10 @@ struct chunk *chunk_resolved_get(u32 index, i32 x, i32 y, i32 z);
  */
 u32 chunk_index_get(v3i32 chunk_pos, v3i64 pos);
 
+struct buf_shift_context buf_shift_context_get(
+	u32 size_x, u32 size_y, u32 size_z,
+	i32 delta_x, i32 delta_y, i32 delta_z);
+
 /**
  *  @brief get block relative to chunk.
  *
