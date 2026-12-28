@@ -121,13 +121,14 @@ struct chunk_bucket {
  *  @brief schedule of chunks to be processed.
  */
 struct chunk_scheduler {
-	fsl_len count;		/* number of chunks scheduled */
 	fsl_mem_handle handle_p;
 	fsl_mem_handle handle_bucket;
 	struct chunk **p;	/* cached pointer from `schedule` */
 	struct chunk_bucket *bucket; /* cached pointer from `bucket` */
 	u32 buckets_max;	/* total number of members in `bucket` */
-	u32 priority;		/* index of current bucket being parsed */
+
+	fsl_len count;		/* for debug: number of chunks scheduled */
+	u32 priority;		/* for debug: index of current bucket being parsed */
 }; /* chunk_scheduler */
 
 struct buf_shift_context {

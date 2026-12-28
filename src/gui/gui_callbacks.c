@@ -13,6 +13,8 @@
 
 #include "../plugins/chunking_debug_tools/chunking_debug_tools.h"
 
+#include <stdio.h>
+
 void ui_button_enter_func(fsl_ui_event event, void *data)
 {
 	fsl_ui_element_tint_hex_set(event.caller, UI_TINT_BUTTON_ACTIVE);
@@ -115,17 +117,21 @@ void ui_button_click_func_menu_settings_ssao(fsl_ui_event event, void *data)
 
 void ui_button_click_func_menu_settings_render_distance(fsl_ui_event event, void *data)
 {
-	u32 render_distance = settings.render_distance + 1;
+	u32 render_distance = settings.render_distance;
+	if (data)
+		render_distance += *(i32*)data;
+	else
+		++render_distance;
 
 	ui_button_click_func(event, data);
 
 	if (render_distance > SET_RENDER_DISTANCE_MAX)
+		render_distance = SET_RENDER_DISTANCE_MAX;
+	else if (render_distance < SET_RENDER_DISTANCE_MIN)
 		render_distance = SET_RENDER_DISTANCE_MIN;
-	settings_render_distance_set(render_distance);
 
-	if (data)
-		fsl_ui_element_text_string_set(data,
-			fsl_stringf("Render Distance: %u", settings.render_distance), NULL);
+	if (render_distance != settings.render_distance)
+		settings_render_distance_set(render_distance);
 }
 
 void ui_button_click_func_menu_settings_cancel(fsl_ui_event event, void *data)
