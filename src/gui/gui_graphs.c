@@ -1,14 +1,19 @@
+#include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/common/types.h"
 
+#include "deps/fossil/string/string.h"
 #include "deps/fossil/ui/ui_element.h"
+#include "deps/fossil/ui/ui.h"
 
 #include "../chunking/chunking_internal.h"
 #include "../settings/settings.h"
 
+#include "../h/common.h"
 #include "../h/main.h"
 
 #include "gui.h"
 #include "gui_callbacks.h"
+#include "gui_menus.h"
 
 #define GRAPH_PANEL_TINT 0x00000030
 #define GRAPH_BUF_LEN 128
@@ -29,10 +34,12 @@ b8 graphs_initialized = FALSE;
 fsl_ui_element container = {0};
 fsl_ui_element rectangle[GRAPH_COUNT] = {0};
 fsl_ui_element graph[GRAPH_COUNT] = {0};
+fsl_ui_element label[GRAPH_COUNT] = {0};
 
 u64 container_gen = 0;
 u64 rectangle_gen[GRAPH_COUNT] = {0};
 u64 graph_gen[GRAPH_COUNT] = {0};
+u64 label_gen[GRAPH_COUNT] = {0};
 
 void gui_graphs_init(void)
 {
@@ -71,12 +78,25 @@ void gui_graphs_init(void)
 		fsl_ui_element_pre_bake_callback_set(&graph[i],
 			gui_pre_bake_func, &graph_gen[i]);
 		fsl_ui_element_attach(&rectangle[i], &graph[i]);
+
+		fsl_ui_element_init(&label[i], FSL_UI_ELEMENT_TYPE_LABEL);
+		fsl_ui_element_position_set(&label[i], 0, 0, 0, 0, GRAPH_GAP, GRAPH_GAP);
+		fsl_ui_element_text_font_set(&label[i], hhc_font_buf[FONT_MONO]);
+		fsl_ui_element_text_font_size_set(&label[i], 0, FONT_SIZE_GRAPH_TEXT);
+		fsl_ui_element_bake_notify_callback_set(&label[i],
+			gui_bake_notify_func, &label_gen[i], FALSE);
+		fsl_ui_element_pre_bake_callback_set(&label[i],
+			gui_pre_bake_func, &label_gen[i]);
+		fsl_ui_element_attach(&rectangle[i], &label[i]);
 	}
 
 	fsl_ui_element_graph_range_set(&graph[GRAPH_FPS], 0.0f, 1000.0f);
 	fsl_ui_element_tint_hex_set(&graph[GRAPH_FPS], 0x6fff3fa0);
 	fsl_ui_element_tint_hex_set(&graph[GRAPH_CHUNK_SCHEDULER_COUNT], 0xff6f3fa0);
 	fsl_ui_element_tint_hex_set(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY], 0x3f6fffa0);
+	fsl_ui_element_tint_hex_set(&label[GRAPH_FPS], 0x6fff3fa0);
+	fsl_ui_element_tint_hex_set(&label[GRAPH_CHUNK_SCHEDULER_COUNT], 0xff6f3fa0);
+	fsl_ui_element_tint_hex_set(&label[GRAPH_CHUNK_SCHEDULER_PRIORITY], 0x3f6fffa0);
 
 	graphs_initialized = TRUE;
 }
@@ -107,10 +127,19 @@ void gui_graphs_draw(void)
 	fsl_ui_element_graph_push(&graph[GRAPH_FPS], 1.0f / render->time_delta_f);
 	fsl_ui_element_graph_push(&graph[GRAPH_CHUNK_SCHEDULER_COUNT], chunk_sched.count);
 	fsl_ui_element_graph_push(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY], chunk_sched.priority);
+	fsl_ui_element_text_string_set(&label[GRAPH_FPS],
+		fsl_stringf("FPS: %u", settings.fps), NULL);
+	fsl_ui_element_text_string_set(&label[GRAPH_CHUNK_SCHEDULER_COUNT],
+		fsl_stringf("Sched Count: %u", chunk_sched.count), NULL);
+	fsl_ui_element_text_string_set(&label[GRAPH_CHUNK_SCHEDULER_PRIORITY],
+		fsl_stringf("Sched Priority: %u", chunk_sched.priority), NULL);
 
 	fsl_ui_element_draw(&container);
 	for (i = 0; i < GRAPH_COUNT; ++i)
 		fsl_ui_element_draw(&rectangle[i]);
 	for (i = 0; i < GRAPH_COUNT; ++i)
 		fsl_ui_element_draw(&graph[i]);
+	fsl_ui_start(FALSE);
+	for (i = 0; i < GRAPH_COUNT; ++i)
+		fsl_ui_element_draw(&label[i]);
 }
