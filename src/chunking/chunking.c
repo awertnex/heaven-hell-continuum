@@ -145,13 +145,6 @@ static hhc_mirror_index_get_func mirror_index_z_get_func;
 static void chunk_tab_shift_internal(struct chunk_delta *delta);
 
 /**
- *  @internal
- */
-static struct buf_shift_context buf_shift_context_get(
-	u32 size_x, u32 size_y, u32 size_z,
-	i32 delta_x, i32 delta_y, i32 delta_z);
-
-/**
  *  @brief set new chunk position.
  *
  *  @internal
@@ -1601,8 +1594,8 @@ perform_shift:
 
 				/* ---- mark chunks on edge ----------------- */
 
-				is_on_edge = i[ctx.axis] == ctx.index_bound ||
-					!chunk_tab.p[j + ctx.index_offset];
+				is_on_edge = i[ctx.axis] == ctx.bound ||
+					!chunk_tab.p[j + ctx.advance];
 				if (is_on_edge) {
 					chunk_tab.p[j]->flag &=
 						~(FLAG_CHUNK_LOADED | FLAG_CHUNK_VISIBLE);
@@ -1617,15 +1610,14 @@ perform_shift:
 
 				/* ---- shift chunk table ------------------- */
 
-				target_index = i[ctx.axis] == ctx.index_bound_inv ?
-					j : j + ctx.index_offset_inv;
+				target_index = i[ctx.axis] == ctx.bound_inv ?
+					j : j + ctx.advance_inv;
 				chunk_tab.p[j] = chunk_tab.p[target_index];
 				if (chunk_tab.p[j]) {
 					pos.x = i[0];
 					pos.y = i[1];
 					pos.z = i[2];
-					chunk_pos_set_internal(chunk_tab.p[j],
-							delta, pos);
+					chunk_pos_set_internal(chunk_tab.p[j], delta, pos);
 
 					if (chunk_tab.p[j]->flag & FLAG_CHUNK_EDGE) {
 						chunk_tab.p[j]->flag &= ~FLAG_CHUNK_EDGE;
@@ -1642,7 +1634,7 @@ perform_shift:
 		goto perform_shift;
 }
 
-static struct buf_shift_context buf_shift_context_get(
+struct buf_shift_context buf_shift_context_get(
 	u32 size_x, u32 size_y, u32 size_z,
 	i32 delta_x, i32 delta_y, i32 delta_z)
 {
@@ -1659,51 +1651,46 @@ static struct buf_shift_context buf_shift_context_get(
 	ctx.delta[1] = delta_y;
 	ctx.delta[2] = delta_z;
 
-	if (delta_x > 0) {
+	if (ctx.delta[0] > 0) {
 		ctx.axis = 0;
 		ctx.diff[0] = 1;
-		ctx.index_offset = -1;
-		ctx.index_offset_inv = 1;
-		ctx.index_bound = 0;
-		ctx.index_bound_inv = size_x - 1;
-	} else if (delta_x < 0) {
+		ctx.advance = -1;
+		ctx.bound = 0;
+		ctx.bound_inv = ctx.size[0] - 1;
+	} else if (ctx.delta[0] < 0) {
 		ctx.axis = 0;
 		ctx.diff[0] = -1;
-		ctx.index_offset = 1;
-		ctx.index_offset_inv = -1;
-		ctx.index_bound = size_x - 1;
-		ctx.index_bound_inv = 0;
-	} else if (delta_y > 0) {
+		ctx.advance = 1;
+		ctx.bound = ctx.size[0] - 1;
+		ctx.bound_inv = 0;
+	} else if (ctx.delta[1] > 0) {
 		ctx.axis = 1;
 		ctx.diff[1] = 1;
-		ctx.index_offset = -size_x;
-		ctx.index_offset_inv = size_x;
-		ctx.index_bound = 0;
-		ctx.index_bound_inv = size_y - 1;
-	} else if (delta_y < 0) {
+		ctx.advance = -ctx.size[0];
+		ctx.bound = 0;
+		ctx.bound_inv = ctx.size[1] - 1;
+	} else if (ctx.delta[1] < 0) {
 		ctx.axis = 1;
 		ctx.diff[1] = -1;
-		ctx.index_offset = size_x;
-		ctx.index_offset_inv = -size_x;
-		ctx.index_bound = size_y - 1;
-		ctx.index_bound_inv = 0;
-	} else if (delta_z > 0) {
+		ctx.advance = ctx.size[0];
+		ctx.bound = ctx.size[1] - 1;
+		ctx.bound_inv = 0;
+	} else if (ctx.delta[2] > 0) {
 		ctx.axis = 2;
 		ctx.diff[2] = 1;
-		ctx.index_offset = -size_x * size_y;
-		ctx.index_offset_inv = size_x * size_y;
-		ctx.index_bound = 0;
-		ctx.index_bound_inv = size_z - 1;
-	} else if (delta_z < 0) {
+		ctx.advance = -ctx.size[0] * ctx.size[1];
+		ctx.bound = 0;
+		ctx.bound_inv = ctx.size[2] - 1;
+	} else if (ctx.delta[2] < 0) {
 		ctx.axis = 2;
 		ctx.diff[2] = -1;
-		ctx.index_offset = size_x * size_y;
-		ctx.index_offset_inv = -size_x * size_y;
-		ctx.index_bound = size_z - 1;
-		ctx.index_bound_inv = 0;
+		ctx.advance = ctx.size[0] * ctx.size[1];
+		ctx.bound = ctx.size[2] - 1;
+		ctx.bound_inv = 0;
 	}
 
 	ctx.delta[ctx.axis] -= ctx.diff[ctx.axis];
+	ctx.advance_inv = -ctx.advance;
 
 	switch (ctx.axis) {
 	case 0:

@@ -44,7 +44,6 @@ u64 *hhc_ui_element_gen = NULL;
 u32 gui_init(v2i32 render_size)
 {
 	fsl_ui_element *p = NULL;
-	u64 *p_gen = NULL;
 	static str engine_version[FSL_ID_CAP] = {0};
 	i32 text_label_len = 0;
 	u32 i = 0;
@@ -94,7 +93,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: crosshair */
 	p = &hhc_ui_element[UI_ELEMENT_CROSSHAIR];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_CROSSHAIR];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
 	fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_CROSSHAIR]);
 	fsl_ui_element_uv_set(p, 0, 0, 16, 16);
@@ -104,7 +102,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: hotbar */
 	p = &hhc_ui_element[UI_ELEMENT_HOTBAR];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_HOTBAR];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
 	fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_HOTBAR]);
 	fsl_ui_element_uv_set(p, 0, 0, 169, 16);
@@ -115,7 +112,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: hotbar selected */
 	p = &hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_HOTBAR_SELECTED];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
 	fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_HOTBAR]);
 	fsl_ui_element_uv_set(p, 0, 16, 18, 18);
@@ -124,7 +120,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: container inventory survival */
 	p = &hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
 	fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_CONTAINER_INVENTORY_SURVIVAL]);
 	fsl_ui_element_uv_set(p, 0, 0, 177, 177);
@@ -134,7 +129,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: debug info label FPS */
 	p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_DEBUG_INFO_FPS_LABEL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
 	fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
 	fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
@@ -142,7 +136,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: debug info label time info */
 	p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
 	fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
 	fsl_ui_element_tint_hex_set(p, COLOR_TEXT_MOSS);
@@ -151,7 +144,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: debug info label player info */
 	p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
 	fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
 	fsl_ui_element_tint_hex_set(p, COLOR_TEXT_DEFAULT);
@@ -160,7 +152,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: debug info label target info */
 	p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
 	fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, SET_MARGIN);
 	fsl_ui_element_tint_hex_set(p, COLOR_TEXT_DEFAULT);
@@ -169,7 +160,6 @@ u32 gui_init(v2i32 render_size)
 
 	/* element: debug info label chunk receipt */
 	p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
 	fsl_ui_element_position_set(p, 0, 0, 0, 0, -SET_MARGIN, -SET_MARGIN);
 	fsl_ui_element_alignment_set(p, 1.0f, 1.0f);
@@ -181,7 +171,6 @@ u32 gui_init(v2i32 render_size)
 	/* element: debug info label build info */
 	fsl_engine_string_get(engine_version, FSL_ENGINE_STR_INDEX_VERSION);
 	p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL];
-	p_gen = &hhc_ui_element_gen[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
 	fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, -SET_MARGIN);
 	fsl_ui_element_alignment_set(p, 0.0f, 1.0f);
@@ -216,7 +205,7 @@ u32 gui_init(v2i32 render_size)
 
 	for (; i < UI_ELEMENT_COUNT; ++i) {
 		fsl_ui_element_bake_notify_callback_set(&hhc_ui_element[i],
-			gui_bake_notify_func, p_gen, FALSE);
+			gui_bake_notify_func, &hhc_ui_element_gen[i], FALSE);
 		fsl_ui_element_pre_bake_callback_set(&hhc_ui_element[i],
 			gui_pre_bake_func, &hhc_ui_element_gen[i]);
 	}

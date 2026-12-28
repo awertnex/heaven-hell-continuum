@@ -136,10 +136,10 @@ struct buf_shift_context {
 	i32 incr[3];
 	u32 axis;
 
-	u32 index_bound;
-	u32 index_bound_inv;
-	i32 index_offset;
-	i32 index_offset_inv;
+	i32 advance; /* advance units of the current shifting axis */
+	i32 advance_inv; /* advance units of the current shifting axis */
+	i32 bound; /* ending bound of the current shifting axis */
+	i32 bound_inv; /* starting bound of the current shifting axis */
 	i32 start[3];
 	i32 end[3];
 
