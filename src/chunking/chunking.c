@@ -31,6 +31,7 @@
 #include "../plugins/chunking_debug_tools/chunking_debug_tools.h"
 
 #include <stdio.h>
+#include <string.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -181,6 +182,11 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget);
 
 /*
  *  @internal
+ */
+static void chunk_scheduler_request_push_internal(struct chunk *chunk);
+
+/*
+ *  @internal
  *
  *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
  */
@@ -312,7 +318,7 @@ u32 chunking_init(void)
 
 	handle_cap[0] = chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(struct chunk_mesh);
 	handle_cap[1] = chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(struct chunk*);
-	handle_cap[2] = chunk_sphere_radius_get_internal(SET_RENDER_DISTANCE_MAX) *
+	handle_cap[2] = chunk_sphere_bound_get_internal(SET_RENDER_DISTANCE_MAX) *
 		sizeof(struct chunk_bucket);
 	handle_cap[3] = chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(u32);
 	handle_cap[4] = CHUNK_BUF_VOLUME_MAX * sizeof(u32);
@@ -383,7 +389,7 @@ static u32 chunking_render_distance_set(u32 render_distance)
 	chunk_core.gen.render_distance = settings.gen.render_distance;
 	chunk_core.render_distance = render_distance;
 	chunk_order.chunks_max = chunk_order.len[render_distance];
-	chunk_sched.buckets_max = chunk_sphere_radius_get_internal(render_distance);
+	chunk_sched.buckets_max = chunk_sphere_bound_get_internal(render_distance);
 	chunk_draw.len = chunk_order.chunks_max;
 
 	*GAME_ERR = FSL_ERR_SUCCESS;
@@ -394,7 +400,7 @@ static void chunks_max_init_internal(void)
 {
 	v3u32 center = {0};
 	v3u32 pos = {0};
-	u32 radius = 0;
+	u32 sphere_bound = 0;
 	u32 diameter = 0;
 	u32 chunk_count = 0;
 	u32 i = 0;
@@ -403,7 +409,7 @@ static void chunks_max_init_internal(void)
 		"Building `chunks_max` Look-up..");
 
 	for (i = 0; i < SET_RENDER_DISTANCE_MAX + 1; ++i) {
-		radius = chunk_sphere_radius_get_internal(i);
+		sphere_bound = chunk_sphere_bound_get_internal(i);
 		diameter = i * 2 + 1;
 		chunk_count = 0;
 		center.x = i;
@@ -413,7 +419,7 @@ static void chunks_max_init_internal(void)
 		for (pos.z = 0; pos.z < diameter; ++pos.z)
 			for (pos.y = 0; pos.y < diameter; ++pos.y)
 				for (pos.x = 0; pos.x < diameter; ++pos.x)
-					if (fsl_distance_squared_v3u32(pos, center) < radius)
+					if (fsl_distance_squared_v3u32(pos, center) < sphere_bound)
 						++chunk_count;
 		chunk_order.len[i] = chunk_count;
 	}
@@ -432,7 +438,7 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 	v3i32 *pos_buf = NULL;
 	i32 *index_buf = NULL;
 	struct chunk_bucket *bucket = NULL;
-	i32 bucket_count = chunk_sphere_radius_get_internal(render_distance);
+	i32 bucket_count = chunk_sphere_bound_get_internal(render_distance);
 	i32 distance_cache = 0;
 	i32 chunk_count = 0;
 	i32 radius = render_distance;
@@ -498,6 +504,7 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 	/* ---- chunk-scheduler bucket offsets ------------------------------ */
 
 	bucket[0].pos = 0;
+	chunk_sched.bucket[0].len = bucket[0].len;
 	for (i = 1; i < bucket_count; ++i) {
 		bucket[i].pos = bucket[i - 1].pos + bucket[i - 1].len;
 		chunk_sched.bucket[i].pos = bucket[i].pos;
@@ -557,7 +564,7 @@ u32 chunking_update(struct chunk_delta *delta, struct block_hit hit,
 	chunk_delta.x = delta->pos.x - delta->last.x;
 	chunk_delta.y = delta->pos.y - delta->last.y;
 	chunk_delta.z = delta->pos.z - delta->last.z;
-	render_distance = chunk_sphere_radius_get_internal(chunk_core.render_distance);
+	render_distance = chunk_sphere_bound_get_internal(chunk_core.render_distance);
 	if (fsl_len_squared_v3i32(chunk_delta) < render_distance) {
 		chunk_tab_shift_internal(delta);
 	} else {
@@ -602,7 +609,7 @@ void chunking_terrain_shaper_context_attach(struct terrain_shaper_context *ctx)
 	chunk_shaper = ctx;
 }
 
-u32 chunk_sphere_radius_get_internal(u32 radius)
+u32 chunk_sphere_bound_get_internal(u32 radius)
 {
 	return radius ? radius * radius + 2 : 0;
 }
@@ -817,8 +824,10 @@ void chunk_work_generate_func(struct chunk *chunk,
 	}
 
 	for (i = 0; i < 27; ++i)
-		if (cnfp[i])
+		if (cnfp[i]) {
 			cnfp[i]->flag |= FLAG_CHUNK_DIRTY_MESH;
+			chunk_scheduler_request_push_internal(cnfp[i]);
+		}
 
 	if (chunk->cursor_generate >= chunk_shaper->cursor) {
 		chunk->flag |= FLAG_CHUNK_GENERATED;
@@ -1380,6 +1389,7 @@ static void chunk_import_internal(const fsl_fs_path *path, struct chunk *chunk,
 		FLAG_CHUNK_IMPORTED |
 		FLAG_CHUNK_DIRTY_MESH |
 		FLAG_CHUNK_GENERATED;
+	chunk_scheduler_request_push_internal(chunk);
 	chunk->status = STATUS_CHUNK_MESHING;
 	chunk->pos_wrap.x = pos[0];
 	chunk->pos_wrap.y = pos[1];
@@ -1477,6 +1487,7 @@ static void chunk_buf_push_internal(u32 index, const struct chunk_delta *delta)
 			chunk_tab.p[index] = chunk;
 			chunk_debug_chunk_gizmo_write(chunk);
 			pushed = TRUE;
+			chunk_scheduler_request_push_internal(chunk);
 		}
 
 		++chunk_buf.cursor;
@@ -1727,12 +1738,13 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 	struct chunk_receipt noreceipt = {0};
 	struct chunk_receipt receipt = {0};
 	u32 i = 0;
-	u32 end = chunk_order.chunks_max;
+	u32 end = chunk_sched.buckets_max;
 	struct chunk *chunk = NULL;
 	struct chunk_bucket *bucket = NULL;
 	u32 bucket_end = 0;
 	u32 dookie = 0;
 	b8 new = FALSE;
+	u32 scan = 0;
 
 	if (chunk_sched.count >= end)
 		goto skip_push;
@@ -1740,81 +1752,93 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 	if (budget <= 0)
 		goto cleanup;
 
-	for (i = 0; i < end && chunk_sched.count < end && budget > 0; ++i) {
-		chunk = chunk_tab.p[chunk_order.p[i]];
-		if (chunk) {
-			bucket = &chunk_sched.bucket[chunk->cpi];
+	for (i = 0; i < end && chunk_sched.count < chunk_order.chunks_max && budget > 0; ++i) {
+		bucket = &chunk_sched.bucket[i];
+		if (!bucket->request)
+			continue;
+
+		scan = bucket->pos;
+		bucket_end = bucket->pos + bucket->len;
+
+		for (scan = bucket->pos; scan < bucket_end && budget > 0 &&
+		    bucket->request; ++scan) {
+			chunk = chunk_tab.p[chunk_order.p[scan]];
+			if (!chunk)
+				continue;
 
 			if (((chunk->flag & FLAG_CHUNK_DIRTY_GENERATE) ||
-			    (chunk->flag & FLAG_CHUNK_DIRTY_MESH)) &&
-			    !chunk_sched.p[bucket->push]) {
+						(chunk->flag & FLAG_CHUNK_DIRTY_MESH)) &&
+					!chunk_sched.p[bucket->push]) {
 				budget -= chunk_scheduler_push_internal(chunk);
+			} else {
+				--bucket->request;
 			}
+			budget -= CHUNK_WORK_COST_SCAN;
 		}
-		budget -= CHUNK_WORK_COST_SCAN;
 	}
 
 skip_push:
 	if (!chunk_sched.count || budget <= 0)
 		goto cleanup;
 
-	end = chunk_sched.buckets_max;
 	for (i = 0; i < end && chunk_sched.count && budget > 0; ++i) {
 		bucket = &chunk_sched.bucket[i];
+		if (!bucket->count)
+			continue;
 
-		if (bucket->count) {
-			bucket_end = bucket->pos + bucket->len;
-			do {
-				chunk = chunk_sched.p[bucket->pop];
+		bucket_end = bucket->pos + bucket->len;
+		do {
+			chunk = chunk_sched.p[bucket->pop];
 
-				if (!chunk)
-				{
-					--bucket->count;
-					++bucket->pop;
-					if (bucket->pop >= bucket_end)
-						bucket->pop = bucket->pos;
-					continue;
-				}
+			if (!chunk)
+			{
+				++bucket->pop;
+				if (bucket->pop >= bucket_end)
+					bucket->pop = bucket->pos;
+				continue;
+			}
 
-				if (chunk->cpi != i ||
-						!(chunk->flag & FLAG_CHUNK_QUEUED)) {
-					chunk->flag &= ~FLAG_CHUNK_QUEUED;
-					chunk_sched.p[bucket->pop] = NULL;
-					--chunk_sched.count;
-					--bucket->count;
-					++bucket->pop;
-					if (bucket->pop >= bucket_end)
-						bucket->pop = bucket->pos;
-					continue;
-				}
+			if (chunk->cpi != i ||
+					!(chunk->flag & FLAG_CHUNK_QUEUED)) {
+				chunk->flag &= ~FLAG_CHUNK_QUEUED;
+				chunk_sched.p[bucket->pop] = NULL;
+				--chunk_sched.count;
+				--bucket->count;
+				++bucket->pop;
+				if (bucket->pop >= bucket_end)
+					bucket->pop = bucket->pos;
+			if ((chunk->flag & FLAG_CHUNK_DIRTY_GENERATE) ||
+			    (chunk->flag & FLAG_CHUNK_DIRTY_MESH))
+				chunk_scheduler_request_push_internal(chunk);
+				continue;
+			}
 
-				if (!(chunk->flag & FLAG_CHUNK_LOADED)) {
-					budget -= chunk_scheduler_pop_internal(chunk);
-					continue;
-				}
+			if (!(chunk->flag & FLAG_CHUNK_LOADED)) {
+				budget -= chunk_scheduler_pop_internal(chunk);
+				continue;
+			}
 
-				if (chunk->status <= STATUS_CHUNK_LOADING)
-					new = TRUE;
+			if (chunk->status <= STATUS_CHUNK_LOADING)
+				new = TRUE;
 work:
-				chunk_work_func_internal[chunk->status](chunk, budget, &receipt);
+			chunk_work_func_internal[chunk->status](chunk, budget, &receipt);
 
-				chunk_work_receipt_evaluate(&receipt, chunk->cpi);
-				chunk_work_receipt_evaluate(&chunk->receipt, chunk->cpi);
-				budget -= receipt.total;
-				receipt = noreceipt;
+			chunk_work_receipt_evaluate(&receipt, chunk->cpi);
+			chunk_work_receipt_evaluate(&chunk->receipt, chunk->cpi);
+			budget -= receipt.total;
+			receipt = noreceipt;
 
-				if (budget > 0 && chunk->status &&
-				    chunk->status < STATUS_CHUNK_DONE)
-					goto work;
+			if (budget > 0 && chunk->status &&
+					chunk->status < STATUS_CHUNK_DONE)
+				goto work;
 
-				if (new && chunk->status > STATUS_CHUNK_FINISHING) {
-					++dookie;
-					new = FALSE;
-				}
-				if (!chunk->status || chunk->status > STATUS_CHUNK_FINISHING)
-					budget -= chunk_scheduler_pop_internal(chunk);
-			} while (bucket->pop != bucket->push && bucket->count && budget > 0);
-		}
+			if (new && chunk->status > STATUS_CHUNK_FINISHING) {
+				++dookie;
+				new = FALSE;
+			}
+			if (!chunk->status || chunk->status > STATUS_CHUNK_FINISHING)
+				budget -= chunk_scheduler_pop_internal(chunk);
+		} while (bucket->pop != bucket->push && bucket->count && budget > 0);
 	}
 
 	chunk_sched.priority = i;
@@ -1824,6 +1848,17 @@ cleanup:
 
 	chunk_sched.priority = 0;
 	return dookie;
+}
+
+static void chunk_scheduler_request_push_internal(struct chunk *chunk)
+{
+	struct chunk_bucket *bucket = &chunk_sched.bucket[chunk->cpi];
+	u32 priority = bucket - chunk_sched.bucket;
+	if (bucket->request >= bucket->len)
+		return;
+	++bucket->request;
+	if (priority < chunk_sched.priority)
+		chunk_sched.priority = priority;
 }
 
 static chunk_work_cost chunk_scheduler_push_internal(struct chunk *chunk)
@@ -1848,6 +1883,7 @@ static chunk_work_cost chunk_scheduler_pop_internal(struct chunk *chunk)
 	chunk->flag &= ~FLAG_CHUNK_QUEUED;
 	chunk_sched.p[bucket->pop] = NULL;
 	--chunk_sched.count;
+	--bucket->request;
 	--bucket->count;
 	++bucket->pop;
 	if (bucket->pop >= bucket_end)
@@ -2211,6 +2247,7 @@ void block_place(struct block_hit hit, enum block_id block_id)
 
 	block_add_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z, block_id);
 	block_chunk_neighbors_invalidate_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z);
+	chunk_scheduler_request_push_internal(cnf.ch[1][1][1]);
 }
 
 void block_break(struct block_hit hit)
@@ -2243,6 +2280,7 @@ void block_break(struct block_hit hit)
 
 	block_remove_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z);
 	block_chunk_neighbors_invalidate_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z);
+	chunk_scheduler_request_push_internal(cnf.ch[1][1][1]);
 }
 
 static void block_add_internal(struct chunk_neighbors_full *cnf,
@@ -2295,6 +2333,7 @@ static void block_chunk_neighbors_invalidate_internal(struct chunk_neighbors_ful
 					continue;
 
 				cnf->ch[cd.z][cd.y][cd.x]->flag |= FLAG_CHUNK_DIRTY_MESH;
+				chunk_scheduler_request_push_internal(cnf->ch[cd.z][cd.y][cd.x]);
 			}
 		}
 	}

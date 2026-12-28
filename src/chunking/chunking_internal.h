@@ -109,6 +109,7 @@ struct chunk_buffer {
  *  @ref struct chunk_tab center index.
  */
 struct chunk_bucket {
+	u32 request;	/* number of chunks requesting scheduling */
 	u32 count;	/* number of chunks scheduled */
 	u32 pos;	/* start position of bucket into @ref struct chunk_order.p */
 	u32 len;	/* total number of slots in bucket */
@@ -167,7 +168,7 @@ void chunk_draw_pop_internal(struct chunk *chunk);
 /**
  *  @brief get radius of sphere squared as per internal conventions.
  */
-u32 chunk_sphere_radius_get_internal(u32 radius);
+u32 chunk_sphere_bound_get_internal(u32 radius);
 
 struct chunk_neighbors chunk_neighbors_get_internal(struct chunk *chunk);
 struct chunk_neighbors_full chunk_neighbors_full_get_internal(struct chunk *chunk);
