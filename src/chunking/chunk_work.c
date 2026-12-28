@@ -7,8 +7,11 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <inttypes.h>
 
 static str str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] = {
+	"Chunk ID",
+
 	"Generate",
 	"Mesh",
 	"Light",
@@ -32,14 +35,16 @@ static void chunk_work_receipt_present_internal(
 	struct chunk_receipt_printed *receipt,
 	u64 len_name_best, u64 len_value_best);
 
-void chunk_work_receipt_evaluate(struct chunk_receipt *receipt, u32 chunk_cpi)
+void chunk_work_receipt_evaluate(struct chunk_receipt *receipt, u32 chunk_cpi, u64 chunk_id)
 {
 	u32 i = 0;
 	f32 distance_multiplier = fsl_sqrt_f32(chunk_cpi) * CHUNK_WORK_PAYCUT;
 
+	receipt->id = chunk_id;
+
 	receipt->cost[CHUNK_RECEIPT_ITEM_SUBTOTAL] = 0;
 
-	for (; i < CHUNK_RECEIPT_ITEM_WORK_COUNT; ++i)
+	for (i = 0; i < CHUNK_RECEIPT_ITEM_WORK_COUNT; ++i)
 		receipt->cost[CHUNK_RECEIPT_ITEM_SUBTOTAL] += receipt->cost[i];
 
 	receipt->priority_rate =
@@ -63,19 +68,23 @@ void chunk_work_receipt_print(const struct chunk_receipt *src,
 	u64 len_value_best = 0;
 	i32 receipt_item_value_len[CHUNK_RECEIPT_ITEM_COUNT] = {0};
 
-	for (i = 0; i < CHUNK_RECEIPT_ITEM_COUNT; ++i)
+	receipt_item_value_len[CHUNK_RECEIPT_ITEM_ID] =
+		snprintf(dst->cost[CHUNK_RECEIPT_ITEM_ID], FSL_ID_CAP, "%"PRIx64,
+			src->id);
+
+	for (i = CHUNK_RECEIPT_ITEM_WORK_FIRST; i < CHUNK_RECEIPT_ITEM_COUNT; ++i)
 		receipt_item_value_len[i] = snprintf(dst->cost[i], FSL_ID_CAP, "$%s",
 			fsl_big_num_separator_i64(src->cost[i]));
 
-	receipt_item_value_len[CHUNK_RECEIPT_ITEM_PRIORITY] =
-		snprintf(dst->cost[CHUNK_RECEIPT_ITEM_PRIORITY], FSL_ID_CAP, "%.2f%%",
-			src->priority_rate);
 	receipt_item_value_len[CHUNK_RECEIPT_ITEM_VISITS] =
 		snprintf(dst->cost[CHUNK_RECEIPT_ITEM_VISITS], FSL_ID_CAP, "%s",
 			fsl_big_num_separator_i64(src->cost[CHUNK_RECEIPT_ITEM_VISITS]));
 	receipt_item_value_len[CHUNK_RECEIPT_ITEM_SERVICES] =
 		snprintf(dst->cost[CHUNK_RECEIPT_ITEM_SERVICES], FSL_ID_CAP, "%s",
 			fsl_big_num_separator_i64(src->cost[CHUNK_RECEIPT_ITEM_SERVICES]));
+	receipt_item_value_len[CHUNK_RECEIPT_ITEM_PRIORITY] =
+		snprintf(dst->cost[CHUNK_RECEIPT_ITEM_PRIORITY], FSL_ID_CAP, "%.2f%%",
+			src->priority_rate);
 
 	for (i = 0; i < CHUNK_RECEIPT_ITEM_COUNT; ++i) {
 		len_name = strlen(str_receipt_item_name[i]);
@@ -136,41 +145,46 @@ static void chunk_work_receipt_present_internal(
 			(int)line_padding, " ", (int)len_value_best, receipt->cost[i]);
 	}
 
-	snprintf(receipt->printed, CHUNK_RECEIPT_CAP,
-		"%s\n"
+	cursor = 0;
 
-		"%s\n"
-		"%s\n"
-		"%s\n"
-		"%s\n"
-		"%s\n"
-		"%s\n"
-		"%s\n\n"
+	cursor += snprintf(receipt->printed + cursor, CHUNK_RECEIPT_CAP - cursor,
+		"%s\n",
+		str_separator[0]);
 
+		cursor += snprintf(receipt->printed + cursor, CHUNK_RECEIPT_CAP - cursor,
 		"%s\n"
-		"%s\n"
-		"%s\n\n"
+		"%s\n",
+		str_items[CHUNK_RECEIPT_ITEM_ID],
+		str_separator[1]);
 
-		"%s\n"
-		"%s\n"
-		"%s\n\n"
+	for (i = CHUNK_RECEIPT_ITEM_WORK_FIRST; i < CHUNK_RECEIPT_ITEM_WORK_MAX; ++i)
+		cursor += snprintf(receipt->printed + cursor, CHUNK_RECEIPT_CAP - cursor,
+		"%s\n",
+		str_items[i]);
 
+	cursor += snprintf(receipt->printed + cursor, CHUNK_RECEIPT_CAP - cursor,
+		"%s\n",
+		str_separator[1]);
+
+	cursor += snprintf(receipt->printed + cursor, CHUNK_RECEIPT_CAP - cursor,
 		"%s\n"
-		"%s",
-		str_separator[0],
-		str_items[CHUNK_RECEIPT_ITEM_GENERATE],
-		str_items[CHUNK_RECEIPT_ITEM_MESH],
-		str_items[CHUNK_RECEIPT_ITEM_LIGHT],
-		str_items[CHUNK_RECEIPT_ITEM_AO],
-		str_items[CHUNK_RECEIPT_ITEM_IMPORT],
-		str_items[CHUNK_RECEIPT_ITEM_EXPORT],
-		str_separator[1],
+		"%s\n"
+		"%s\n",
 		str_items[CHUNK_RECEIPT_ITEM_VISITS],
 		str_items[CHUNK_RECEIPT_ITEM_SERVICES],
-		str_separator[1],
+		str_separator[1]);
+
+	cursor += snprintf(receipt->printed + cursor, CHUNK_RECEIPT_CAP - cursor,
+		"%s\n"
+		"%s\n"
+		"%s\n",
 		str_items[CHUNK_RECEIPT_ITEM_SUBTOTAL],
 		str_items[CHUNK_RECEIPT_ITEM_PRIORITY],
-		str_separator[1],
+		str_separator[1]);
+
+	cursor += snprintf(receipt->printed + cursor, CHUNK_RECEIPT_CAP - cursor,
+		"%s\n"
+		"%s",
 		str_items[CHUNK_RECEIPT_ITEM_TOTAL],
 		str_separator[2]);
 }

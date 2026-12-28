@@ -21,9 +21,24 @@ static str str_sdb_button_text_internal[UI_ELEMENT_SDB_BUTTON_COUNT][FSL_ID_CAP]
 	"Toggle Chunk Bounds",
 	"Toggle Chunk Gizmo",
 	"Toggle Chunk Scheduler Visualizer",
+	"Toggle Chunk Receipt",
 	"Reload Shaders",
 	"Cycle Chunk Renderer"
 };
+
+void (*sdb_button_click_func[UI_ELEMENT_SDB_BUTTON_COUNT])(
+	fsl_ui_event event, void *data) = {
+	super_debugger_button_click_func_toggle_logger,
+	super_debugger_button_click_func_toggle_trans_blocks,
+	super_debugger_button_click_func_toggle_bounding_boxes,
+	super_debugger_button_click_func_toggle_chunk_bounds,
+	super_debugger_button_click_func_toggle_chunk_gizmo,
+	super_debugger_button_click_func_toggle_chunk_scheduler_visualizer,
+	super_debugger_button_click_func_toggle_chunk_receipt,
+	super_debugger_button_click_func_reload_shaders,
+	super_debugger_button_click_func_cycle_chunk_renderer
+};
+
 
 fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT] = {0};
 fsl_ui_element ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT] = {0};
@@ -64,41 +79,13 @@ void super_debugger_init(v2i32 render_size)
 	fsl_ui_element_bake_notify_callback_set(p, super_debugger_bake_notify_func, p_gen, FALSE);
 	fsl_ui_element_pre_bake_callback_set(p, super_debugger_pre_bake_func, p_gen);
 
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_LOGGER],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_toggle_logger,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_TOGGLE_LOGGER]);
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_TRANS_BLOCKS],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_toggle_trans_blocks,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_TOGGLE_TRANS_BLOCKS]);
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_BOUNDING_BOXES],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_toggle_bounding_boxes,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_TOGGLE_BOUNDING_BOXES]);
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_CHUNK_BOUNDS],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_toggle_chunk_bounds,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_TOGGLE_CHUNK_BOUNDS]);
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_CHUNK_GIZMO],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_toggle_chunk_gizmo,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_TOGGLE_CHUNK_GIZMO]);
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_toggle_chunk_scheduler_visualizer,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER]);
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_RELOAD_SHADERS],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_reload_shaders,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_RELOAD_SHADERS]);
-	super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER],
-		&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-		super_debugger_button_click_func_cycle_chunk_renderer,
-		&ui_element_sdb_button_gen[UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER]);
-
-	for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i)
+	p = &ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG];
+	for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i) {
+		super_debugger_button_init(&ui_element_sdb_button[i],
+			p, sdb_button_click_func[i],
+			&ui_element_sdb_button_gen[i]);
 		super_debugger_button_update(&ui_element_sdb_button[i], i);
+	}
 
 	super_debugger_update(render_size);
 }
@@ -159,6 +146,7 @@ void super_debugger_draw(v2i32 render_size)
 	setting_is_active[UI_ELEMENT_SDB_TOGGLE_CHUNK_GIZMO] = core.debug.chunk_gizmo;
 	setting_is_active[UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER] =
 		core.debug.chunk_scheduler_visualizer;
+	setting_is_active[UI_ELEMENT_SDB_TOGGLE_CHUNK_RECEIPT] = core.debug.chunk_receipt;
 	setting_is_active[UI_ELEMENT_SDB_RELOAD_SHADERS] = FALSE;
 	setting_is_active[UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER] = FALSE;
 

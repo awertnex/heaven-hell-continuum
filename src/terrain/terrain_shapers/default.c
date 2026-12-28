@@ -214,20 +214,20 @@ static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain
 	terrain->biome = biome_best_index;
 
 	t = 1.0 - noise_dst_buf[TERRAIN_NOISE_COUNT + BIOME_NOISE_TEMPERATURE];
-	t = t * t * t * (t * (t * 6.0 - 15.0) + 10);
+	t = fsl_fade_quintic_f64(t);
 	terrain->value += noise_dst_buf[TERRAIN_NOISE_REGIONAL] * t;
 
 	t = noise_dst_buf[TERRAIN_NOISE_CONTINENTAL] / 1000.0 + 0.5;
-	t = t * t * t * (t * (t * 6.0 - 15.0) + 10);
+	t = fsl_fade_quintic_f64(t);
 	terrain->value += noise_dst_buf[TERRAIN_NOISE_CONTINENTAL] * t;
 
 	t = noise_dst_buf[TERRAIN_NOISE_LOCAL] / 50.0 + 0.5;
-	t = t * t * t * (t * (t * 6.0 - 15.0) + 10);
+	t = fsl_fade_quintic_f64(t);
 	terrain->value += (noise_dst_buf[TERRAIN_NOISE_LOCAL] + 25.0) * t;
 	terrain->value -= 25.0;
 
 	t = noise_dst_buf[TERRAIN_NOISE_COUNT + BIOME_NOISE_ROUGHNESS];
-	t = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+	t = fsl_fade_quintic_f64(t);
 	terrain->value += noise_dst_buf[TERRAIN_NOISE_DETAIL] * t;
 
 	if (ctx->pos_tab[0][2] < terrain->value)
