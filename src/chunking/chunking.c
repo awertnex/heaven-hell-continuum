@@ -428,19 +428,20 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 {
 	void *mem = NULL;
 	u64 mem_cap = 0;
-	u32 *distance_buf = NULL;
-	v3u32 *pos_buf = NULL;
-	u32 *index_buf = NULL;
-	u32 bucket_count = chunk_sphere_radius_get_internal(render_distance);
-	u32 distance_cache = 0;
-	u32 chunk_count = 0;
-	u32 radius = render_distance;
-	u32 diameter = radius * 2 + 1;
-	u32 layer = diameter * diameter;
-	u32 volume = diameter * diameter * diameter;
-	v3u32 center = {0};
-	v3u32 pos = {0};
-	u32 i = 0;
+	i32 *distance_buf = NULL;
+	v3i32 *pos_buf = NULL;
+	i32 *index_buf = NULL;
+	struct chunk_bucket *bucket = NULL;
+	i32 bucket_count = chunk_sphere_radius_get_internal(render_distance);
+	i32 distance_cache = 0;
+	i32 chunk_count = 0;
+	i32 radius = render_distance;
+	i32 diameter = radius * 2 + 1;
+	i32 layer = diameter * diameter;
+	i32 volume = diameter * diameter * diameter;
+	v3i32 center = {0};
+	v3i32 pos = {0};
+	i32 i = 0;
 
 	if (!chunk_tab.p || !chunk_order.p || !chunk_order.inv ||
 	    !chunk_sched.p || !chunk_sched.bucket) {
@@ -451,9 +452,10 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 	}
 
 	mem_cap =
-		volume * sizeof(u32) +
-		volume * sizeof(v3u32) +
-		volume * sizeof(u32);
+		bucket_count * sizeof(struct chunk_bucket) +
+		volume * sizeof(i32) +
+		volume * sizeof(v3i32) +
+		volume * sizeof(i32);
 
 	if (fsl_mem_map(&mem, mem_cap,
 	    "chunking_lookups_build_internal().mem") != FSL_ERR_SUCCESS) {
@@ -463,9 +465,10 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 		return *GAME_ERR;
 	}
 
-	distance_buf = (u32*)mem;
-	pos_buf = (v3u32*)((u8*)distance_buf + volume * sizeof(u32));
-	index_buf = (u32*)((u8*)pos_buf + volume * sizeof(v3u32));
+	bucket = (struct chunk_bucket *)mem;
+	distance_buf = (i32*)((u8*)mem + bucket_count * sizeof(struct chunk_bucket));
+	pos_buf = (v3i32*)((u8*)distance_buf + volume * sizeof(i32));
+	index_buf = (i32*)((u8*)pos_buf + volume * sizeof(v3i32));
 
 	/* ---- calculate distances ----------------------------------------- */
 
@@ -481,10 +484,9 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 	for (pos.z = 0; pos.z < diameter; ++pos.z) {
 		for (pos.y = 0; pos.y < diameter; ++pos.y) {
 			for (pos.x = 0; pos.x < diameter; ++pos.x) {
-				distance_cache = fsl_distance_squared_v3u32(pos, center);
+				distance_cache = fsl_distance_squared_v3i32(pos, center);
 				if (distance_cache < bucket_count) {
-					++chunk_sched.bucket[distance_cache].pos;
-					++chunk_sched.bucket[distance_cache].len;
+					++bucket[distance_cache].len;
 					distance_buf[chunk_count] = distance_cache;
 					pos_buf[chunk_count] = pos;
 					++chunk_count;
@@ -495,13 +497,19 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 
 	/* ---- chunk-scheduler bucket offsets ------------------------------ */
 
-	for (i = 1; i < bucket_count; ++i)
-		chunk_sched.bucket[i].pos += chunk_sched.bucket[i - 1].pos;
+	bucket[0].pos = 0;
+	for (i = 1; i < bucket_count; ++i) {
+		bucket[i].pos = bucket[i - 1].pos + bucket[i - 1].len;
+		chunk_sched.bucket[i].pos = bucket[i].pos;
+		chunk_sched.bucket[i].len = bucket[i].len;
+		chunk_sched.bucket[i].push = bucket[i].pos;
+		chunk_sched.bucket[i].pop = bucket[i].pos;
+	}
 
 	/* ---- chunk-order indices ----------------------------------------- */
 
 	for (i = 0; i < chunk_count; ++i) {
-		index_buf[--chunk_sched.bucket[distance_buf[i]].pos] =
+		index_buf[bucket[distance_buf[i]].pos++] =
 			pos_buf[i].x +
 			pos_buf[i].y * diameter +
 			pos_buf[i].z * layer;
@@ -509,15 +517,8 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 
 	/* load em up */
 	for (i = 0; i < chunk_count; ++i) {
-		chunk_order.p[i] = index_buf[i];
-		chunk_order.inv[index_buf[i]] = i;
-	}
-
-	/* ---- chunk-scheduler cursor offsets ------------------------------ */
-
-	for (i = 0; i < bucket_count; ++i) {
-		chunk_sched.bucket[i].push = chunk_sched.bucket[i].pos;
-		chunk_sched.bucket[i].pop = chunk_sched.bucket[i].pos;
+		chunk_order.p[i] = (u32)index_buf[i];
+		chunk_order.inv[index_buf[i]] = (u32)i;
 	}
 
 	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
