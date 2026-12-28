@@ -104,7 +104,7 @@ void chunk_debug_chunk_scheduler_visualizer_draw(const fsl_camera *camera)
 	f32 distance_normalized = 0.0f;
 	v4f32 color = {0};
 
-	distance = chunk_sphere_radius_get_internal(settings.render_distance);
+	distance = chunk_sphere_bound_get_internal(settings.render_distance);
 
 	glBindVertexArray(hhc_mesh_buf[MESH_CUBE_OF_HAPPINESS].vao);
 	glUniformMatrix4fv(uniform.bounding_box.mat_perspective, 1, GL_FALSE,
