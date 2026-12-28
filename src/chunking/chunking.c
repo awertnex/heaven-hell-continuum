@@ -1583,10 +1583,7 @@ perform_shift:
 		delta->pos.z - delta->last.z);
 
 	if (!ctx.diff[0] && !ctx.diff[1] && !ctx.diff[2])
-	{
-		delta->last = delta->pos;
 		return;
-	}
 
 	delta->last.x += ctx.diff[0];
 	delta->last.y += ctx.diff[1];
@@ -1651,6 +1648,9 @@ static struct buf_shift_context buf_shift_context_get(
 {
 	struct buf_shift_context ctx = {0};
 	u32 i = 0;
+
+	if (!delta_x && !delta_y && !delta_z)
+		return ctx;
 
 	ctx.size[0] = size_x;
 	ctx.size[1] = size_y;
