@@ -157,7 +157,7 @@ extern u64 *hhc_ui_element_gen;
  */
 u32 gui_init(v2i32 render_size);
 
-void gui_update(v2i32 render_size);
+void gui_update(u32 player_hotbar_index, v2i32 render_size);
 void gui_bake(void);
 void gui_free(void);
 void gui_graphs_init(void);

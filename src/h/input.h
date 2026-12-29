@@ -26,7 +26,7 @@ extern fsl_key_bind bind_sample_block;
 /**
  *  @remark two arrays for number keys and numberpad keys.
  */
-extern fsl_key_bind bind_hotbar[2][CONTAINER_HOTBAR_SLOTS_MAX];
+extern fsl_key_bind bind_hotbar[2][CONTAINER_ROW_MAX];
 
 extern fsl_key_bind bind_inventory;
 

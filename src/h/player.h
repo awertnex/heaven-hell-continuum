@@ -26,6 +26,8 @@
 #define PLAYER_DRAG_FLYING			20.0
 #define PLAYER_DRAG_FLYING_V			30.0
 #define PLAYER_FRICTION_DEFAULT			0.0
+#define PLAYER_HEALTH_DEFAULT			100.0
+#define PLAYER_STRENGTH_DEFAULT			10.0
 #define PLAYER_COLLISION_DAMAGE_THRESHOLD	15.0
 #define PLAYER_DEATH_STRING_CAP			64
 
@@ -131,6 +133,9 @@ struct player {
 	enum player_camera_mode camera_mode;
 
 	struct block_hit hit;		/* information about the currently targeted block */
+	struct block_interaction interaction;
+	struct container_slot hotbar[CONTAINER_ROW_MAX];
+	u32 hotbar_index; /* player selected hotbar slot */
 	enum player_death_reason death;
 
 	struct chunk_delta chunk; /* current chunk */
@@ -147,14 +152,14 @@ extern str str_death_collision_wall[DEATH_STRING_COLLISION_WALL_COUNT][PLAYER_DE
 extern str str_death_collision_floor[DEATH_STRING_COLLISION_FLOOR_COUNT][PLAYER_DEATH_STRING_CAP];
 extern str str_death_collision_ceiling[DEATH_STRING_COLLISION_CEILING_COUNT][PLAYER_DEATH_STRING_CAP];
 
-u32 player_init(struct player *p, const str *name);
+u32 player_init(struct player *player, const str *name);
 
 void player_world_join(struct player *player, const void *world_info_struct);
 
 /**
  *  @brief update everything related to a player.
  *
- *  1. update kinematics and movement permissions based on `p->flag`.
+ *  1. update kinematics and movement permissions based on `player->flag`.
  *  2. update player FOV based on speed and camera zoom.
  *  3. update player collision.
  *
@@ -164,10 +169,10 @@ void player_world_join(struct player *player, const void *world_info_struct);
  *  5. update player current chunk.
  *  6. make entire chunk buffer dirty if player crosses a chunk boundary.
  */
-void player_update(struct player *p, f64 dt);
+void player_update(struct player *player, f64 dt);
 
-void player_collision_update(struct player *p, f64 dt);
-void player_bounding_box_update(struct player *p);
+void player_collision_update(struct player *player, f64 dt);
+void player_bounding_box_update(struct player *player);
 
 /**
  *  @brief make a collision capsule for collision detection.
@@ -183,14 +188,28 @@ void player_bounding_box_update(struct player *p);
 fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velocity);
 
 /**
- *  @brief calculate camera rotations and mechanics based on `p->camera_mode`.
+ *  @brief calculate camera rotations and mechanics based on `player->camera_mode`.
  *
  *  @param use_mouse let mouse delta move the camera, useful for interacting
  *  with UI instead of player.
  */
-void player_camera_movement_update(struct player *p, v2f64 mouse_delta, b8 use_mouse);
+void player_camera_movement_update(struct player *player, v2f64 mouse_delta, b8 use_mouse);
 
-void player_target_update(struct player *p);
+void player_target_update(struct player *player);
+
+/**
+ *  @return TRUE if block place successful.
+ */
+b8 player_block_place(struct player *player, struct block_hit hit);
+
+void player_hotbar_slot_set(struct player *player, u32 slot);
+void player_hotbar_slot_advance(struct player *player, i32 delta);
+void player_interaction_update(struct player *player);
+
+/**
+ *  @return TRUE if block break successful.
+ */
+b8 player_block_break(struct player *player, struct block_hit hit);
 
 /**
  *  @brief serialize player state to disk.
@@ -210,13 +229,13 @@ u32 player_state_serialize(const void *world_info_struct);
  */
 u32 player_state_deserialize(const void *world_info_struct);
 
-void player_set_pos(struct player *p, f64 x, f64 y, f64 z);
-void player_set_block(struct player *p, i64 x, i64 y, i64 z);
+void player_set_pos(struct player *player, f64 x, f64 y, f64 z);
+void player_set_block(struct player *player, i64 x, i64 y, i64 z);
 
 /**
  *  @brief set player spawn point.
  */
-void player_set_spawn(struct player *p, i64 x, i64 y, i64 z);
+void player_set_spawn(struct player *player, i64 x, i64 y, i64 z);
 
 /**
  *  @brief re-spawn player.
@@ -224,25 +243,25 @@ void player_set_spawn(struct player *p, i64 x, i64 y, i64 z);
  *  @param hard `TRUE` will reset all player stats, `FALSE` will only teleport
  *  to spawn.
  */
-void player_spawn(struct player *p, b8 hard);
+void player_spawn(struct player *player, b8 hard);
 
 /**
  *  @brief enable/disable flying for a player.
  */
-void player_toggle_flying(struct player *p);
+void player_toggle_flying(struct player *player);
 
 /**
  *  @brief enable/disable cinematic motion for a player (only seem while flying).
  */
-void player_toggle_cinematic_motion(struct player *p);
+void player_toggle_cinematic_motion(struct player *player);
 
-void player_kill(struct player *p);
+void player_kill(struct player *player);
 
 /**
  *  @brief get random string from string buffers in @ref common.c for player death reason.
  *
  *  @return `NULL` on failure.
  */
-str *get_death_str(struct player *p);
+str *get_death_str(struct player *player);
 
 #endif /* HHC_PLAYER_H */
