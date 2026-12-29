@@ -219,10 +219,10 @@ cleanup:
 	return *GAME_ERR;
 }
 
-void gui_update(v2i32 render_size)
+void gui_update(u32 player_hotbar_index, v2i32 render_size)
 {
 	fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED],
-		0, 0, 0, 0, settings.hotbar_slot_selected * 17 - 1, -1);
+		0, 0, 0, 0, player_hotbar_index * 17 - 1, -1);
 
 	gui_menu_open_request_respond();
 }

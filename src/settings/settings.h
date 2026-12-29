@@ -33,6 +33,7 @@ struct settings {
 
 	b8 vsync;
 	u32 fps;
+	f64 time_delta; /* processed delta time (zero when game is paused) */
 	f32 lerp_speed;
 	u32 chunk_buf_radius;
 	u32 chunk_buf_diameter;
@@ -40,7 +41,6 @@ struct settings {
 	u32 chunk_buf_volume;
 	u32 chunk_tab_center;
 
-	u32 hotbar_slot_selected; /* player selected hotbar slot */
 	f64 reach_distance; /* player reach (arm length) */
 
 	/* ---- controls ---------------------------------------------------- */
@@ -69,11 +69,14 @@ extern struct settings settings;
  */
 u32 settings_init(void);
 
+/**
+ *  @brief update delta time and other stuff.
+ */
+void settings_update(void);
+
 void settings_gui_scale_set(u32 scale);
 void settings_gui_scale_advance(void);
 void settings_render_distance_set(u32 distance);
 void settings_mouse_sensitivity_set(u32 sensitivity);
-void settings_hotbar_slot_selected_set(u32 slot);
-void settings_hotbar_slot_selected_advance(i32 delta);
 
 #endif /* HHC_SETTINGS_H */

@@ -115,7 +115,7 @@ static void callback_scroll(GLFWwindow *window, double xoffset, double yoffset)
 			fsl_clamp_f64(player.camera.zoom + yoffset * FSL_CAMERA_ZOOM_SPEED,
 			0.0f, FSL_CAMERA_ZOOM_MAX);
 	} else {
-		settings_hotbar_slot_selected_advance((i64)-yoffset);
+		player_hotbar_slot_advance(&player, (i64)-yoffset);
 	}
 }
 
@@ -642,13 +642,13 @@ static void draw_hud(void)
 
 	gui_start_ui_items(render->size);
 
-	for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i) {
-		if (player.state.hotbar_slots[i].id) {
+	for (i = 0; i < CONTAINER_ROW_MAX; ++i) {
+		if (player.hotbar[i].id) {
 			item_bar_item_stride =
 				i * 17.0f * scale +
 				(f32)render->size.x / 2.0f - 84.5f * scale;
 
-			gui_draw_ui_item(player.state.hotbar_slots[i].id,
+			gui_draw_ui_item(player.hotbar[i].id,
 				item_bar_item_stride, 4.0f * scale, render->size);
 		}
 	}
@@ -939,8 +939,9 @@ int main(int argc, char **argv)
 		main_request_world_load("Poop Consistency Tester", 0);
 
 	while (fsl_engine_is_running(&callback_framebuffer_size)) {
+		settings_update();
 		input_update(&player);
-		gui_update(render->size);
+		gui_update(player.hotbar_index, render->size);
 		world_update();
 		draw_everything();
 

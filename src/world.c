@@ -528,7 +528,7 @@ static u32 world_update_func(void)
     world_curr.minute = ((world_curr.tick * 60) / 1000) % 60;
     world_curr.days = world_curr.tick / SET_DAY_TICKS_MAX;
 
-    player_update(world_curr.player, time_delta_get());
+    player_update(world_curr.player, settings.time_delta);
     player_camera_movement_update(world_curr.player,
             render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
 

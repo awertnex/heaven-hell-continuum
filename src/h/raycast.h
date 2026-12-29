@@ -12,4 +12,12 @@ struct block_hit {
 	b8 hit;
 }; /* block_hit */
 
+struct block_interaction {
+	b8 action;
+	b8 consume_permit;
+	u16 *block;
+	u16 *block_last;
+	f64 health;
+}; /* block_interaction */
+
 #endif /* HHC_RAYCAST_H */

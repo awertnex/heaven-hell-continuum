@@ -13,9 +13,16 @@
 
 /* ---- section: definitions ------------------------------------------------ */
 
+#define BLOCK_FACES_MAX		6
 #define FRICTION_BLOCK_SLIPPERY	0.02
 #define FRICTION_BLOCK_WET	0.1
 #define FRICTION_BLOCK_HARD	0.6
+
+#define ASSET_STACK_DEFAULT	64
+#define ASSET_STACK_TOOL	1
+
+#define ASSET_HEALTH_DIRT	5.0
+#define ASSET_HEALTH_WOOD	30.0
 
 struct g_buffer {
 	fsl_asset asset;
@@ -45,14 +52,18 @@ enum block_id {
 }; /* block_id */
 
 enum block_state {
-	BLOCK_STATE_SOLID = 1
+	BLOCK_STATE_NONE,
+	BLOCK_STATE_SOLID,
+	BLOCK_STATE_COUNT
 }; /* block_state */
 
 struct block {
 	fsl_asset asset;
-	u32 texture_index[6]; /* px, nx, py, ny, pz, nz */
-	enum block_state state;
+	u32 texture_index[BLOCK_FACES_MAX]; /* px, nx, py, ny, pz, nz */
 	fsl_physics_material physics_material;
+	enum block_state state;
+	f64 health;
+	u32 stack_max;
 }; /* block */
 
 /* ---- section: declarations ----------------------------------------------- */
@@ -111,6 +122,10 @@ u32 block_texture_init(u32 index,
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
+u32 block_init(enum block_id block_id, const fsl_name *name, const fsl_name_id *name_id,
+	enum block_state state, const u32 *texture_index,
+	f64 friction, f64 bounciness, f64 health, u32 stack_max);
+
 void blocks_init(void);
 
 #endif /* HHC_ASSETS_H */

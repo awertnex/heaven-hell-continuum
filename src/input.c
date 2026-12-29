@@ -28,7 +28,7 @@ fsl_key_bind bind_attack_or_destroy = {0};
 fsl_key_bind bind_build_or_use = {0};
 fsl_key_bind bind_sample_block = {0};
 fsl_key_bind bind_drop_item = {0};
-fsl_key_bind bind_hotbar[2][CONTAINER_HOTBAR_SLOTS_MAX] = {0};
+fsl_key_bind bind_hotbar[2][CONTAINER_ROW_MAX] = {0};
 fsl_key_bind bind_inventory = {0};
 
 /* ---- miscellaneous ------------------------------------------------------- */
@@ -236,23 +236,22 @@ void input_update(struct player *player)
 		/* ---- gameplay -------------------------------------------- */
 
 		if (player->hit.hit && !gui_menu_id_get() && !core.flag.super_debug) {
-			if (fsl_is_mouse_press(bind_attack_or_destroy))
-				block_break(player->hit);
+			if (fsl_is_mouse_hold(bind_attack_or_destroy))
+				player_block_break(player, player->hit);
 
 			if (fsl_is_mouse_press(bind_build_or_use))
-				block_place(player->hit,
-					player->state.hotbar_slots[settings.hotbar_slot_selected].id);
+				player_block_place(player, player->hit);
 
 			if (fsl_is_key_press(bind_sample_block))
-				player->state.hotbar_slots[settings.hotbar_slot_selected].id =
+				player->hotbar[player->hotbar_index].id =
 					GET_BLOCK_ID(*player->hit.block);
 		}
 
-		for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i) {
+		for (i = 0; i < CONTAINER_ROW_MAX; ++i) {
 			if (fsl_is_key_press(bind_hotbar[0][i]) ||
 			    fsl_is_key_press(bind_hotbar[1][i])) {
-				settings_hotbar_slot_selected_set(fsl_mod_i32(i - 1,
-					CONTAINER_HOTBAR_SLOTS_MAX));
+				player_hotbar_slot_set(player, fsl_mod_i32(i - 1,
+					CONTAINER_ROW_MAX));
 			}
 		}
 

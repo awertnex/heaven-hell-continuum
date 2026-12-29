@@ -37,10 +37,10 @@ struct player_state {
 	angle_f64 yaw;
 	fsl_kinematics kn; /* final calculated kinematics */
 	f64 health;
+	f64 strength;
 	u32 camera_mode;
 	v3i64 spawn; /* spawn point */
-	struct container_slot hotbar_slots[CONTAINER_HOTBAR_SLOTS_MAX];
-	struct container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
+	struct container_slot inventory[CONTAINER_INVENTORY_MAX];
 	fsl_bounding_box bbox;
 }; /* player_state */
 
@@ -54,10 +54,10 @@ struct player_state_format_v1 {
 	angle_f64 yaw;
 	fsl_kinematics kn;
 	f64 health;
+	f64 strength;
 	u32 camera_mode;
 	v3i64 spawn;
-	struct container_slot hotbar_slots[CONTAINER_HOTBAR_SLOTS_MAX];
-	struct container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
+	struct container_slot inventory[CONTAINER_INVENTORY_MAX];
 	fsl_bounding_box bbox;
 }; /* player_state_format_v1 */
 

@@ -518,218 +518,198 @@ cleanup:
 	return *GAME_ERR;
 }
 
+u32 block_init(enum block_id block_id, const fsl_name *name, const fsl_name_id *name_id,
+	enum block_state state, const u32 *texture_index,
+	f64 friction, f64 bounciness, f64 health, u32 stack_max)
+{
+	u32 i = 0;
+	if (fsl_asset_metadata_set(&hhc_block_buf[block_id].asset, FSL_ASSET_CUSTOM,
+		name, name_id, NULL, NULL) != FSL_ERR_SUCCESS)
+		return *GAME_ERR;
+
+	for (; i < BLOCK_FACES_MAX; ++i)
+		hhc_block_buf[block_id].texture_index[i] = texture_index[i];
+
+	hhc_block_buf[block_id].physics_material = fsl_physics_material_init(
+		friction, friction, friction, 0.0, 0.0, 0.0, bounciness);
+
+	hhc_block_buf[block_id].state = state;
+	hhc_block_buf[block_id].health = health;
+	hhc_block_buf[block_id].stack_max = stack_max;
+
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
+}
+
 void blocks_init(void)
 {
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_NONE].asset, FSL_ASSET_CUSTOM,
-		"None", "none", NULL, NULL);
+	u32 i = 0;
+	u32 texture_index[BLOCK_FACES_MAX] = {0};
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_GRASS].asset, FSL_ASSET_CUSTOM,
-		"Grass Block", "block_grass", "block_grass", NULL);
-	hhc_block_buf[BLOCK_GRASS].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_GRASS].texture_index[0] = TEXTURE_BLOCK_GRASS_SIDE;
-	hhc_block_buf[BLOCK_GRASS].texture_index[1] = TEXTURE_BLOCK_GRASS_SIDE;
-	hhc_block_buf[BLOCK_GRASS].texture_index[2] = TEXTURE_BLOCK_GRASS_SIDE;
-	hhc_block_buf[BLOCK_GRASS].texture_index[3] = TEXTURE_BLOCK_GRASS_SIDE;
-	hhc_block_buf[BLOCK_GRASS].texture_index[4] = TEXTURE_BLOCK_GRASS_TOP;
-	hhc_block_buf[BLOCK_GRASS].texture_index[5] = TEXTURE_BLOCK_DIRT;
-	hhc_block_buf[BLOCK_GRASS].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	block_init(BLOCK_NONE, "None", "none",
+		BLOCK_STATE_NONE,
+		texture_index,
+		0.0, 0.0,
+		0.0, 0);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_DIRT].asset, FSL_ASSET_CUSTOM,
-		"Dirt Block", "block_dirt", "block_dirt", NULL);
-	hhc_block_buf[BLOCK_DIRT].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_DIRT].texture_index[0] = TEXTURE_BLOCK_DIRT;
-	hhc_block_buf[BLOCK_DIRT].texture_index[1] = TEXTURE_BLOCK_DIRT;
-	hhc_block_buf[BLOCK_DIRT].texture_index[2] = TEXTURE_BLOCK_DIRT;
-	hhc_block_buf[BLOCK_DIRT].texture_index[3] = TEXTURE_BLOCK_DIRT;
-	hhc_block_buf[BLOCK_DIRT].texture_index[4] = TEXTURE_BLOCK_DIRT;
-	hhc_block_buf[BLOCK_DIRT].texture_index[5] = TEXTURE_BLOCK_DIRT;
-	hhc_block_buf[BLOCK_DIRT].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_GRASS_SIDE;
+	texture_index[1] = TEXTURE_BLOCK_GRASS_SIDE;
+	texture_index[2] = TEXTURE_BLOCK_GRASS_SIDE;
+	texture_index[3] = TEXTURE_BLOCK_GRASS_SIDE;
+	texture_index[4] = TEXTURE_BLOCK_GRASS_TOP;
+	texture_index[5] = TEXTURE_BLOCK_DIRT;
+	block_init(BLOCK_GRASS, "Grass Block", "block_grass",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_DIRT, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_DIRTUP].asset, FSL_ASSET_CUSTOM,
-		"Dirtup", "block_dirtup", "block_dirtup", NULL);
-	hhc_block_buf[BLOCK_DIRTUP].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_DIRTUP].texture_index[0] = TEXTURE_BLOCK_DIRTUP;
-	hhc_block_buf[BLOCK_DIRTUP].texture_index[1] = TEXTURE_BLOCK_DIRTUP;
-	hhc_block_buf[BLOCK_DIRTUP].texture_index[2] = TEXTURE_BLOCK_DIRTUP;
-	hhc_block_buf[BLOCK_DIRTUP].texture_index[3] = TEXTURE_BLOCK_DIRTUP;
-	hhc_block_buf[BLOCK_DIRTUP].texture_index[4] = TEXTURE_BLOCK_DIRTUP;
-	hhc_block_buf[BLOCK_DIRTUP].texture_index[5] = TEXTURE_BLOCK_DIRTUP;
-	hhc_block_buf[BLOCK_DIRTUP].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_DIRT;
+	texture_index[1] = TEXTURE_BLOCK_DIRT;
+	texture_index[2] = TEXTURE_BLOCK_DIRT;
+	texture_index[3] = TEXTURE_BLOCK_DIRT;
+	texture_index[4] = TEXTURE_BLOCK_DIRT;
+	texture_index[5] = TEXTURE_BLOCK_DIRT;
+	block_init(BLOCK_DIRT, "Dirt Block", "block_dirt",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_DIRT, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_STONE].asset, FSL_ASSET_CUSTOM,
-		"Stone", "block_stone", "block_stone", NULL);
-	hhc_block_buf[BLOCK_STONE].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_STONE].texture_index[0] = TEXTURE_BLOCK_STONE;
-	hhc_block_buf[BLOCK_STONE].texture_index[1] = TEXTURE_BLOCK_STONE;
-	hhc_block_buf[BLOCK_STONE].texture_index[2] = TEXTURE_BLOCK_STONE;
-	hhc_block_buf[BLOCK_STONE].texture_index[3] = TEXTURE_BLOCK_STONE;
-	hhc_block_buf[BLOCK_STONE].texture_index[4] = TEXTURE_BLOCK_STONE;
-	hhc_block_buf[BLOCK_STONE].texture_index[5] = TEXTURE_BLOCK_STONE;
-	hhc_block_buf[BLOCK_STONE].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_DIRTUP;
+	texture_index[1] = TEXTURE_BLOCK_DIRTUP;
+	texture_index[2] = TEXTURE_BLOCK_DIRTUP;
+	texture_index[3] = TEXTURE_BLOCK_DIRTUP;
+	texture_index[4] = TEXTURE_BLOCK_DIRTUP;
+	texture_index[5] = TEXTURE_BLOCK_DIRTUP;
+	block_init(BLOCK_DIRTUP, "Dirtup", "block_dirtup",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_DIRT, ASSET_STACK_TOOL);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_SAND].asset, FSL_ASSET_CUSTOM,
-		"Sand", "block_sand", "block_sand", NULL);
-	hhc_block_buf[BLOCK_SAND].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_SAND].texture_index[0] = TEXTURE_BLOCK_SAND;
-	hhc_block_buf[BLOCK_SAND].texture_index[1] = TEXTURE_BLOCK_SAND;
-	hhc_block_buf[BLOCK_SAND].texture_index[2] = TEXTURE_BLOCK_SAND;
-	hhc_block_buf[BLOCK_SAND].texture_index[3] = TEXTURE_BLOCK_SAND;
-	hhc_block_buf[BLOCK_SAND].texture_index[4] = TEXTURE_BLOCK_SAND;
-	hhc_block_buf[BLOCK_SAND].texture_index[5] = TEXTURE_BLOCK_SAND;
-	hhc_block_buf[BLOCK_SAND].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_STONE;
+	texture_index[1] = TEXTURE_BLOCK_STONE;
+	texture_index[2] = TEXTURE_BLOCK_STONE;
+	texture_index[3] = TEXTURE_BLOCK_STONE;
+	texture_index[4] = TEXTURE_BLOCK_STONE;
+	texture_index[5] = TEXTURE_BLOCK_STONE;
+	block_init(BLOCK_STONE, "Stone", "block_stone",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		30.0, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_GLASS].asset, FSL_ASSET_CUSTOM,
-		"Glass", "block_glass", "block_glass", NULL);
-	hhc_block_buf[BLOCK_GLASS].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_GLASS].texture_index[0] = TEXTURE_BLOCK_GLASS;
-	hhc_block_buf[BLOCK_GLASS].texture_index[1] = TEXTURE_BLOCK_GLASS;
-	hhc_block_buf[BLOCK_GLASS].texture_index[2] = TEXTURE_BLOCK_GLASS;
-	hhc_block_buf[BLOCK_GLASS].texture_index[3] = TEXTURE_BLOCK_GLASS;
-	hhc_block_buf[BLOCK_GLASS].texture_index[4] = TEXTURE_BLOCK_GLASS;
-	hhc_block_buf[BLOCK_GLASS].texture_index[5] = TEXTURE_BLOCK_GLASS;
-	hhc_block_buf[BLOCK_GLASS].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_SAND;
+	texture_index[1] = TEXTURE_BLOCK_SAND;
+	texture_index[2] = TEXTURE_BLOCK_SAND;
+	texture_index[3] = TEXTURE_BLOCK_SAND;
+	texture_index[4] = TEXTURE_BLOCK_SAND;
+	texture_index[5] = TEXTURE_BLOCK_SAND;
+	block_init(BLOCK_SAND, "Sand", "block_sand",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		3.0, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].asset, FSL_ASSET_CUSTOM,
-		"Birch Wood Log", "wood_birch_log", "wood_birch_log", NULL);
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].texture_index[0] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].texture_index[1] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].texture_index[2] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].texture_index[3] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].texture_index[4] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_TOP;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].texture_index[5] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_TOP;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_LOG].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_GLASS;
+	texture_index[1] = TEXTURE_BLOCK_GLASS;
+	texture_index[2] = TEXTURE_BLOCK_GLASS;
+	texture_index[3] = TEXTURE_BLOCK_GLASS;
+	texture_index[4] = TEXTURE_BLOCK_GLASS;
+	texture_index[5] = TEXTURE_BLOCK_GLASS;
+	block_init(BLOCK_GLASS, "Glass", "block_glass",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		3.0, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].asset, FSL_ASSET_CUSTOM,
-		"Birch Wood Planks", "wood_birch_planks", "wood_birch_planks", NULL);
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].texture_index[0] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].texture_index[1] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].texture_index[2] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].texture_index[3] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].texture_index[4] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].texture_index[5] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_BIRCH_PLANKS].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
+	texture_index[1] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
+	texture_index[2] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
+	texture_index[3] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_SIDE;
+	texture_index[4] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_TOP;
+	texture_index[5] = TEXTURE_BLOCK_WOOD_BIRCH_LOG_TOP;
+	block_init(BLOCK_WOOD_BIRCH_LOG, "Birch Wood Log", "wood_birch_log",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_WOOD, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].asset, FSL_ASSET_CUSTOM,
-		"Cherry Wood Log", "wood_cherry_log", "wood_cherry_log", NULL);
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].texture_index[0] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].texture_index[1] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].texture_index[2] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].texture_index[3] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].texture_index[4] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_TOP;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].texture_index[5] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_TOP;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_LOG].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
+	texture_index[1] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
+	texture_index[2] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
+	texture_index[3] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
+	texture_index[4] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
+	texture_index[5] = TEXTURE_BLOCK_WOOD_BIRCH_PLANKS;
+	block_init(BLOCK_WOOD_BIRCH_PLANKS, "Birch Wood Planks", "wood_birch_planks",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_WOOD, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].asset, FSL_ASSET_CUSTOM,
-		"Cherry Wood Planks", "wood_cherry_planks", "wood_cherry_planks", NULL);
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].texture_index[0] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].texture_index[1] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].texture_index[2] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].texture_index[3] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].texture_index[4] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].texture_index[5] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_CHERRY_PLANKS].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
+	texture_index[1] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
+	texture_index[2] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
+	texture_index[3] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_SIDE;
+	texture_index[4] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_TOP;
+	texture_index[5] = TEXTURE_BLOCK_WOOD_CHERRY_LOG_TOP;
+	block_init(BLOCK_WOOD_CHERRY_LOG, "Cherry Wood Log", "wood_cherry_log",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_WOOD, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_WOOD_OAK_LOG].asset, FSL_ASSET_CUSTOM,
-		"Oak Wood Log", "wood_oak_log", "wood_oak_log", NULL);
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].texture_index[0] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].texture_index[1] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].texture_index[2] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].texture_index[3] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].texture_index[4] = TEXTURE_BLOCK_WOOD_OAK_LOG_TOP;
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].texture_index[5] = TEXTURE_BLOCK_WOOD_OAK_LOG_TOP;
-	hhc_block_buf[BLOCK_WOOD_OAK_LOG].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
+	texture_index[1] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
+	texture_index[2] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
+	texture_index[3] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
+	texture_index[4] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
+	texture_index[5] = TEXTURE_BLOCK_WOOD_CHERRY_PLANKS;
+	block_init(BLOCK_WOOD_CHERRY_PLANKS, "Cherry Wood Planks", "wood_cherry_planks",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_WOOD, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].asset, FSL_ASSET_CUSTOM,
-		"Oak Wood Planks", "wood_oak_planks", "wood_oak_planks", NULL);
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].texture_index[0] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].texture_index[1] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].texture_index[2] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].texture_index[3] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].texture_index[4] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].texture_index[5] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
-	hhc_block_buf[BLOCK_WOOD_OAK_PLANKS].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			FRICTION_BLOCK_HARD,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
+	texture_index[1] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
+	texture_index[2] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
+	texture_index[3] = TEXTURE_BLOCK_WOOD_OAK_LOG_SIDE;
+	texture_index[4] = TEXTURE_BLOCK_WOOD_OAK_LOG_TOP;
+	texture_index[5] = TEXTURE_BLOCK_WOOD_OAK_LOG_TOP;
+	block_init(BLOCK_WOOD_OAK_LOG, "Oak Wood Log", "wood_oak_log",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_WOOD, ASSET_STACK_DEFAULT);
 
-	fsl_asset_metadata_set(&hhc_block_buf[BLOCK_BLOOD].asset, FSL_ASSET_CUSTOM,
-		"Blood Block", "block_blood", "block_blood", NULL);
-	hhc_block_buf[BLOCK_BLOOD].state = BLOCK_STATE_SOLID;
-	hhc_block_buf[BLOCK_BLOOD].texture_index[0] = TEXTURE_BLOCK_BLOOD;
-	hhc_block_buf[BLOCK_BLOOD].texture_index[1] = TEXTURE_BLOCK_BLOOD;
-	hhc_block_buf[BLOCK_BLOOD].texture_index[2] = TEXTURE_BLOCK_BLOOD;
-	hhc_block_buf[BLOCK_BLOOD].texture_index[3] = TEXTURE_BLOCK_BLOOD;
-	hhc_block_buf[BLOCK_BLOOD].texture_index[4] = TEXTURE_BLOCK_BLOOD;
-	hhc_block_buf[BLOCK_BLOOD].texture_index[5] = TEXTURE_BLOCK_BLOOD;
-	hhc_block_buf[BLOCK_BLOOD].physics_material =
-		fsl_physics_material_init(
-			FRICTION_BLOCK_WET,
-			FRICTION_BLOCK_WET,
-			FRICTION_BLOCK_WET,
-			0.0, 0.0, 0.0, 0.0);
+	texture_index[0] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
+	texture_index[1] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
+	texture_index[2] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
+	texture_index[3] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
+	texture_index[4] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
+	texture_index[5] = TEXTURE_BLOCK_WOOD_OAK_PLANKS;
+	block_init(BLOCK_WOOD_OAK_PLANKS, "Oak Wood Planks", "wood_oak_planks",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_HARD, 0.0,
+		ASSET_HEALTH_WOOD, ASSET_STACK_DEFAULT);
+
+	texture_index[0] = TEXTURE_BLOCK_BLOOD;
+	texture_index[1] = TEXTURE_BLOCK_BLOOD;
+	texture_index[2] = TEXTURE_BLOCK_BLOOD;
+	texture_index[3] = TEXTURE_BLOCK_BLOOD;
+	texture_index[4] = TEXTURE_BLOCK_BLOOD;
+	texture_index[5] = TEXTURE_BLOCK_BLOOD;
+	block_init(BLOCK_BLOOD, "Blood Block", "block_blood",
+		BLOCK_STATE_SOLID,
+		texture_index,
+		FRICTION_BLOCK_WET, 0.0,
+		70.0, ASSET_STACK_DEFAULT);
+
+	for (; i < BLOCK_COUNT; ++i)
+		hhc_block_buf[i].stack_max = ASSET_STACK_DEFAULT;
 }
 
 void assets_mem_arena_callback_remap_func(fsl_mem_arena *x, void *data)
