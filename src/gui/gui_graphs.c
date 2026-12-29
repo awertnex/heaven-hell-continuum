@@ -16,20 +16,28 @@
 #include "gui_menus.h"
 
 #define GRAPH_PANEL_TINT 0x00000030
-#define GRAPH_BUF_LEN 128
+#define GRAPH_BUF_LEN 200
 #define GRAPH_REFRESH_RATE 30
 #define GRAPH_WIDTH GRAPH_BUF_LEN
-#define GRAPH_HEIGHT (GRAPH_BUF_LEN / 3)
+#define GRAPH_HEIGHT 50
 #define GRAPH_GAP 1
 
 enum graph {
 	GRAPH_FPS,
 	GRAPH_CHUNK_SCHEDULER_COUNT,
 	GRAPH_CHUNK_SCHEDULER_PRIORITY,
+	GRAPH_CHUNK_SCHEDULER_REQUESTS,
 	GRAPH_COUNT
 }; /* graph */
 
 b8 graphs_initialized = FALSE;
+
+u32 graph_tint[GRAPH_COUNT] = {
+	0x6fff3fa0,
+	0xff6f3fa0,
+	0x3f6fffa0,
+	0x6f6fffa0
+};
 
 fsl_ui_element container = {0};
 fsl_ui_element rectangle[GRAPH_COUNT] = {0};
@@ -72,6 +80,7 @@ void gui_graphs_init(void)
 
 		fsl_ui_element_init(&graph[i], FSL_UI_ELEMENT_TYPE_GRAPH);
 		fsl_ui_element_flags_add(&graph[i], FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
+		fsl_ui_element_tint_hex_set(&graph[i], graph_tint[i]);
 		fsl_ui_element_graph_init(&graph[i], GRAPH_BUF_LEN, GRAPH_REFRESH_RATE);
 		fsl_ui_element_bake_notify_callback_set(&graph[i],
 			gui_bake_notify_func, &graph_gen[i], FALSE);
@@ -81,6 +90,7 @@ void gui_graphs_init(void)
 
 		fsl_ui_element_init(&label[i], FSL_UI_ELEMENT_TYPE_LABEL);
 		fsl_ui_element_position_set(&label[i], 0, 0, 0, 0, GRAPH_GAP, GRAPH_GAP);
+		fsl_ui_element_tint_hex_set(&label[i], graph_tint[i]);
 		fsl_ui_element_text_font_set(&label[i], hhc_font_buf[FONT_MONO]);
 		fsl_ui_element_text_font_size_set(&label[i], 0, FONT_SIZE_GRAPH_TEXT);
 		fsl_ui_element_bake_notify_callback_set(&label[i],
@@ -91,12 +101,6 @@ void gui_graphs_init(void)
 	}
 
 	fsl_ui_element_graph_range_set(&graph[GRAPH_FPS], 0.0f, 1000.0f);
-	fsl_ui_element_tint_hex_set(&graph[GRAPH_FPS], 0x6fff3fa0);
-	fsl_ui_element_tint_hex_set(&graph[GRAPH_CHUNK_SCHEDULER_COUNT], 0xff6f3fa0);
-	fsl_ui_element_tint_hex_set(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY], 0x3f6fffa0);
-	fsl_ui_element_tint_hex_set(&label[GRAPH_FPS], 0x6fff3fa0);
-	fsl_ui_element_tint_hex_set(&label[GRAPH_CHUNK_SCHEDULER_COUNT], 0xff6f3fa0);
-	fsl_ui_element_tint_hex_set(&label[GRAPH_CHUNK_SCHEDULER_PRIORITY], 0x3f6fffa0);
 
 	graphs_initialized = TRUE;
 }
@@ -112,6 +116,8 @@ void gui_graphs_bake(void)
 		0.0f, (f32)chunk_order.chunks_max);
 	fsl_ui_element_graph_range_set(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY],
 		0.0f, (f32)chunk_sched.buckets_max);
+	fsl_ui_element_graph_range_set(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY],
+		0.0f, (f32)chunk_order.chunks_max);
 
 	for (; i < GRAPH_COUNT; ++i)
 		fsl_ui_element_graph_reset(&graph[i]);
@@ -127,12 +133,15 @@ void gui_graphs_draw(void)
 	fsl_ui_element_graph_push(&graph[GRAPH_FPS], 1.0f / render->time_delta_f);
 	fsl_ui_element_graph_push(&graph[GRAPH_CHUNK_SCHEDULER_COUNT], chunk_sched.count);
 	fsl_ui_element_graph_push(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY], chunk_sched.priority);
+	fsl_ui_element_graph_push(&graph[GRAPH_CHUNK_SCHEDULER_REQUESTS], chunk_sched.requests);
 	fsl_ui_element_text_string_set(&label[GRAPH_FPS],
 		fsl_stringf("FPS: %u", settings.fps), NULL);
 	fsl_ui_element_text_string_set(&label[GRAPH_CHUNK_SCHEDULER_COUNT],
-		fsl_stringf("Sched Count: %u", chunk_sched.count), NULL);
+		fsl_stringf("Sched Count:    %u", chunk_sched.count), NULL);
 	fsl_ui_element_text_string_set(&label[GRAPH_CHUNK_SCHEDULER_PRIORITY],
 		fsl_stringf("Sched Priority: %u", chunk_sched.priority), NULL);
+	fsl_ui_element_text_string_set(&label[GRAPH_CHUNK_SCHEDULER_REQUESTS],
+		fsl_stringf("Sched Requests: %u", chunk_sched.requests), NULL);
 
 	fsl_ui_element_draw(&container);
 	for (i = 0; i < GRAPH_COUNT; ++i)

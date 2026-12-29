@@ -505,10 +505,12 @@ static u32 chunking_lookups_build_internal(u32 render_distance)
 
 	bucket[0].pos = 0;
 	chunk_sched.bucket[0].len = bucket[0].len;
+	chunk_sched.bucket[0].end = bucket[0].len;
 	for (i = 1; i < bucket_count; ++i) {
 		bucket[i].pos = bucket[i - 1].pos + bucket[i - 1].len;
-		chunk_sched.bucket[i].pos = bucket[i].pos;
 		chunk_sched.bucket[i].len = bucket[i].len;
+		chunk_sched.bucket[i].pos = bucket[i].pos;
+		chunk_sched.bucket[i].end = bucket[i].pos + bucket[i].len;
 		chunk_sched.bucket[i].push = bucket[i].pos;
 		chunk_sched.bucket[i].pop = bucket[i].pos;
 	}
@@ -1743,45 +1745,59 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 	u32 end = chunk_sched.buckets_max;
 	struct chunk *chunk = NULL;
 	struct chunk_bucket *bucket = NULL;
-	u32 bucket_end = 0;
 	u32 dookie = 0;
 	b8 new = FALSE;
 	u32 scan = 0;
+	u32 request = 0;
+	b8 anyone_needs_work = FALSE;
 
 	if (budget <= 0)
 		goto cleanup;
 
+	chunk_sched.count = 0;
 	for (i = 0; i < end && budget > 0; ++i) {
 		bucket = &chunk_sched.bucket[i];
 		if (!bucket->request)
 			continue;
 
-		scan = bucket->pos;
-		bucket_end = bucket->pos + bucket->len;
+		chunk_sched.count += bucket->count;
 
-		for (scan = bucket->pos; scan < bucket_end && budget > 0 &&
-		    bucket->request; ++scan) {
+		request = bucket->request;
+		scan = bucket->pos;
+		for (; scan < bucket->end && request && budget > 0; ++scan) {
 			chunk = chunk_tab.p[chunk_order.p[scan]];
 			if (!chunk)
 				continue;
 
 			if (((chunk->flag & FLAG_CHUNK_DIRTY_GENERATE) ||
 			    (chunk->flag & FLAG_CHUNK_DIRTY_MESH)) &&
-			    !chunk_sched.p[bucket->push])
+			    !chunk_sched.p[bucket->push]) {
+				--request;
 				budget -= chunk_scheduler_push_internal(chunk);
+				anyone_needs_work = TRUE;
+			}
 			budget -= CHUNK_WORK_COST_SCAN;
+		}
+
+		if (!anyone_needs_work) {
+			chunk_sched.requests -= bucket->request;
+			bucket->request = 0;
+			if (chunk_sched.requests < 0)
+				chunk_sched.requests = 0;
 		}
 	}
 
 	if (budget <= 0)
 		goto cleanup;
 
+	chunk_sched.count = 0;
 	for (i = 0; i < end && budget > 0; ++i) {
 		bucket = &chunk_sched.bucket[i];
 		if (!bucket->count)
 			continue;
 
-		bucket_end = bucket->pos + bucket->len;
+		chunk_sched.count += bucket->count;
+
 		do {
 			chunk = chunk_sched.p[bucket->pop];
 
@@ -1790,7 +1806,7 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 				--chunk_sched.count;
 				--bucket->count;
 				++bucket->pop;
-				if (bucket->pop >= bucket_end)
+				if (bucket->pop >= bucket->end)
 					bucket->pop = bucket->pos;
 				continue;
 			}
@@ -1802,7 +1818,7 @@ static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 				--chunk_sched.count;
 				--bucket->count;
 				++bucket->pop;
-				if (bucket->pop >= bucket_end)
+				if (bucket->pop >= bucket->end)
 					bucket->pop = bucket->pos;
 				if ((chunk->flag & FLAG_CHUNK_DIRTY_GENERATE) ||
 				    (chunk->flag & FLAG_CHUNK_DIRTY_MESH))
@@ -1849,22 +1865,19 @@ cleanup:
 static void chunk_scheduler_request_push_internal(struct chunk *chunk)
 {
 	struct chunk_bucket *bucket = &chunk_sched.bucket[chunk->cpi];
-	if (bucket->request < bucket->len)
-		++bucket->request;
+	++chunk_sched.requests;
+	++bucket->request;
 }
 
 static chunk_work_cost chunk_scheduler_push_internal(struct chunk *chunk)
 {
 	struct chunk_bucket *bucket = &chunk_sched.bucket[chunk->cpi];
-	u32 bucket_end = bucket->pos + bucket->len;
 	chunk->flag |= FLAG_CHUNK_QUEUED;
 	++chunk->receipt.cost[CHUNK_RECEIPT_ITEM_VISITS];
 	chunk_sched.p[bucket->push] = chunk;
-	++chunk_sched.count;
-	--bucket->request;
 	++bucket->count;
 	++bucket->push;
-	if (bucket->push >= bucket_end)
+	if (bucket->push >= bucket->end)
 		bucket->push = bucket->pos;
 	return CHUNK_WORK_COST_PUSH;
 }
@@ -1872,15 +1885,11 @@ static chunk_work_cost chunk_scheduler_push_internal(struct chunk *chunk)
 static chunk_work_cost chunk_scheduler_pop_internal(struct chunk *chunk)
 {
 	struct chunk_bucket *bucket = &chunk_sched.bucket[chunk->cpi];
-	u32 bucket_end = bucket->pos + bucket->len;
 	chunk->flag &= ~FLAG_CHUNK_QUEUED;
 	chunk_sched.p[bucket->pop] = NULL;
-	if (chunk_sched.count)
-		--chunk_sched.count;
-	if (bucket->count)
-		--bucket->count;
+	--bucket->count;
 	++bucket->pop;
-	if (bucket->pop >= bucket_end)
+	if (bucket->pop >= bucket->end)
 		bucket->pop = bucket->pos;
 	return CHUNK_WORK_COST_POP;
 }
@@ -1890,32 +1899,36 @@ static void chunk_scheduler_dump_internal(b8 hard)
 	u32 i = 0;
 	struct chunk_bucket *bucket = NULL;
 	struct chunk_bucket nobucket = {0};
-	u32 bucket_end = 0;
+	u32 scan = 0;
 
 	for (i = 0; i < chunk_sched.buckets_max; ++i) {
 		bucket = &chunk_sched.bucket[i];
+		if (!bucket->count)
+			continue;
 
-		if (bucket->count) {
-			bucket_end = bucket->pos + bucket->len;
-			do {
-				if (chunk_sched.p[bucket->pop]) {
-					chunk_scheduler_pop_internal(chunk_sched.p[bucket->pop]);
-				} else {
-					--bucket->count;
-					++bucket->pop;
-					if (bucket->pop >= bucket_end)
-						bucket->pop = bucket->pos;
-				}
-			} while (bucket->pop != bucket->push && bucket->count);
+		for (scan = bucket->pos; scan < bucket->end && bucket->count; ++scan) {
+			if (chunk_sched.p[scan]) {
+				chunk_sched.p[scan]->flag &= ~FLAG_CHUNK_QUEUED;
+				chunk_sched.p[scan] = NULL;
+				--bucket->count;
+			}
 		}
 
-		if (hard)
+		if (hard) {
 			*bucket = nobucket;
+		} else {
+			bucket->request = 0;
+			bucket->count = 0;
+			bucket->push = bucket->pos;
+			bucket->pop = bucket->pos;
+		}
 	}
 
 	if (hard)
 		chunk_sched.buckets_max = 0;
 	chunk_sched.count = 0;
+	chunk_sched.priority = 0;
+	chunk_sched.requests = 0;
 }
 
 /* ---- section: implementation: block -------------------------------------- */
