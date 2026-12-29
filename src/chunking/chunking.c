@@ -2163,6 +2163,31 @@ struct block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start
 	} else distance.z = (hit.pos.z + 1.0 - start_z) * delta.z;
 
 	while (fsl_min_v3f64(distance) < distance_max) {
+		x = hit.pos.x - (i32)fsl_floor_f32(origin.x / CHUNK_DIAMETER) * CHUNK_DIAMETER;
+		y = hit.pos.y - (i32)fsl_floor_f32(origin.y / CHUNK_DIAMETER) * CHUNK_DIAMETER;
+		z = hit.pos.z - (i32)fsl_floor_f32(origin.z / CHUNK_DIAMETER) * CHUNK_DIAMETER;
+
+		chx = (i32)fsl_floor_f32((f64)x / CHUNK_DIAMETER);
+		chy = (i32)fsl_floor_f32((f64)y / CHUNK_DIAMETER);
+		chz = (i32)fsl_floor_f32((f64)z / CHUNK_DIAMETER);
+		chunk = chunk_tab.p[settings.chunk_tab_center +
+			chx +
+			chy * settings.chunk_buf_diameter +
+			chz * settings.chunk_buf_layer];
+		if (!chunk || !(chunk->flag & FLAG_CHUNK_GENERATED))
+			goto advance;
+
+		x = fsl_mod_i32(x, CHUNK_DIAMETER);
+		y = fsl_mod_i32(y, CHUNK_DIAMETER);
+		z = fsl_mod_i32(z, CHUNK_DIAMETER);
+		if (!chunk->block[z][y][x])
+			goto advance;
+
+		hit.block = &chunk->block[z][y][x];
+		hit.hit = TRUE;
+		break;
+
+advance:
 		switch (fsl_min_axis_v3f64(distance)) {
 		case 1:
 			hit.pos.x += step.x;
@@ -2188,30 +2213,6 @@ struct block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start
 			hit.normal.z = -step.z;
 			break;
 		}
-
-		x = hit.pos.x - (i32)fsl_floor_f32(origin.x / CHUNK_DIAMETER) * CHUNK_DIAMETER;
-		y = hit.pos.y - (i32)fsl_floor_f32(origin.y / CHUNK_DIAMETER) * CHUNK_DIAMETER;
-		z = hit.pos.z - (i32)fsl_floor_f32(origin.z / CHUNK_DIAMETER) * CHUNK_DIAMETER;
-
-		chx = fsl_floor_f32((f64)x / CHUNK_DIAMETER);
-		chy = fsl_floor_f32((f64)y / CHUNK_DIAMETER);
-		chz = fsl_floor_f32((f64)z / CHUNK_DIAMETER);
-		chunk = chunk_tab.p[settings.chunk_tab_center +
-			chx +
-			chy * settings.chunk_buf_diameter +
-			chz * settings.chunk_buf_layer];
-		if (!chunk || !(chunk->flag & FLAG_CHUNK_GENERATED))
-			continue;
-
-		x = fsl_mod_i32(x, CHUNK_DIAMETER);
-		y = fsl_mod_i32(y, CHUNK_DIAMETER);
-		z = fsl_mod_i32(z, CHUNK_DIAMETER);
-		if (!chunk->block[z][y][x])
-			continue;
-
-		hit.block = &chunk->block[z][y][x];
-		hit.hit = TRUE;
-		break;
 	}
 
 	return hit;
