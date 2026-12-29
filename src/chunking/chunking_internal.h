@@ -109,10 +109,12 @@ struct chunk_buffer {
  *  @ref struct chunk_tab center index.
  */
 struct chunk_bucket {
-	u32 request;	/* number of chunks requesting scheduling */
-	u32 count;	/* number of chunks scheduled */
-	u32 pos;	/* start position of bucket into @ref struct chunk_order.p */
-	u32 len;	/* total number of slots in bucket */
+	u32 len;	/* bucket size */
+	u32 pos;	/* start position */
+	u32 end;	/* end position */
+
+	u32 request;	/* number of requests received */
+	u32 count;	/* number of requests considered */
 	u32 push;	/* push position within bucket */
 	u32 pop;	/* pop position within bucket */
 }; /* chunk_bucket */
@@ -127,8 +129,9 @@ struct chunk_scheduler {
 	struct chunk_bucket *bucket; /* cached pointer from `bucket` */
 	u32 buckets_max;	/* total number of members in `bucket` */
 
-	fsl_len count;		/* for debug: number of chunks scheduled */
+	u64 count;		/* for debug: number of chunks scheduled */
 	u32 priority;		/* for debug: index of current bucket being parsed */
+	i64 requests;		/* for debug: number of requests recorded */
 }; /* chunk_scheduler */
 
 struct buf_shift_context {
