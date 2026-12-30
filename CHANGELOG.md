@@ -45,15 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them.
 
 #### security
-- sometimes chunks are missing meshes, you can place a block in them or break a
-  block to produce the mesh.
-- SSAO is very laggy when geometry is near camera.
+- SSAO is very laggy, especially when geometry is near camera.
 - MSAA shows seams in the skybox.
 - player spawn puts player anywhere, even inside blocks.
-- Swept AABB collision has been disabled for now, regular AABB collision is
-  used.
-- block-breaking is instant, and it's a press-event, not a hold-event,
-  same for block-placement.
 - camera mode 'stalker' doesn't pick a block to rest on and follow player,
   it just becomes stationary, but does follow player.
 - camera mode 'spectator' not implemented (it's supposed to exit player and
