@@ -97,7 +97,7 @@ SRC = main.c \
       settings/settings.c \
       terrain/biome.c \
       terrain/terrain.c \
-      terrain/terrain_shapers/default.c \
+      terrain/terrain_shapers/default/default.c \
       assets.c \
       common.c \
       dir.c \

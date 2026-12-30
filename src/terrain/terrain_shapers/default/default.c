@@ -6,50 +6,24 @@
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_sample.h"
 
-#include "../../chunking/chunking.h"
+#include "../../../chunking/chunking.h"
 
-#include "../../h/assets.h"
-#include "../../h/diagnostics.h"
+#include "../../../h/assets.h"
+#include "../../../h/diagnostics.h"
 
-#include "../biome.h"
-#include "../terrain.h"
-#include "terrain_shaper.h"
+#include "../../biome.h"
+#include "../../terrain.h"
+
+#include "default.h"
 
 #define TERRAIN_SHAPER_COUNT 1
-
-/* terrain shape */
-#define FREQ_CONTINENTAL	(1.0 / 1033.0)
-#define FREQ_REGIONAL		(1.0 / 250.0)
-#define FREQ_LOCAL		(1.0 / 109.0)
-#define FREQ_DETAIL		(1.0 / 16.0)
-
-#define BIOME_NOISE_TEMPERATURE_FREQUENCY	(1.0 / 326.0)
-#define BIOME_NOISE_HUMIDITY_FREQUENCY		(1.0 / 726.0)
-#define BIOME_NOISE_EXTREMITY_FREQUENCY		(1.0 / 953.34)
-#define BIOME_NOISE_ROUGHNESS_FREQUENCY		(1.0 / 368.2)
-#define BIOME_NOISE_LIFE_FREQUENCY		(1.0 / 443.04)
-
-enum terrain_noise_index {
-	TERRAIN_NOISE_CONTINENTAL,
-	TERRAIN_NOISE_REGIONAL,
-	TERRAIN_NOISE_LOCAL,
-	TERRAIN_NOISE_DETAIL,
-	TERRAIN_NOISE_COUNT
-}; /* terrain_noise_index */
-
-enum terrain_shaper_noise_count {
-	TERRAIN_SHAPER_NOISE_COUNT_BASE_TERRAIN = TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT
-}; /* terrain_shaper_noise_count */
 
 struct terrain_shaper_context ctx_default = {0};
 struct terrain_noise_spec spec_default = {0};
 
-static b8 sampler_noise_axis_update_default_func(struct fsl_torus_sampler_context *ctx, u8 axis);
-
-static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ctx);
-
-static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain,
-	struct fsl_torus_sampler_context *ctx);
+static hhc_sampler_noise_axis_update_func sampler_noise_axis_update_default_func;
+static hhc_sampler_noise_bake_func sampler_noise_bake_default_func;
+static hhc_terrain_shape_func terrain_shape_default_func;
 
 static void terrain_free_default_func(void);
 
@@ -57,14 +31,17 @@ u32 terrain_init_func(u64 seed)
 {
 	f64 coef = 2.0f / 3.0f;
 
-	if (terrain_spec_init(&spec_default, TERRAIN_SHAPER_NOISE_COUNT_BASE_TERRAIN,
+	if (terrain_spec_init(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT,
 	    BIOME_COUNT) != FSL_ERR_SUCCESS)
 		return *GAME_ERR;
 
-	terrain_spec_set(&spec_default, TERRAIN_NOISE_CONTINENTAL, 1000.0, FREQ_CONTINENTAL, 0.0);
+	terrain_spec_set(&spec_default, TERRAIN_NOISE_CONTINENTAL, 400.0, FREQ_CONTINENTAL, 0.0);
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_REGIONAL, 200.0, FREQ_REGIONAL, 0.0);
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_LOCAL, 50.0, FREQ_LOCAL, 0.0);
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_DETAIL, 5.0, FREQ_DETAIL, 0.0);
+	terrain_spec_set(&spec_default, TERRAIN_NOISE_CAVES_BIG, 2.0, FREQ_CAVES_BIG, 0.0);
+	terrain_spec_set(&spec_default, TERRAIN_NOISE_CAVES_MID, 2.0, FREQ_CAVES_MID, 0.0);
+	terrain_spec_set(&spec_default, TERRAIN_NOISE_CAVES_SMALL, 2.0, FREQ_CAVES_SMALL, 0.0);
 
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_TEMPERATURE,
 		coef, BIOME_NOISE_TEMPERATURE_FREQUENCY, coef);
@@ -103,11 +80,11 @@ u32 terrain_init_func(u64 seed)
 	if (terrain_shaper_context_push(&ctx_default,
 	    sampler_noise_axis_update_default_func,
 	    sampler_noise_axis_update_default_func,
-	    sampler_noise_axis_update_none_func,
+	    sampler_noise_axis_update_default_func,
 	    sampler_noise_bake_default_func,
 	    terrain_shape_default_func,
 	    &spec_default,
-	    TERRAIN_SHAPER_NOISE_COUNT_BASE_TERRAIN, 8,
+	    TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT, 8,
 	    (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
 	    (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
 	    (f64)(WORLD_RADIUS_VERTICAL * CHUNK_DIAMETER),
@@ -135,14 +112,14 @@ static void terrain_free_default_func(void)
 	terrain_spec_free(&spec_default);
 }
 
-static b8 sampler_noise_axis_update_default_func(struct fsl_torus_sampler_context *ctx,
-	u8 axis)
+static b8 sampler_noise_axis_update_default_func(struct fsl_torus_sampler_context *ctx, u8 axis,
+	struct terrain_shaper_context *ctx_shaper)
 {
-	u32 i = 0;
-	u32 j = 0;
 	u64 noise_count = ctx->sampler->torus_buf.noise_len;
 	u32 sample_count = ctx->sample_count;
 	struct fsl_torus_sample *sample_src_buf = NULL;
+	u32 i = 0;
+	u32 j = 0;
 
 	for (i = 0; i < noise_count; ++i) {
 		sample_src_buf = &ctx->sampler->torus_buf.sample_src_buf[i * sample_count];
@@ -155,10 +132,9 @@ static b8 sampler_noise_axis_update_default_func(struct fsl_torus_sampler_contex
 	return TRUE;
 }
 
-static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ctx)
+static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ctx,
+	struct terrain_shaper_context *ctx_shaper)
 {
-	u64 i = 0;
-	u64 j = 0;
 	struct fsl_torus_buffer *noise_buf = &ctx->sampler->torus_buf;
 	u64 noise_count = noise_buf->noise_len;
 	u64 sample_count = ctx->sample_count;
@@ -166,15 +142,45 @@ static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ct
 	f64 *sample_dst_buf = NULL;
 	f64 *noise_dst_buf = noise_buf->noise_dst_buf;
 	f64 *t = ctx->t;
+	u64 i = 0;
+	u64 j = 0;
 
-	for (i = 0; i < noise_count; ++i) {
+	for (; i < TERRAIN_NOISE_2D_MAX; ++i) {
 		sample_src_buf = &noise_buf->sample_src_buf[i * sample_count];
 		sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
 
 		for (j = 0; j < sample_count; ++j) {
 			sample_dst_buf[j] = fsl_torus_sample_make_2d(&sample_src_buf[j],
 				spec_default.amp[i],
-				ctx_default.seed + TERRAIN_SEED_DEFAULT + i * 10);
+				ctx_default.seed + i * 10);
+		}
+
+		noise_dst_buf[i] = ctx->torus_sample_lerp_func(sample_dst_buf, t) +
+			spec_default.offset[i];
+	}
+
+	for (; i < TERRAIN_NOISE_3D_MAX; ++i) {
+		sample_src_buf = &noise_buf->sample_src_buf[i * sample_count];
+		sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
+
+		for (j = 0; j < sample_count; ++j) {
+			sample_dst_buf[j] = fsl_torus_sample_make_3d(&sample_src_buf[j],
+				spec_default.amp[i],
+				ctx_default.seed + i * 10);
+		}
+
+		noise_dst_buf[i] = ctx->torus_sample_lerp_func(sample_dst_buf, t) +
+			spec_default.offset[i];
+	}
+
+	for (; i < noise_count; ++i) {
+		sample_src_buf = &noise_buf->sample_src_buf[i * sample_count];
+		sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
+
+		for (j = 0; j < sample_count; ++j) {
+			sample_dst_buf[j] = fsl_torus_sample_make_2d(&sample_src_buf[j],
+				spec_default.amp[i],
+				ctx_default.seed + i * 10);
 		}
 
 		noise_dst_buf[i] = ctx->torus_sample_lerp_func(sample_dst_buf, t) +
@@ -186,7 +192,8 @@ static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ct
 }
 
 static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain,
-	struct fsl_torus_sampler_context *ctx)
+	struct fsl_torus_sampler_context *ctx,
+	struct terrain_shaper_context *ctx_shaper)
 {
 	f64 *noise_dst_buf = ctx->sampler->torus_buf.noise_dst_buf;
 	struct terrain_sample noterrain = {0};
@@ -232,6 +239,16 @@ static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain
 
 	if (ctx->pos_tab[0][2] < terrain->value)
 		terrain->block_id = spec_default.biome[biome_best_index].favorite_block;
+
+	/* ---- cave stuff -------------------------------------------------- */
+
+	t = noise_dst_buf[TERRAIN_NOISE_CAVES_MID];
+	terrain->value = fsl_fade_quintic_f64(t);
+	terrain->value += noise_dst_buf[TERRAIN_NOISE_CAVES_BIG] * t;
+	terrain->value += noise_dst_buf[TERRAIN_NOISE_CAVES_SMALL] * t;
+
+	if (terrain->value > 0.0)
+		terrain->block_id = BLOCK_NONE;
 
 	return 0;
 }

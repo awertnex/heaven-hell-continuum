@@ -660,7 +660,7 @@ static void draw_debug_info(void)
 	if ((core.flag.hud && core.flag.debug) ||
 	    (core.flag.hud && !GAME_RELEASE_BUILD)) {
 		fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL],
-			fsl_stringf("FPS\t\t\t[%u]", settings.fps), NULL);
+			fsl_stringf("FPS\t\t[%u]", settings.fps), NULL);
 		fsl_ui_element_tint_hex_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL],
 			settings.fps > 60 ? COLOR_TEXT_MOSS : COLOR_DIAGNOSTIC_ERROR);
 		fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL]);
@@ -680,12 +680,12 @@ static void draw_debug_info(void)
 			fsl_ui_element_text_string_set(
 				&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL],
 				fsl_stringf("\n\n\n"
-					"XYZ\t\t\t[%5.2lf %5.2lf %5.2lf]\n"
+					"XYZ\t\t[%5.2lf %5.2lf %5.2lf]\n"
 					"BLOCK\t\t[%.0lf %.0lf %.0lf]\n"
 					"CHUNK\t\t[%d %d %d]\n"
 					"REGION\t\t[%.0f %.0f %.0f]\n"
 					"PITCH/YAW\t[%5.2f][%5.2f]\n"
-					"ACCELERATION[%5.2f %5.2f %5.2f]\n"
+					"ACCELERATION\t[%5.2f %5.2f %5.2f]\n"
 					"VELOCITY\t[%5.2f %5.2f %5.2f]\n"
 					"SPEED\t\t[%5.2f]",
 					player.state.transform.pos.x,
@@ -757,7 +757,7 @@ static void draw_debug_info(void)
 					&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL],
 					fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n"
 						"TARGET\t\t[%u][%s]\n"
-						"XYZ\t\t\t[%"FSL_PRID64" %"FSL_PRID64" %"FSL_PRID64"]",
+						"XYZ\t\t[%"FSL_PRID64" %"FSL_PRID64" %"FSL_PRID64"]",
 						block_id,
 						metadata.name,
 						player.hit.pos.x,

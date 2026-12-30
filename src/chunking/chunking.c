@@ -818,7 +818,9 @@ void chunk_work_generate_func(struct chunk *chunk,
 		(f64)(chunk->pos_wrap.z * CHUNK_DIAMETER));
 
 	for (i = 0; i < chunk_shaper->cursor && budget > 0; ++i) {
-		cost = chunk_generate_internal(&chunk_shaper->shaper[i], &cnf, budget, receipt);
+		chunk_shaper->curr = i;
+		cost = chunk_generate_internal(chunk_shaper,
+			&chunk_shaper->shaper[i], i, &cnf, budget, receipt);
 
 		receipt->cost[CHUNK_RECEIPT_ITEM_GENERATE] += cost;
 		chunk->receipt.cost[CHUNK_RECEIPT_ITEM_GENERATE] += cost;
@@ -844,7 +846,8 @@ void chunk_work_generate_func(struct chunk *chunk,
 	chunk_debug_chunk_gizmo_write(chunk);
 }
 
-chunk_work_cost chunk_generate_internal(struct terrain_shaper *shaper,
+chunk_work_cost chunk_generate_internal(struct terrain_shaper_context *ctx,
+	struct terrain_shaper *shaper, u32 shaper_index,
 	struct chunk_neighbors_full *cnf,
 	chunk_work_budget budget, struct chunk_receipt *receipt)
 {
@@ -886,21 +889,25 @@ begin_generation:
 	for (; pos.z < CHUNK_DIAMETER; ++pos.z,
 	    fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 2)) {
 		fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 2);
-		work += (chunk_work_cost)shaper->axis_update_func[2](&chunk_shaper->ts_ctx, 2);
+		work += (chunk_work_cost)shaper->axis_update_func[2](&chunk_shaper->ts_ctx,
+			2, ctx);
 
 		fsl_torus_sampler_axis_init(&chunk_shaper->ts_ctx, 1, pos.y);
 		for (; pos.y < CHUNK_DIAMETER; ++pos.y,
 		    fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 1)) {
 			fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 1);
-			work += (chunk_work_cost)shaper->axis_update_func[1](&chunk_shaper->ts_ctx, 1);
+			work += (chunk_work_cost)shaper->axis_update_func[1](&chunk_shaper->ts_ctx,
+				1, ctx);
 
 			fsl_torus_sampler_axis_init(&chunk_shaper->ts_ctx, 0, pos.x);
 			for (; pos.x < CHUNK_DIAMETER; ++pos.x,
 			    fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 0)) {
 				fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 0);
-				work += (chunk_work_cost)shaper->axis_update_func[0](&chunk_shaper->ts_ctx, 0);
-				shaper->noise_bake_func(&chunk_shaper->ts_ctx);
-				cost += shaper->shape_func(&terrain, &chunk_shaper->ts_ctx);
+				work += (chunk_work_cost)shaper->axis_update_func[0](&chunk_shaper->ts_ctx,
+					0, ctx);
+
+				shaper->noise_bake_func(&chunk_shaper->ts_ctx, ctx);
+				cost += shaper->shape_func(&terrain, &chunk_shaper->ts_ctx, ctx);
 
 				cost += work * cost_multiplier * CHUNK_WORK_COST_GENERATE_NOISE;
 

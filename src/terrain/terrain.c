@@ -146,9 +146,11 @@ void terrain_shaper_context_free(struct terrain_shaper_context *ctx)
 	terrain_free_func = NULL;
 }
 
-b8 sampler_noise_axis_update_none_func(struct fsl_torus_sampler_context *ctx, u8 axis)
+b8 sampler_noise_axis_update_none_func(struct fsl_torus_sampler_context *ctx, u8 axis,
+	struct terrain_shaper_context *ctx_shaper)
 {
 	(void)ctx;
 	(void)axis;
+	(void)ctx_shaper;
 	return FALSE;
 }
