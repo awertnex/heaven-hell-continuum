@@ -149,7 +149,7 @@ enum menu {
 	MENU_COUNT
 }; /* menu */
 
-extern fsl_ui_element *hhc_ui_element;
+extern struct fsl_ui_element *hhc_ui_element;
 extern u64 *hhc_ui_element_gen;
 
 /**

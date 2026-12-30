@@ -26,23 +26,21 @@
 #include "../common/api.h"
 #include "../common/types.h"
 
-typedef struct angle_f32
-{
-    f32 angle;
-    f32 sin;
-    f32 cos;
-    f32 tan;
-} angle_f32;
+struct angle_f32 {
+	f32 angle;
+	f32 sin;
+	f32 cos;
+	f32 tan;
+}; /* angle_f32 */
 
-typedef struct angle_f64
-{
-    f64 angle;
-    f64 sin;
-    f64 cos;
-    f64 tan;
-} angle_f64;
+struct angle_f64 {
+	f64 angle;
+	f64 sin;
+	f64 cos;
+	f64 tan;
+}; /* angle_f64 */
 
-FSLAPI angle_f32 fsl_angle_f32(f32 n);
-FSLAPI angle_f64 fsl_angle_f64(f64 n);
+FSLAPI struct angle_f32 fsl_angle_f32(f32 n);
+FSLAPI struct angle_f64 fsl_angle_f64(f64 n);
 
 #endif /* FSL_MATH_TRIGONOMETRY_H */

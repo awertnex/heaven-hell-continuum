@@ -30,33 +30,37 @@
 
 #define FSL_COLLISION_EPSILON 1e-5
 
-typedef struct fsl_bounding_box fsl_bounding_box;
-typedef struct fsl_collision_info fsl_collision_info;
-
-struct fsl_bounding_box
-{
-    v3f64 pos;
-    v3f64 size;
+struct fsl_bounding_box {
+	v3f64 pos;
+	v3f64 size;
 }; /* fsl_bounding_box */
 
-struct fsl_collision_info
-{
-    v3f64 normal;           /* collision surface normal */
-    f64 entry_time;
-    f64 exit_time;
-    f64 dot;
-    b8 hit;
-    b8 slide;
+struct fsl_collision_info {
+	v3f64 normal; /* collision surface normal */
+	v3f64 diff; /* collision diff to add to position */
+	v3f64 displacement; /* velocity * delta time */
+	f64 entry_time;
+	f64 exit_time;
+	f64 dot;
+	b8 hit; /* is collision successful */
+	b8 slide; /* should the collider slide along the collided surface */
 }; /* fsl_collision_info */
 
-FSLAPI b8 fsl_is_intersect_aabb(fsl_bounding_box a, fsl_bounding_box b);
+FSLAPI b8 fsl_is_intersect_aabb(struct fsl_bounding_box a, struct fsl_bounding_box b);
 
 /**
  *  @brief get collision info between `a` and `b` using the 'Swept AABB' algorithm.
  *
  *  @param displacement displacement of `a`, since this function assumes `b` is static.
  */
-FSLAPI fsl_collision_info fsl_swept_aabb_get(fsl_bounding_box a, fsl_bounding_box b,
-        v3f64 displacement);
+FSLAPI struct fsl_collision_info fsl_swept_aabb_get(
+	struct fsl_bounding_box a, struct fsl_bounding_box b, v3f64 displacement);
+
+/**
+ *  @brief resolve for collision info produced by @ref fsl_swept_aabb_get().
+ *
+ *  @param displacement displacement of `a`, since this function assumes `b` is static.
+ */
+FSLAPI void fsl_swept_aabb_resolve(struct fsl_collision_info *collision_info);
 
 #endif /* FSL_COLLISION_H */

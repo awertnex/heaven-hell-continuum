@@ -40,18 +40,18 @@
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_shader_init(fsl_shader *shader, b8 *shader_created);
+FSLAPI u32 fsl_shader_init(struct fsl_shader *shader, b8 *shader_created);
 
 /**
  *  @brief unload a single shader.
  */
-FSLAPI void fsl_shader_free(fsl_shader *shader);
+FSLAPI void fsl_shader_free(struct fsl_shader *shader);
 
 /**
  *  @brief initialize a shader program.
  *
  *  calls @ref fsl_shader_init() on all shaders in `program` if
- *  @ref fsl_shader.asset.file and @ref fsl_shader.asset.path are not `NULL`.
+ *  @ref struct fsl_shader.head.file and @ref struct fsl_shader.head.path are not `NULL`.
  *
  *  @remark function @ref fsl_asset_metadata_set() must be used to initialize
  *  paths and file names for each shader within the program before calling this
@@ -59,7 +59,7 @@ FSLAPI void fsl_shader_free(fsl_shader *shader);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_shader_program_init(fsl_shader_program *program);
+FSLAPI u32 fsl_shader_program_init(struct fsl_shader_program *program);
 
 /**
  *  @brief initialize a shader program explicitly.
@@ -72,17 +72,17 @@ FSLAPI u32 fsl_shader_program_init(fsl_shader_program *program);
  *  function modifies metadata in place, but still calls
  *  @ref fsl_shader_program_init().
  */
-FSLAPI u32 fsl_shader_program_init_ex(fsl_shader_program *program,
-        const fsl_name *name, const fsl_name_id *name_id,
-        const fsl_file *file_shader_vertex,
-        const fsl_file *file_shader_geometry,
-        const fsl_file *file_shader_fragment,
-        const fsl_path *path);
+FSLAPI u32 fsl_shader_program_init_ex(struct fsl_shader_program *program,
+	const fsl_name *name, const fsl_name_id *name_id,
+	const fsl_file *file_shader_vertex,
+	const fsl_file *file_shader_geometry,
+	const fsl_file *file_shader_fragment,
+	const fsl_path *path);
 
 /**
  *  @brief unload a shader program.
  */
-FSLAPI void fsl_shader_program_free(fsl_shader_program *program);
+FSLAPI void fsl_shader_program_free(struct fsl_shader_program *program);
 
 /**
  *  @brief set a `vec3` attribute array for a `vao`.

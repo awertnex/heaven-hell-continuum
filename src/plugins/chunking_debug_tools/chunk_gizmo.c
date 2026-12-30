@@ -50,21 +50,21 @@ struct chunk_gizmo {
 	b8 initialized;
 	GLuint vao;
 	GLuint data_buf;		/* format: 0xxxyyzz00, 0xrrggbbaa */
-	fsl_mem_handle handle;
+	struct fsl_mem_handle handle;
 	struct chunk_gizmo_entry *p;	/* cached pointer from `handle` */
 }; /* chunk_gizmo */
 
 /* ---- section: declarations ----------------------------------------------- */
 
-fsl_ui_element ui_element_gizmo[UI_ELEMENT_COUNT] = {0};
-fsl_ui_element ui_element_color[CHUNK_DEBUG_COLOR_COUNT] = {0};
-fsl_ui_element ui_element_color_label[CHUNK_DEBUG_COLOR_COUNT] = {0};
+struct fsl_ui_element ui_element_gizmo[UI_ELEMENT_COUNT] = {0};
+struct fsl_ui_element ui_element_color[CHUNK_DEBUG_COLOR_COUNT] = {0};
+struct fsl_ui_element ui_element_color_label[CHUNK_DEBUG_COLOR_COUNT] = {0};
 
 u64 ui_element_gizmo_gen[UI_ELEMENT_COUNT] = {0};
 u64 ui_element_color_gen[CHUNK_DEBUG_COLOR_COUNT] = {0};
 u64 ui_element_color_label_gen[CHUNK_DEBUG_COLOR_COUNT] = {0};
 
-str *str_chunk_gizmo_legend_label[CHUNK_DEBUG_COLOR_COUNT] = {
+char *str_chunk_gizmo_legend_label[CHUNK_DEBUG_COLOR_COUNT] = {
 	"none",
 	"loading",
 	"generating",
@@ -94,12 +94,12 @@ static void chunk_gizmo_layer_position_set_internal(u32 index, i32 gizmo_z_layer
 /**
  *  @internal
  */
-static void chunk_gizmo_draw_func(fsl_ui_element *element, void *data);
+static void chunk_gizmo_draw_func(struct fsl_ui_element *element, void *data);
 
 /**
  *  @internal
  */
-static void chunk_debug_container_gizmo_click_func(fsl_ui_event event, void *data);
+static void chunk_debug_container_gizmo_click_func(struct fsl_ui_event event, void *data);
 
 /* ---- section: implementation --------------------------------------------- */
 
@@ -112,7 +112,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
 {
 	u32 i = 0;
 	u64 entry_stride = sizeof(struct chunk_gizmo_entry);
-	fsl_ui_element *p = NULL;
+	struct fsl_ui_element *p = NULL;
 	u64 *p_gen = NULL;
 
 	if (chunk_gizmo.initialized) {
@@ -276,7 +276,7 @@ void chunk_gizmo_free_internal(void)
 	}
 }
 
-void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camera)
+void chunk_debug_chunk_gizmo_draw(struct fsl_ui_element *gizmo, const struct fsl_camera *camera)
 {
 	u32 i = 0;
 
@@ -302,10 +302,10 @@ void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camer
 	}
 }
 
-static void chunk_gizmo_draw_func(fsl_ui_element *element, void *data)
+static void chunk_gizmo_draw_func(struct fsl_ui_element *element, void *data)
 {
-	fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
-	const fsl_camera *camera = (const fsl_camera*)data;
+	struct fsl_ui_element_custom *custom = (struct fsl_ui_element_custom*)element->body.p;
+	const struct fsl_camera *camera = (const struct fsl_camera*)data;
 	f32 scale = ((f32)element->transform.baked.size.y / 2.0f /
 		(f32)settings.chunk_buf_diameter) * render->ndc_scale.y;
 	m4f32 mat_scale = {0};
@@ -330,7 +330,7 @@ static void chunk_gizmo_draw_func(fsl_ui_element *element, void *data)
 	mat_transform = fsl_multiply_m4f32(mat_transform, camera->projection.projection);
 	mat_transform = fsl_multiply_m4f32(mat_transform, mat_offset);
 
-	glUseProgram(hhc_shader_buf[SHADER_GIZMO_CHUNK].asset.id);
+	glUseProgram(hhc_shader_buf[SHADER_GIZMO_CHUNK].head.id);
 
 	glUniform2iv(uniform.gizmo_chunk.render_size, 1, (GLint*)&render->size);
 	glUniform1i(uniform.gizmo_chunk.chunk_buf_diameter, settings.chunk_buf_diameter);
@@ -385,7 +385,7 @@ void chunk_debug_chunk_gizmo_bake(b8 hard)
 	}
 }
 
-static void chunk_debug_container_gizmo_click_func(fsl_ui_event event, void *data)
+static void chunk_debug_container_gizmo_click_func(struct fsl_ui_event event, void *data)
 {
 	(void)event;
 	(void)data;

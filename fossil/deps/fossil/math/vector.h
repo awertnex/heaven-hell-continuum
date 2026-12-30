@@ -28,158 +28,128 @@
 
 /* ---- vector2 ------------------------------------------------------------- */
 
-typedef struct v2u8
-{
-    u8 x, y;
+typedef struct v2u8 {
+	u8 x, y;
 } v2u8;
 
-typedef struct v2i8
-{
-    i8 x, y;
+typedef struct v2i8 {
+	i8 x, y;
 } v2i8;
 
-typedef struct v2u16
-{
-    u16 x, y;
+typedef struct v2u16 {
+	u16 x, y;
 } v2u16;
 
-typedef struct v2i16
-{
-    i16 x, y;
+typedef struct v2i16 {
+	i16 x, y;
 } v2i16;
 
-typedef struct v2u32
-{
-    u32 x, y;
+typedef struct v2u32 {
+	u32 x, y;
 } v2u32;
 
-typedef struct v2i32
-{
-    i32 x, y;
+typedef struct v2i32 {
+	i32 x, y;
 } v2i32;
 
-typedef struct v2f32
-{
-    f32 x, y;
+typedef struct v2f32 {
+	f32 x, y;
 } v2f32;
 
-typedef struct v2u64
-{
-    u64 x, y;
+typedef struct v2u64 {
+	u64 x, y;
 } v2u64;
 
-typedef struct v2i64
-{
-    i64 x, y;
+typedef struct v2i64 {
+	i64 x, y;
 } v2i64;
 
-typedef struct v2f64
-{
-    f64 x, y;
+typedef struct v2f64 {
+	f64 x, y;
 } v2f64;
 
 /* ---- vector3 ------------------------------------------------------------- */
 
-typedef struct v3u8
-{
-    u8 x, y, z;
+typedef struct v3u8 {
+	u8 x, y, z;
 } v3u8;
 
-typedef struct v3i8
-{
-    i8 x, y, z;
+typedef struct v3i8 {
+	i8 x, y, z;
 } v3i8;
 
-typedef struct v3u16
-{
-    u16 x, y, z;
+typedef struct v3u16 {
+	u16 x, y, z;
 } v3u16;
 
-typedef struct v3i16
-{
-    i16 x, y, z;
+typedef struct v3i16 {
+	i16 x, y, z;
 } v3i16;
 
-typedef struct v3u32
-{
-    u32 x, y, z;
+typedef struct v3u32 {
+	u32 x, y, z;
 } v3u32;
 
-typedef struct v3i32
-{
-    i32 x, y, z;
+typedef struct v3i32 {
+	i32 x, y, z;
 } v3i32;
 
-typedef struct v3f32
-{
-    f32 x, y, z;
+typedef struct v3f32 {
+	f32 x, y, z;
 } v3f32;
 
-typedef struct v3u64
-{
-    u64 x, y, z;
+typedef struct v3u64 {
+	u64 x, y, z;
 } v3u64;
 
-typedef struct v3i64
-{
-    i64 x, y, z;
+typedef struct v3i64 {
+	i64 x, y, z;
 } v3i64;
 
-typedef struct v3f64
-{
-    f64 x, y, z;
+typedef struct v3f64 {
+	f64 x, y, z;
 } v3f64;
 
 /* ---- vector4 ------------------------------------------------------------- */
 
-typedef struct v4u8
-{
-    u8 x, y, z, w;
+typedef struct v4u8 {
+	u8 x, y, z, w;
 } v4u8;
 
-typedef struct v4i8
-{
-    i8 x, y, z, w;
+typedef struct v4i8 {
+	i8 x, y, z, w;
 } v4i8;
 
-typedef struct v4u16
-{
-    u16 x, y, z, w;
+typedef struct v4u16 {
+	u16 x, y, z, w;
 } v4u16;
 
-typedef struct v4i16
-{
-    i16 x, y, z, w;
+typedef struct v4i16 {
+	i16 x, y, z, w;
 } v4i16;
 
-typedef struct v4u32
-{
-    u32 x, y, z, w;
+typedef struct v4u32 {
+	u32 x, y, z, w;
 } v4u32;
 
-typedef struct v4i32
-{
-    i32 x, y, z, w;
+typedef struct v4i32 {
+	i32 x, y, z, w;
 } v4i32;
 
-typedef struct v4f32
-{
-    f32 x, y, z, w;
+typedef struct v4f32 {
+	f32 x, y, z, w;
 } v4f32;
 
-typedef struct v4u64
-{
-    u64 x, y, z, w;
+typedef struct v4u64 {
+	u64 x, y, z, w;
 } v4u64;
 
-typedef struct v4i64
-{
-    i64 x, y, z, w;
+typedef struct v4i64 {
+	i64 x, y, z, w;
 } v4i64;
 
-typedef struct v4f64
-{
-    f64 x, y, z, w;
+typedef struct v4f64 {
+	f64 x, y, z, w;
 } v4f64;
 
 FSLAPI v2u8 fsl_add_v2u8(v2u8 a, v2u8 b);

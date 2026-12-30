@@ -24,12 +24,13 @@
 #ifndef FSL_COMMON_VALUES_H
 #define FSL_COMMON_VALUES_H
 
-enum fsl_flag
-{
-    /*
-     *  output 'TRACE' and 'DEBUG' logs to console.
-     */
-    FSL_FLAG_RELEASE_BUILD =    0x0001
+enum fsl_flag {
+
+	/*
+	 *  output 'TRACE' and 'DEBUG' logs to console.
+	 */
+	FSL_FLAG_RELEASE_BUILD =    0x0001
+
 }; /* fsl_flag */
 
 #endif /* FSL_COMMON_VALUES_H */

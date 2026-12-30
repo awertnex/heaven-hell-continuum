@@ -45,7 +45,7 @@ static void player_world_overflow_update(struct player *player);
  */
 static void player_block_collect(struct player *player, enum block_id block);
 
-u32 player_init(struct player *player, const str *name)
+u32 player_init(struct player *player, const char *name)
 {
 	struct player noplayer = {0};
 
@@ -85,6 +85,8 @@ u32 player_init(struct player *player, const str *name)
 	player->state.inventory[1].count = 3;
 	player->state.inventory[2].count = 1;
 
+	player->hotbar = player->state.inventory;
+
 	player->camera.fovy = settings.fov;
 	player->camera.fovy_smooth = 0.0f;
 	player->camera.ratio = (f32)render->size.x / render->size.y;
@@ -104,26 +106,263 @@ u32 player_init(struct player *player, const str *name)
 void player_world_join(struct player *player, const void *world_info_struct)
 {
 	const struct world_info *world = (const struct world_info *)world_info_struct;
-	u32 i = 0;
 
-	if (player_state_deserialize(world) != FSL_ERR_SUCCESS)
-	{
+	if (player_state_deserialize(world) != FSL_ERR_SUCCESS) {
 		player->state.time_world_enter = fsl_time_raw_msec_get();
 		player_state_serialize(world);
 	}
 
 	player_world_overflow_update(player);
 	chunk_delta_update(player->state.transform.pos, &player->chunk);
+}
 
-	for (; i < CONTAINER_ROW_MAX; ++i)
-		player->hotbar[i] = player->state.inventory[i];
+u32 player_state_serialize(const void *world_info_struct)
+{
+	struct serialization_format_head head = {0};
+	const struct world_info *world = (const struct world_info *)world_info_struct;
+	struct player *player = world->player;
+	char path[FSL_PATH_CAP] = {0};
+	u64 file_len_pos = 0;
+	u64 hash_pos = 0;
+	u8 *data = NULL;
+	u64 cursor = 0;
+	u32 err_cache = 0;
+	u32 i = 0;
+
+	head.magic = PLAYER_STATE_MAGIC;
+	head.version = PLAYER_STATE_VERSION;
+
+	if (fsl_mem_alloc((void*)&data,
+	    sizeof(struct player_state) + sizeof(struct serialization_format_head),
+	    "player_state_serialize().data") != FSL_ERR_SUCCESS)
+		return *GAME_ERR;
+
+	snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
+		world->path, FSL_ID_CAP, player->state.name);
+
+	head.mtime = fsl_time_raw_msec_get();
+	cursor += fsl_write_be_u32(data + cursor, head.magic);
+	cursor += fsl_write_be_u32(data + cursor, head.version);
+	cursor += fsl_write_be_u64(data + cursor, head.mtime);
+	file_len_pos = cursor;
+	cursor += 8;
+	hash_pos = cursor;
+	cursor += 8;
+
+	cursor += fsl_write_be_u64(data + cursor, player->state.time_world_enter);
+	cursor += fsl_write_be_buf_u8(data + cursor, player->state.name, FSL_ID_CAP / sizeof(char));
+	cursor += fsl_write_be_u64(data + cursor, player->state.flag);
+
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.z);
+
+	cursor += fsl_write_be_f64(data + cursor, player->state.roll.angle);
+	cursor += fsl_write_be_f64(data + cursor, player->state.pitch.angle);
+	cursor += fsl_write_be_f64(data + cursor, player->state.yaw.angle);
+
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.speed);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.mass);
+	cursor += fsl_write_be_f64(data + cursor, player->state.kn.mass_inv);
+
+	cursor += fsl_write_be_f64(data + cursor, player->state.health);
+	cursor += fsl_write_be_f64(data + cursor, player->state.strength);
+	cursor += fsl_write_be_u32(data + cursor, player->state.camera_mode);
+
+	cursor += fsl_write_be_i64(data + cursor, player->state.spawn.x);
+	cursor += fsl_write_be_i64(data + cursor, player->state.spawn.y);
+	cursor += fsl_write_be_i64(data + cursor, player->state.spawn.z);
+
+	for (i = 0; i < CONTAINER_INVENTORY_MAX; ++i) {
+		cursor += fsl_write_be_u32(data + cursor, player->state.inventory[i].id);
+		cursor += fsl_write_be_u32(data + cursor, player->state.inventory[i].count);
+	}
+
+	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.z);
+	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.x);
+	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.y);
+	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.z);
+
+	fsl_write_be_u64(data + file_len_pos, cursor);
+	head.hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
+	fsl_write_be_u64(data + hash_pos, head.hash);
+
+	if (fsl_file_write(path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
+		goto cleanup;
+
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+		fsl_logger_stringf("Player State Serialized '%s'", path));
+
+	fsl_mem_free((void*)&data, cursor, "player_state_serialize().data");
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
+
+cleanup:
+
+	err_cache = *GAME_ERR;
+	fsl_mem_free((void*)&data, cursor, "player_state_serialize().data");
+	*GAME_ERR = err_cache;
+	return err_cache;
+}
+
+u32 player_state_deserialize(const void *world_info_struct)
+{
+	struct serialization_format_head head = {0};
+	const struct world_info *world = (const struct world_info *)world_info_struct;
+	struct player *player = world->player;
+	char path[FSL_PATH_CAP] = {0};
+	u8 *data = NULL;
+	u64 cursor = 0;
+	u64 len = 0;
+	u32 err_cache = 0;
+	u32 i = 0;
+
+	snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
+		world->path, FSL_ID_CAP, player->state.name);
+
+	len = fsl_file_contents_get(path, (void*)&data, FALSE);
+	if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
+		return *GAME_ERR;
+
+	cursor += fsl_read_be_buf_u32(data + cursor, &head.magic, 1);
+	cursor += fsl_read_be_buf_u32(data + cursor, &head.version, 1);
+	cursor += fsl_read_be_buf_u64(data + cursor, &head.mtime, 1);
+	cursor += fsl_read_be_buf_u64(data + cursor, &head.file_len, 1);
+	cursor += fsl_read_be_buf_u64(data + cursor, &head.hash, 1);
+
+	if (head.magic != PLAYER_STATE_MAGIC) {
+		LOGERROR(HHC_ERR_STATE_FORMAT_UNKNOWN,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Unknown", player->state.name));
+		goto cleanup;
+	}
+
+	if (head.version > PLAYER_STATE_VERSION) {
+		LOGERROR(HHC_ERR_STATE_VERSION_UNKNOWN,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Bigger than Current Supported Version", player->state.name));
+		goto cleanup;
+	}
+
+	if (head.hash != fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN)) {
+		LOGERROR(HHC_ERR_STATE_FORMAT_CORRUPT,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Corrupted", player->state.name));
+		goto cleanup;
+	}
+
+	switch (head.version) {
+	case PLAYER_STATE_VERSION_1:
+		cursor += fsl_read_be_buf_u64(data + cursor, &player->state.time_world_enter, 1);
+		cursor += fsl_read_be_buf_u8(data + cursor, &player->state.name, FSL_ID_CAP / sizeof(char));
+		cursor += fsl_read_be_buf_u64(data + cursor, &player->state.flag, 1);
+
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.z, 1);
+
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.roll.angle, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.pitch.angle, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.yaw.angle, 1);
+
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.speed, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.mass, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.mass_inv, 1);
+
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.health, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.strength, 1);
+		cursor += fsl_read_be_buf_u32(data + cursor, &player->state.camera_mode, 1);
+
+		cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.x, 1);
+		cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.y, 1);
+		cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.z, 1);
+
+		for (i = 0; i < CONTAINER_INVENTORY_MAX; ++i) {
+			cursor += fsl_read_be_buf_u32(data + cursor, &player->state.inventory[i].id, 1);
+			cursor += fsl_read_be_buf_u32(data + cursor, &player->state.inventory[i].count, 1);
+		}
+
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.z, 1);
+		break;
+
+	default:
+		LOGERROR(FSL_FLAG_LOG_NO_VERBOSE,
+				HHC_ERR_STATE_VERSION_UNKNOWN,
+				fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Unknown", world->name));
+		goto cleanup;
+		break;
+	}
+
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+		fsl_logger_stringf("Player State Deserialized '%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin'", world->path, FSL_ID_CAP, player->state.name));
+
+	fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
+
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
+
+cleanup:
+
+	err_cache = *GAME_ERR;
+	fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
+	*GAME_ERR = err_cache;
+	return *GAME_ERR;
 }
 
 void player_update(struct player *player, f64 dt)
 {
 	fsl_physics_force *force = &player->force;
-	fsl_physics_material *material = &player->physics_material;
-	fsl_physics_material *material_fly = &player->physics_material_fly;
+	struct fsl_physics_material *material = &player->physics_material;
+	struct fsl_physics_material *material_fly = &player->physics_material_fly;
 
 	player->state.flag &= ~FLAG_PLAYER_CAN_JUMP;
 	player->acceleration_rate = PLAYER_ACCELERATION_WALK;
@@ -200,25 +439,22 @@ void player_update(struct player *player, f64 dt)
 
 void player_collision_update(struct player *player, f64 dt)
 {
+	struct fsl_collision_info collision_info = {0};
 	struct chunk *ch = NULL;
 	u16 *block = NULL;
-	f64 speed;
 	v3f64 velocity = {0};
 	v3f64 displacement = {0};
-	fsl_physics_material *block_physics_material = NULL;
-	fsl_bounding_box block_box = {0};
-	fsl_bounding_box collision_capsule = {0};
+	struct fsl_bounding_box block_box = {0};
+	struct fsl_bounding_box collision_capsule = {0};
 	i32 i = 0;
-	i32 j = 0;
 	i32 x = 0;
 	i32 y = 0;
 	i32 z = 0;
-	v3i32 MIN = {0};
-	v3i32 MAX = {0};
-	v3i32 START = {0};
-	v3i32 INCREMENT = {1, 1, 1};
+	v3i32 min = {0};
+	v3i32 max = {0};
+	v3i32 start = {0};
+	v3i32 incr = {1, 1, 1};
 	b8 resolved = TRUE;
-	u32 max_axis = 0;
 
 	velocity.x = player->state.kn.velocity.x;
 	velocity.y = player->state.kn.velocity.y;
@@ -226,136 +462,132 @@ void player_collision_update(struct player *player, f64 dt)
 	displacement.x = velocity.x * dt;
 	displacement.y = velocity.y * dt;
 	displacement.z = velocity.z * dt;
-	collision_capsule = make_collision_capsule(player->state.bbox, player->chunk.pos, displacement);
-	MIN.x = (i32)collision_capsule.pos.x;
-	MIN.y = (i32)collision_capsule.pos.y;
-	MIN.z = (i32)collision_capsule.pos.z;
-	MAX.x = (i32)(collision_capsule.pos.x + collision_capsule.size.x);
-	MAX.y = (i32)(collision_capsule.pos.y + collision_capsule.size.y);
-	MAX.z = (i32)(collision_capsule.pos.z + collision_capsule.size.z);
+	collision_capsule = make_collision_capsule(player->state.bbox,
+		player->chunk.pos, displacement);
+	min.x = (i32)collision_capsule.pos.x;
+	min.y = (i32)collision_capsule.pos.y;
+	min.z = (i32)collision_capsule.pos.z;
+	max.x = (i32)(collision_capsule.pos.x + collision_capsule.size.x);
+	max.y = (i32)(collision_capsule.pos.y + collision_capsule.size.y);
+	max.z = (i32)(collision_capsule.pos.z + collision_capsule.size.z);
 
 	if (displacement.x < 0.0) {
-		START.x = MAX.x - 1;
-		INCREMENT.x = -1;
+		start.x = max.x - 1;
+		incr.x = -1;
 	} else {
-		START.x = MIN.x;
+		start.x = min.x;
 	}
 
 	if (displacement.y < 0.0) {
-		START.y = MAX.y - 1;
-		INCREMENT.y = -1;
+		start.y = max.y - 1;
+		incr.y = -1;
 	} else {
-		START.y = MIN.y;
+		start.y = min.y;
 	}
 
 	if (displacement.z < 0.0) {
-		START.z = MAX.z - 1;
-		INCREMENT.z = -1;
+		start.z = max.z - 1;
+		incr.z = -1;
 	} else {
-		START.z = MIN.z;
+		start.z = min.z;
 	}
 
-	for (i = 0; i < 2 && resolved; ++i) {
-		resolved = FALSE;
-		for (z = START.z; z >= MIN.z && z < MAX.z; z += INCREMENT.z) {
-			for (y = START.y; y >= MIN.y && y < MAX.y; y += INCREMENT.y) {
-				for (x = START.x; x >= MIN.x && x < MAX.x; x += INCREMENT.x) {
-					ch = chunk_resolved_get(settings.chunk_tab_center, x, y, z);
-					if (!ch || !(ch->flag & FLAG_CHUNK_GENERATED))
-						continue;
+retry_resolve:
+	resolved = FALSE;
+	for (z = start.z; z >= min.z && z < max.z; z += incr.z) {
+		for (y = start.y; y >= min.y && y < max.y; y += incr.y) {
+			for (x = start.x; x >= min.x && x < max.x; x += incr.x) {
+				ch = chunk_resolved_get(settings.chunk_tab_center, x, y, z);
+				if (!ch || !(ch->flag & FLAG_CHUNK_GENERATED))
+					continue;
 
-					block = block_resolved_get(ch, x, y, z);
-					if (!block || !*block)
-						continue;
+				block = block_resolved_get(ch, x, y, z);
+				if (!block || !*block)
+					continue;
 
-					block_box.pos.x = (f64)(ch->pos_world.x * CHUNK_DIAMETER +
-						fsl_mod_i32(x, CHUNK_DIAMETER));
-					block_box.pos.y = (f64)(ch->pos_world.y * CHUNK_DIAMETER +
-						fsl_mod_i32(y, CHUNK_DIAMETER));
-					block_box.pos.z = (f64)(ch->pos_world.z * CHUNK_DIAMETER +
-						fsl_mod_i32(z, CHUNK_DIAMETER));
-					block_box.size.x = 1.0;
-					block_box.size.y = 1.0;
-					block_box.size.z = 1.0;
+				block_box.pos.x = (f64)(ch->pos_world.x * CHUNK_DIAMETER +
+					fsl_mod_i32(x, CHUNK_DIAMETER));
+				block_box.pos.y = (f64)(ch->pos_world.y * CHUNK_DIAMETER +
+					fsl_mod_i32(y, CHUNK_DIAMETER));
+				block_box.pos.z = (f64)(ch->pos_world.z * CHUNK_DIAMETER +
+					fsl_mod_i32(z, CHUNK_DIAMETER));
+				block_box.size.x = 1.0;
+				block_box.size.y = 1.0;
+				block_box.size.z = 1.0;
 
-					player->collision_info = fsl_swept_aabb_get(player->state.bbox,
-						block_box, displacement);
-#if 0 /* TODO: fix Swept AABB collision resolution getting stuck in blocks */
-					if (player->collision_info.hit)
-#endif /* temp disable */
-						if (fsl_is_intersect_aabb(player->state.bbox,
-						    block_box)) {
-							/* ---- resolution -- */
+				collision_info = fsl_swept_aabb_get(
+					player->state.bbox, block_box, displacement);
 
-							player->state.transform.pos.x += displacement.x * player->collision_info.entry_time +
-								player->collision_info.normal.x * FSL_COLLISION_EPSILON;
-							player->state.transform.pos.y += displacement.y * player->collision_info.entry_time +
-								player->collision_info.normal.y * FSL_COLLISION_EPSILON;
-							player->state.transform.pos.z += displacement.z * player->collision_info.entry_time +
-								player->collision_info.normal.z * FSL_COLLISION_EPSILON;
-
-							if (player->collision_info.slide) {
-								displacement.x -= player->collision_info.dot * player->collision_info.normal.x;
-								displacement.y -= player->collision_info.dot * player->collision_info.normal.y;
-								displacement.z -= player->collision_info.dot * player->collision_info.normal.z;
-
-								for (j = 0; j < ENTITY_KINEMATICS_COUNT; ++j) {
-									player->collision_info.dot =
-										fsl_dot_v3f64(player->kn_forces[j].velocity, player->collision_info.normal);
-									player->kn_forces[j].velocity.x -=
-										player->collision_info.dot * player->collision_info.normal.x;
-									player->kn_forces[j].velocity.y -=
-										player->collision_info.dot * player->collision_info.normal.y;
-									player->kn_forces[j].velocity.z -=
-										player->collision_info.dot * player->collision_info.normal.z;
-								}
-							}
-
-							player->state.transform.pos.x -= displacement.x * player->collision_info.entry_time;
-							player->state.transform.pos.y -= displacement.y * player->collision_info.entry_time;
-							player->state.transform.pos.z -= displacement.z * player->collision_info.entry_time;
-
-							player->state.kn.velocity = fsl_kinematics_velocity_get(player->kn_forces, ENTITY_KINEMATICS_COUNT);
-
-							if (player->collision_info.normal.z > 0.0) {
-								if (!(player->state.flag & FLAG_PLAYER_CINEMATIC_MOTION))
-									player->state.flag &= ~FLAG_PLAYER_FLYING;
-								player->state.flag |= FLAG_PLAYER_CAN_JUMP;
-
-								block_physics_material = &hhc_block_buf[GET_BLOCK_ID(*block)].physics_material;
-							}
-
-							player_bounding_box_update(player);
-
-							speed = player->state.kn.speed;
-							player->state.kn.speed = fsl_len_v3f64(player->state.kn.velocity);
-#if MODE_INTERNAL_DIE
-							speed -= player->state.kn.speed;
-							if (speed > PLAYER_COLLISION_DAMAGE_THRESHOLD) {
-								player->state.health -= speed;
-
-								if (player->state.health <= 0.0 && !(player->state.flag & FLAG_PLAYER_DEAD)) {
-									max_axis = fsl_max_axis_v3f64(player->collision_info.normal);
-									if (max_axis == 1 || max_axis == 2) {
-										player->death = PLAYER_DEATH_REASON_COLLISION_WALL;
-									} else if (max_axis == 3) {
-										if (player->collision_info.normal.z > 0.0)
-											player->death = PLAYER_DEATH_REASON_COLLISION_FLOOR;
-										else
-											player->death = PLAYER_DEATH_REASON_COLLISION_CEILING;
-									}
-
-									player_kill(player);
-								}
-							}
-#endif /* MODE_INTERNAL_DIE */
-
-							resolved = TRUE;
-						}
+				if (collision_info.hit) {
+					fsl_swept_aabb_resolve(&collision_info);
+					player_collision_resolve(player, &collision_info, *block);
+					resolved = TRUE;
 				}
 			}
 		}
 	}
+
+	++i;
+	if (i < 2 || resolved)
+		goto retry_resolve;
+}
+
+void player_collision_resolve(struct player *player, struct fsl_collision_info *collision_info,
+	u16 block)
+{
+	struct fsl_physics_material *block_physics_material = NULL;
+	f64 dot = 0.0;
+	f64 speed = player->state.kn.speed;
+	u32 max_axis = 0;
+	u32 i = 0;
+
+	player->state.transform.pos.x += collision_info->diff.x;
+	player->state.transform.pos.y += collision_info->diff.y;
+	player->state.transform.pos.z += collision_info->diff.z;
+
+	if (collision_info->slide) {
+		for (i = 0; i < ENTITY_KINEMATICS_COUNT; ++i) {
+			dot = fsl_dot_v3f64(player->kn_forces[i].velocity, collision_info->normal);
+			player->kn_forces[i].velocity.x -= dot * collision_info->normal.x;
+			player->kn_forces[i].velocity.y -= dot * collision_info->normal.y;
+			player->kn_forces[i].velocity.z -= dot * collision_info->normal.z;
+		}
+	}
+
+	if (collision_info->normal.z > 0.0) {
+		if (!(player->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)) {
+			player->state.flag &= ~FLAG_PLAYER_FLYING;
+			player->state.flag |= FLAG_PLAYER_CAN_JUMP;
+		}
+
+		block_physics_material = &hhc_block_buf[GET_BLOCK_ID(block)].physics_material;
+	}
+
+	player->state.kn.velocity = fsl_kinematics_velocity_get(player->kn_forces,
+		ENTITY_KINEMATICS_COUNT);
+	player->state.kn.speed = fsl_len_v3f64(player->state.kn.velocity);
+#if MODE_INTERNAL_DIE
+	speed -= player->state.kn.speed;
+	if (speed > PLAYER_COLLISION_DAMAGE_THRESHOLD) {
+		player->state.health -= speed;
+
+		if (player->state.health <= 0.0 && !(player->state.flag & FLAG_PLAYER_DEAD)) {
+			max_axis = fsl_max_axis_v3f64(collision_info->normal);
+			if (max_axis == 1 || max_axis == 2) {
+				player->death = PLAYER_DEATH_REASON_COLLISION_WALL;
+			} else if (max_axis == 3) {
+				if (collision_info->normal.z > 0.0)
+					player->death = PLAYER_DEATH_REASON_COLLISION_FLOOR;
+				else
+					player->death = PLAYER_DEATH_REASON_COLLISION_CEILING;
+			}
+
+			player_kill(player);
+		}
+	}
+#endif /* MODE_INTERNAL_DIE */
+
+	player_bounding_box_update(player);
 }
 
 void player_bounding_box_update(struct player *player)
@@ -368,13 +600,14 @@ void player_bounding_box_update(struct player *player)
 	player->state.bbox.size.z = player->size.z;
 }
 
-fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velocity)
+struct fsl_bounding_box make_collision_capsule(struct fsl_bounding_box b,
+	v3i32 ch, v3f64 velocity)
 {
 	const f64 PADDING = 1.0f;
 	v3f64 pos = {0};
 	v3f64 size = {0};
 	v3f64 delta = {0};
-	fsl_bounding_box result = {0};
+	struct fsl_bounding_box result = {0};
 
 	if (velocity.x > 0.0f) {
 		pos.x = b.pos.x - b.size.x * 0.5f - PADDING;
@@ -600,6 +833,30 @@ void player_camera_movement_update(struct player *player, v2f64 mouse_delta, b8 
 			player->camera.yaw.angle);
 }
 
+void player_hotbar_slot_set(struct player *player, u32 slot)
+{
+	player->hotbar_index = slot;
+}
+
+void player_hotbar_slot_advance(struct player *player, i32 delta)
+{
+	i32 index = player->hotbar_index + delta;
+
+	if (index >= CONTAINER_ROW_MAX)
+		index = 0;
+	else if (index < 0)
+		index = CONTAINER_ROW_MAX - 1;
+
+	player_hotbar_slot_set(player, index);
+}
+
+void player_interaction_update(struct player *player)
+{
+	if (player->interaction.consume_permit)
+		player->interaction.action = FALSE;
+	player->interaction.consume_permit = TRUE;
+}
+
 void player_target_update(struct player *player)
 {
 	v3f64 origin = {0};
@@ -629,7 +886,7 @@ b8 player_block_place(struct player *player, struct block_hit hit)
 	if (!hit.hit || !hit.block || !*hit.block)
 		goto cleanup;
 
-	slot = &player->state.inventory[player->hotbar_index];
+	slot = &player->hotbar[player->hotbar_index];
 
 	if (!slot->count)
 		goto cleanup;
@@ -642,35 +899,10 @@ b8 player_block_place(struct player *player, struct block_hit hit)
 		slot->data = NULL;
 	}
 
-	player->hotbar[player->hotbar_index] = *slot;
 	result = TRUE;
 
 cleanup:
 	return result;
-}
-
-void player_hotbar_slot_set(struct player *player, u32 slot)
-{
-	player->hotbar_index = slot;
-}
-
-void player_hotbar_slot_advance(struct player *player, i32 delta)
-{
-	i32 index = player->hotbar_index + delta;
-
-	if (index >= CONTAINER_ROW_MAX)
-		index = 0;
-	else if (index < 0)
-		index = CONTAINER_ROW_MAX - 1;
-
-	player_hotbar_slot_set(player, index);
-}
-
-void player_interaction_update(struct player *player)
-{
-	if (player->interaction.consume_permit)
-		player->interaction.action = FALSE;
-	player->interaction.consume_permit = TRUE;
 }
 
 b8 player_block_break(struct player *player, struct block_hit hit)
@@ -699,7 +931,6 @@ b8 player_block_break(struct player *player, struct block_hit hit)
 		player->interaction.health = 0.0;
 		player->interaction.block = NULL;
 	}
-	printf("health: %f\n", player->interaction.health);
 
 	player->interaction.consume_permit = FALSE;
 	player->interaction.block_last = player->interaction.block;
@@ -735,251 +966,6 @@ static void player_block_collect(struct player *player, enum block_id block_id)
 
 	player->state.inventory[i].id = block_id;
 	++player->state.inventory[i].count;
-
-	if (i < CONTAINER_ROW_MAX)
-		player->hotbar[i] = player->state.inventory[i];
-}
-
-u32 player_state_serialize(const void *world_info_struct)
-{
-	struct serialization_format_head head = {0};
-	const struct world_info *world = (const struct world_info *)world_info_struct;
-	struct player *player = world->player;
-	str path[FSL_PATH_CAP] = {0};
-	u64 file_len_pos = 0;
-	u64 hash_pos = 0;
-	u8 *data = NULL;
-	u64 cursor = 0;
-	u32 err_cache = 0;
-	u32 i = 0;
-
-	head.magic = PLAYER_STATE_MAGIC;
-	head.version = PLAYER_STATE_VERSION;
-
-	if (fsl_mem_alloc((void*)&data,
-	    sizeof(struct player_state) + sizeof(struct serialization_format_head),
-	    "player_state_serialize().data") != FSL_ERR_SUCCESS)
-		return *GAME_ERR;
-
-	snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
-		world->path, FSL_ID_CAP, player->state.name);
-
-	head.mtime = fsl_time_raw_msec_get();
-	cursor += fsl_write_be_u32(data + cursor, head.magic);
-	cursor += fsl_write_be_u32(data + cursor, head.version);
-	cursor += fsl_write_be_u64(data + cursor, head.mtime);
-	file_len_pos = cursor;
-	cursor += 8;
-	hash_pos = cursor;
-	cursor += 8;
-
-	cursor += fsl_write_be_u64(data + cursor, player->state.time_world_enter);
-	cursor += fsl_write_be_buf_u8(data + cursor, player->state.name, FSL_ID_CAP / sizeof(str));
-	cursor += fsl_write_be_u64(data + cursor, player->state.flag);
-
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.pos_delta.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.rot_delta.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.transform.scale_delta.z);
-
-	cursor += fsl_write_be_f64(data + cursor, player->state.roll.angle);
-	cursor += fsl_write_be_f64(data + cursor, player->state.pitch.angle);
-	cursor += fsl_write_be_f64(data + cursor, player->state.yaw.angle);
-
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.acceleration.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.velocity.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.speed);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.mass);
-	cursor += fsl_write_be_f64(data + cursor, player->state.kn.mass_inv);
-
-	cursor += fsl_write_be_f64(data + cursor, player->state.health);
-	cursor += fsl_write_be_f64(data + cursor, player->state.strength);
-	cursor += fsl_write_be_u32(data + cursor, player->state.camera_mode);
-
-	cursor += fsl_write_be_i64(data + cursor, player->state.spawn.x);
-	cursor += fsl_write_be_i64(data + cursor, player->state.spawn.y);
-	cursor += fsl_write_be_i64(data + cursor, player->state.spawn.z);
-
-	for (i = 0; i < CONTAINER_INVENTORY_MAX; ++i) {
-		cursor += fsl_write_be_u32(data + cursor, player->state.inventory[i].id);
-		cursor += fsl_write_be_u32(data + cursor, player->state.inventory[i].count);
-	}
-
-	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.pos.z);
-	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.x);
-	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.y);
-	cursor += fsl_write_be_f64(data + cursor, player->state.bbox.size.z);
-
-	fsl_write_be_u64(data + file_len_pos, cursor);
-	head.hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
-	fsl_write_be_u64(data + hash_pos, head.hash);
-
-	if (fsl_file_write(path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
-		goto cleanup;
-
-	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-		fsl_logger_stringf("Player State Serialized '%s'", path));
-
-	fsl_mem_free((void*)&data, cursor, "player_state_serialize().data");
-	*GAME_ERR = FSL_ERR_SUCCESS;
-	return *GAME_ERR;
-
-cleanup:
-
-	err_cache = *GAME_ERR;
-	fsl_mem_free((void*)&data, cursor, "player_state_serialize().data");
-	*GAME_ERR = err_cache;
-	return err_cache;
-}
-
-u32 player_state_deserialize(const void *world_info_struct)
-{
-	struct serialization_format_head head = {0};
-	const struct world_info *world = (const struct world_info *)world_info_struct;
-	struct player *player = world->player;
-	str path[FSL_PATH_CAP] = {0};
-	u8 *data = NULL;
-	u64 cursor = 0;
-	u64 len = 0;
-	u32 err_cache = 0;
-	u32 i = 0;
-
-	snprintf(path, FSL_PATH_CAP, "%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin",
-		world->path, FSL_ID_CAP, player->state.name);
-
-	len = fsl_file_contents_get(path, (void*)&data, FALSE);
-	if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
-		return *GAME_ERR;
-
-	cursor += fsl_read_be_buf_u32(data + cursor, &head.magic, 1);
-	cursor += fsl_read_be_buf_u32(data + cursor, &head.version, 1);
-	cursor += fsl_read_be_buf_u64(data + cursor, &head.mtime, 1);
-	cursor += fsl_read_be_buf_u64(data + cursor, &head.file_len, 1);
-	cursor += fsl_read_be_buf_u64(data + cursor, &head.hash, 1);
-
-	if (head.magic != PLAYER_STATE_MAGIC) {
-		LOGERROR(HHC_ERR_STATE_FORMAT_UNKNOWN,
-			FSL_FLAG_LOG_NO_VERBOSE,
-			fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Unknown", player->state.name));
-		goto cleanup;
-	}
-
-	if (head.version > PLAYER_STATE_VERSION) {
-		LOGERROR(HHC_ERR_STATE_VERSION_UNKNOWN,
-			FSL_FLAG_LOG_NO_VERBOSE,
-			fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Bigger than Current Supported Version", player->state.name));
-		goto cleanup;
-	}
-
-	if (head.hash != fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN)) {
-		LOGERROR(HHC_ERR_STATE_FORMAT_CORRUPT,
-			FSL_FLAG_LOG_NO_VERBOSE,
-			fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Corrupted", player->state.name));
-		goto cleanup;
-	}
-
-	switch (head.version) {
-	case PLAYER_STATE_VERSION_1:
-		cursor += fsl_read_be_buf_u64(data + cursor, &player->state.time_world_enter, 1);
-		cursor += fsl_read_be_buf_u8(data + cursor, &player->state.name, FSL_ID_CAP / sizeof(str));
-		cursor += fsl_read_be_buf_u64(data + cursor, &player->state.flag, 1);
-
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.pos_delta.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.rot_delta.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.transform.scale_delta.z, 1);
-
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.roll.angle, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.pitch.angle, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.yaw.angle, 1);
-
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.acceleration.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.velocity.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.speed, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.mass, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.kn.mass_inv, 1);
-
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.health, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.strength, 1);
-		cursor += fsl_read_be_buf_u32(data + cursor, &player->state.camera_mode, 1);
-
-		cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.x, 1);
-		cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.y, 1);
-		cursor += fsl_read_be_buf_i64(data + cursor, &player->state.spawn.z, 1);
-
-		for (i = 0; i < CONTAINER_INVENTORY_MAX; ++i) {
-			cursor += fsl_read_be_buf_u32(data + cursor, &player->state.inventory[i].id, 1);
-			cursor += fsl_read_be_buf_u32(data + cursor, &player->state.inventory[i].count, 1);
-		}
-
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.pos.z, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.x, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.y, 1);
-		cursor += fsl_read_be_buf_f64(data + cursor, &player->state.bbox.size.z, 1);
-		break;
-
-	default:
-		LOGERROR(FSL_FLAG_LOG_NO_VERBOSE,
-				HHC_ERR_STATE_VERSION_UNKNOWN,
-				fsl_logger_stringf("Failed to Deserialize Player State '%s', Format Version Unknown", world->name));
-		goto cleanup;
-		break;
-	}
-
-	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-		fsl_logger_stringf("Player State Deserialized '%s"GAME_DIR_WORLD_NAME_PLAYERS"player_%.*s.bin'", world->path, FSL_ID_CAP, player->state.name));
-
-	fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
-
-	*GAME_ERR = FSL_ERR_SUCCESS;
-	return *GAME_ERR;
-
-cleanup:
-
-	err_cache = *GAME_ERR;
-	fsl_mem_free((void*)&data, len, "player_state_deserialize().data");
-	*GAME_ERR = err_cache;
-	return *GAME_ERR;
 }
 
 void player_set_pos(struct player *player, f64 x, f64 y, f64 z)
@@ -1086,7 +1072,7 @@ void player_kill(struct player *player)
 		fsl_logger_stringf("%s %s", player->state.name, get_death_str(player)));
 }
 
-str *get_death_str(struct player *player)
+char *get_death_str(struct player *player)
 {
 	u64 index = fsl_rand_u32(fsl_time_raw_msec_get());
 	index %= DEATH_STRINGS_MAX[player->death];

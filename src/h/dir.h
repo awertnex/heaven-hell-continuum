@@ -33,8 +33,8 @@ enum dir_world {
 	DIR_WORLD_COUNT
 }; /* dir_world */
 
-extern str DIR_ROOT[DIR_ROOT_COUNT][FSL_ID_CAP];
-extern str DIR_WORLD[DIR_WORLD_COUNT][FSL_ID_CAP];
+extern char DIR_ROOT[DIR_ROOT_COUNT][FSL_ID_CAP];
+extern char DIR_WORLD[DIR_WORLD_COUNT][FSL_ID_CAP];
 
 /**
  *  @brief initialize game stuff.

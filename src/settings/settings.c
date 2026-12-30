@@ -6,7 +6,6 @@
 #include "deps/fossil/memory/memory.h"
 
 #include "../h/common.h"
-#include "../h/container.h"
 #include "../h/diagnostics.h"
 #include "../h/main.h"
 #include "../h/player.h"
@@ -22,14 +21,14 @@ struct settings settings = {0};
 
 u32 settings_init(void)
 {
-	str tokens[4][24] = {
+	char tokens[4][24] = {
 		"mouse_sensitivity",
 		"field_of_view",
 		"render_distance",
 		"target_fps",
 	};
-	str *file_contents_out = NULL;
-	str *file_contents_in = NULL;
+	char *file_contents_out = NULL;
+	char *file_contents_in = NULL;
 
 	if (fsl_mem_alloc((void*)&file_contents_out, SETTINGS_FILE_SIZE_MAX,
 			"settings_init().file_contents_out") != FSL_ERR_SUCCESS)

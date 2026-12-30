@@ -29,7 +29,7 @@
 #include "platform.h"
 
 #if FSL_PLATFORM_LINUX && !defined(_GNU_SOURCE)
-#   define _GNU_SOURCE
+#	define _GNU_SOURCE
 #endif
 
 #endif /* FSL_FEATURE_MACROS_H */

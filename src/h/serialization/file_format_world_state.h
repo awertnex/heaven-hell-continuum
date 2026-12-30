@@ -29,7 +29,7 @@ struct world_state {
 	u64 create_time; /* world creation time, in milliseconds */
 	u64 time; /* world current time, in milliseconds */
 
-	fsl_physics_material physics_material;
+	struct fsl_physics_material physics_material;
 	fsl_physics_force gravity;
 }; /* world_state */
 
@@ -39,7 +39,7 @@ struct world_state_format_v1 {
 	u64 seed;
 	u64 create_time;
 	u64 time;
-	fsl_physics_material physics_material;
+	struct fsl_physics_material physics_material;
 	fsl_physics_force gravity;
 }; /* world_state_format_v1 */
 

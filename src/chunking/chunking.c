@@ -39,7 +39,7 @@
  *
  *  @brief memory arena used to store all chunk buffers and data.
  */
-static fsl_mem_arena memory_arena_chunking_internal = {0};
+static struct fsl_mem_arena memory_arena_chunking_internal = {0};
 
 static struct chunk_buffer chunk_buf = {0};
 struct chunk_table chunk_tab = {0};
@@ -77,7 +77,7 @@ static chunk_work_func (*chunk_work_func_internal[STATUS_CHUNK_COUNT]) = {
 /**
  *  @internal
  */
-static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *data);
+static void chunking_memory_arena_callback_remap_func(struct fsl_mem_arena *x, void *data);
 
 /**
  *  @internal
@@ -289,7 +289,7 @@ static u32 quad_ao_compile_internal(struct block_neighbors_full *bn, u32 face_in
 u32 chunking_init(void)
 {
 #define HANDLE_COUNT 7
-	fsl_mem_handle *handle[HANDLE_COUNT] = {
+	struct fsl_mem_handle *handle[HANDLE_COUNT] = {
 		&chunk_draw.handle,
 		&chunk_sched.handle_p,
 		&chunk_sched.handle_bucket,
@@ -298,7 +298,7 @@ u32 chunking_init(void)
 		&chunk_tab.handle,
 		&chunk_buf.handle
 	};
-	str handle_name[HANDLE_COUNT][FSL_ID_CAP] = {
+	char handle_name[HANDLE_COUNT][FSL_ID_CAP] = {
 		"chunk_draw.handle",
 		"chunk_sched.handle_p",
 		"chunk_sched.handle_bucket",
@@ -367,7 +367,7 @@ cleanup:
 	return *GAME_ERR;
 }
 
-static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *data)
+static void chunking_memory_arena_callback_remap_func(struct fsl_mem_arena *x, void *data)
 {
 	(void)x;
 	(void)data;
@@ -1356,8 +1356,8 @@ static void chunk_import_internal(const fsl_fs_path *path, struct chunk *chunk,
 {
 	chunk_work_cost cost = 0;
 	FILE *file = NULL;
-	str file_name[FSL_ID_CAP] = {0};
-	str *str_file_name = (str*)file_name;
+	char file_name[FSL_ID_CAP] = {0};
+	char *str_file_name = (char*)file_name;
 	i64 pos[3] = {0};
 	static u16 buf[CHUNK_VOLUME] = {0};
 	u8 *data = (u8*)buf;

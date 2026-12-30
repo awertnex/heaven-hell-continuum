@@ -12,7 +12,7 @@
  *
  *  initialized once in @ref chunking_debug_init_internal().
  */
-extern fsl_mem_arena memory_arena_chunk_debug_internal;
+extern struct fsl_mem_arena memory_arena_chunk_debug_internal;
 
 /**
  *  @internal

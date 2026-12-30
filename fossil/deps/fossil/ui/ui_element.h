@@ -36,358 +36,341 @@
 #define FSL_UI_LABEL_TEXT_CAP 512
 
 #define fsl_ui_element_init(element, type) \
-    fsl_ui_element_init_func((element), (type))
+	fsl_ui_element_init_func((element), (type))
 
 #define fsl_ui_element_flags_add(element, flags) \
-    fsl_ui_element_flags_set_func((element), (flags), TRUE)
+	fsl_ui_element_flags_set_func((element), (flags), TRUE)
 
 #define fsl_ui_element_flags_remove(element, flags) \
-    fsl_ui_element_flags_set_func((element), (flags), FALSE)
+	fsl_ui_element_flags_set_func((element), (flags), FALSE)
 
 #define fsl_ui_element_texture_set(element, texture) \
-    fsl_ui_element_texture_set_func((element), (texture))
+	fsl_ui_element_texture_set_func((element), (texture))
 
 #define fsl_ui_element_uv_set(element, pos_x, pos_y, size_x, size_y) \
-    fsl_ui_element_uv_set_func((element), (pos_x), (pos_y), (size_x), (size_y))
+	fsl_ui_element_uv_set_func((element), (pos_x), (pos_y), (size_x), (size_y))
 
 #define fsl_ui_element_position_set(element, pos_x, pos_y, offset_x, offset_y, \
-        offset_scaled_x, offset_scaled_y) \
-        fsl_ui_element_position_set_func((element), (pos_x), (pos_y), \
-                (offset_x), (offset_y), (offset_scaled_x), (offset_scaled_y))
+	offset_scaled_x, offset_scaled_y) \
+		fsl_ui_element_position_set_func((element), (pos_x), (pos_y), \
+		(offset_x), (offset_y), (offset_scaled_x), (offset_scaled_y))
 
 #define fsl_ui_element_size_set(element, size_x, size_y, size_scaled_x, size_scaled_y) \
-    fsl_ui_element_size_set_func((element), (size_x), (size_y), \
-            (size_scaled_x), (size_scaled_y))
+	fsl_ui_element_size_set_func((element), (size_x), (size_y), \
+	(size_scaled_x), (size_scaled_y))
 
 #define fsl_ui_element_scale_set(element, scale_x, scale_y) \
-    fsl_ui_element_scale_set_func((element), (scale_x), (scale_y))
+	fsl_ui_element_scale_set_func((element), (scale_x), (scale_y))
 
 #define fsl_ui_element_alignment_set(element, align_x, align_y) \
-    fsl_ui_element_alignment_set_func((element), (align_x), (align_y))
+	fsl_ui_element_alignment_set_func((element), (align_x), (align_y))
 
 #define fsl_ui_element_justification_set(element, justify_x, justify_y) \
-    fsl_ui_element_justification_set_func((element), (justify_x), (justify_y))
+	fsl_ui_element_justification_set_func((element), (justify_x), (justify_y))
 
 #define fsl_ui_element_corner_size_set(element, slice_size) \
-    fsl_ui_element_corner_size_set_func((element), (slice_size))
+	fsl_ui_element_corner_size_set_func((element), (slice_size))
 
 #define fsl_ui_element_tint_hex_set(element, tint) \
-    fsl_ui_element_tint_set_func((element), \
-            (f32)(((tint) >> 0x18) & 0xff) / 0xff, \
-            (f32)(((tint) >> 0x10) & 0xff) / 0xff, \
-            (f32)(((tint) >> 0x08) & 0xff) / 0xff, \
-            (f32)(((tint) >> 0x00) & 0xff) / 0xff)
+	fsl_ui_element_tint_set_func((element), \
+	(f32)(((tint) >> 0x18) & 0xff) / 0xff, \
+	(f32)(((tint) >> 0x10) & 0xff) / 0xff, \
+	(f32)(((tint) >> 0x08) & 0xff) / 0xff, \
+	(f32)(((tint) >> 0x00) & 0xff) / 0xff)
 
 #define fsl_ui_element_tint_rgba_set(element, tint_r, tint_g, tint_b, tint_a) \
-    fsl_ui_element_tint_set_func((element), (tint_r), (tint_g), (tint_b), (tint_a))
+	fsl_ui_element_tint_set_func((element), (tint_r), (tint_g), (tint_b), (tint_a))
 
 #define fsl_ui_element_text_font_set(element, font) \
-    fsl_ui_element_text_font_set_func((element), (font))
+	fsl_ui_element_text_font_set_func((element), (font))
 
 #define fsl_ui_element_text_font_size_set(element, size, size_scaled) \
-    fsl_ui_element_text_font_size_set_func((element), (size), (size_scaled))
+	fsl_ui_element_text_font_size_set_func((element), (size), (size_scaled))
 
 #define fsl_ui_element_text_shadow_set(element, use_shadow, \
-        distance_x, distance_y, distance_scaled_x, distance_scaled_y) \
-        fsl_ui_element_text_shadow_set_func((element), (use_shadow), \
-                (distance_x), (distance_y), (distance_scaled_x), (distance_scaled_y))
+	distance_x, distance_y, distance_scaled_x, distance_scaled_y) \
+		fsl_ui_element_text_shadow_set_func((element), (use_shadow), \
+		(distance_x), (distance_y), (distance_scaled_x), (distance_scaled_y))
 
 #define fsl_ui_element_text_shadow_tint_hex_set(element, tint) \
-    fsl_ui_element_text_shadow_tint_set_func((element), \
-            (f32)(((tint) >> 0x18) & 0xff) / 0xff, \
-            (f32)(((tint) >> 0x10) & 0xff) / 0xff, \
-            (f32)(((tint) >> 0x08) & 0xff) / 0xff, \
-            (f32)(((tint) >> 0x00) & 0xff) / 0xff)
+	fsl_ui_element_text_shadow_tint_set_func((element), \
+	(f32)(((tint) >> 0x18) & 0xff) / 0xff, \
+	(f32)(((tint) >> 0x10) & 0xff) / 0xff, \
+	(f32)(((tint) >> 0x08) & 0xff) / 0xff, \
+	(f32)(((tint) >> 0x00) & 0xff) / 0xff)
 
 #define fsl_ui_element_text_shadow_tint_rgba_set(element, tint_r, tint_g, tint_b, tint_a) \
-    fsl_ui_element_text_shadow_tint_set_func((element), (tint_r), (tint_g), (tint_b), (tint_a))
+	fsl_ui_element_text_shadow_tint_set_func((element), (tint_r), (tint_g), (tint_b), (tint_a))
 
 #define fsl_ui_element_text_string_set(element, string, len) \
-    fsl_ui_element_text_string_set_func((element), (string), (len))
+	fsl_ui_element_text_string_set_func((element), (string), (len))
 
 #define fsl_ui_element_graph_init(element, buf_len, refresh_rate) \
-    fsl_ui_element_graph_init_func((element), (buf_len), (refresh_rate))
+	fsl_ui_element_graph_init_func((element), (buf_len), (refresh_rate))
 
 #define fsl_ui_element_graph_refresh_rate_set(element, refresh_rate) \
-    fsl_ui_element_graph_refresh_rate_set_func((element), (refresh_rate))
+	fsl_ui_element_graph_refresh_rate_set_func((element), (refresh_rate))
 
 #define fsl_ui_element_graph_range_set(element, min, max) \
-    fsl_ui_element_graph_range_set_func((element), (min), (max))
+	fsl_ui_element_graph_range_set_func((element), (min), (max))
 
 #define fsl_ui_element_graph_thickness_set(element, thickness) \
-    fsl_ui_element_graph_thickness_set_func((element), (thickness))
+	fsl_ui_element_graph_thickness_set_func((element), (thickness))
 
 #define fsl_ui_element_graph_push(element, value) \
-    fsl_ui_element_graph_push_func((element), (value))
+	fsl_ui_element_graph_push_func((element), (value))
 
 #define fsl_ui_element_graph_reset(element) \
-    fsl_ui_element_graph_reset_func((element))
+	fsl_ui_element_graph_reset_func((element))
 
 #define fsl_ui_element_event_callback_set(element, event_type, func, data) \
-    fsl_ui_element_event_callback_set_func((element), (event_type), func, (void*)(data))
+	fsl_ui_element_event_callback_set_func((element), (event_type), func, (void *)(data))
 
 #define fsl_ui_element_bake_notify_callback_set(element, func, data, override) \
-    fsl_ui_element_bake_notify_callback_set_func((element), func, (void*)(data), (override))
+	fsl_ui_element_bake_notify_callback_set_func((element), func, (void *)(data), (override))
 
 #define fsl_ui_element_pre_bake_callback_set(element, func, data) \
-    fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), FALSE)
+	fsl_ui_element_bake_callback_set_func((element), func, (void *)(data), FALSE)
 
 #define fsl_ui_element_post_bake_callback_set(element, func, data) \
-    fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), TRUE)
+	fsl_ui_element_bake_callback_set_func((element), func, (void *)(data), TRUE)
 
 #define fsl_ui_element_draw_callback_set(element, func, data) \
-    fsl_ui_element_draw_callback_set_func((element), func, (void*)(data))
+	fsl_ui_element_draw_callback_set_func((element), func, (void *)(data))
 
 #define fsl_ui_element_attach(parent, child) \
-    fsl_ui_element_attach_func((parent), (child))
+	fsl_ui_element_attach_func((parent), (child))
 
 #define fsl_ui_element_detach(child) \
-    fsl_ui_element_detach_func((child))
+	fsl_ui_element_detach_func((child))
 
 #define fsl_ui_element_bake(element) \
-    fsl_ui_element_bake_func((element))
+	fsl_ui_element_bake_func((element))
 
 #define fsl_ui_element_draw(element) \
-    fsl_ui_element_draw_func((element))
-
-typedef struct fsl_ui_element_head              fsl_ui_element_head;
-typedef struct fsl_ui_element_container         fsl_ui_element_container;
-typedef struct fsl_ui_element_rectangle         fsl_ui_element_rectangle;
-typedef struct fsl_ui_element_sprite            fsl_ui_element_sprite;
-typedef struct fsl_ui_element_panel             fsl_ui_element_panel;
-typedef struct fsl_ui_element_button            fsl_ui_element_button;
-typedef struct fsl_ui_element_label             fsl_ui_element_label;
-typedef struct fsl_ui_element_graph             fsl_ui_element_graph;
-typedef struct fsl_ui_element_custom            fsl_ui_element_custom;
+	fsl_ui_element_draw_func((element))
 
 typedef u32 fsl_ui_element_flags;
 enum fsl_ui_element_flag
 {
-    /**
-     *  @brief disable UI element drawing, its event listening and its
-     *  conditional baking, you can still change parameters and bake explicitly.
-     */
-    FSL_FLAG_UI_INACTIVE =          1 << 0,
+	/**
+	 *  @brief disable UI element drawing, its event listening and its
+	 *  conditional baking, you can still set parameters and bake explicitly.
+	 */
+	FSL_FLAG_UI_INACTIVE =		1 << 0,
 
-    /**
-     *  @brief expands UI element to fill its parent's area and ignores X
-     *  alignment and justification.
-     */
-    FSL_FLAG_UI_EXPAND_X =          1 << 1,
+	/**
+	 *  @brief expand UI element to fill its parent's area and ignore X
+	 *  alignment and justification.
+	 */
+	FSL_FLAG_UI_EXPAND_X =		1 << 1,
 
-    /**
-     *  @brief expands UI element to fill its parent's area and ignores Y
-     *  alignment and justification.
-     */
-    FSL_FLAG_UI_EXPAND_Y =          1 << 2,
+	/**
+	 *  @brief expand UI element to fill its parent's area and ignore Y
+	 *  alignment and justification.
+	 */
+	FSL_FLAG_UI_EXPAND_Y =		1 << 2,
 
-    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 3,
-    FSL_FLAG_UI_GRAPH_CLIP =        1 << 4
+	/**
+	 *  @brief normalize graph's recorded data's range to graph's
+	 *  dimensions.
+	 *
+	 *  @remark doesn't zoom further than specified min/max range.
+	 */
+	FSL_FLAG_UI_GRAPH_NORMALIZE =	1 << 3,
+
+	FSL_FLAG_UI_GRAPH_CLIP =	1 << 5
 }; /* fsl_ui_element_flag */
 
 /**
  *  @brief UI element types.
  *
  *  requirements for adding element types:
- *      - element type enum entry.
- *      - element struct definition.
- *      - element struct typedef.
- *      - ui.c: add bake function entry in bake callback table.
- *      - ui.c: add draw function entry in draw callback table.
- *      - ui_element.c: write struct size in internal array.
- *      - ui_element.c: write debug name in internal array.
- *      - ui_element.c: add capabilities in internal array.
- *      - ui_element.c: add special handling to setter functions that need it.
+ *	- element type enum entry.
+ *	- element struct definition.
+ *	- element struct typedef.
+ *	- ui.c: add bake function entry in bake callback table.
+ *	- ui.c: add draw function entry in draw callback table.
+ *	- ui_element.c: write struct size in internal array.
+ *	- ui_element.c: write debug name in internal array.
+ *	- ui_element.c: add capabilities in internal array.
+ *	- ui_element.c: add special handling to setter functions that need it.
  */
-typedef enum fsl_ui_element_type
-{
-    FSL_UI_ELEMENT_TYPE_NONE,
-    FSL_UI_ELEMENT_TYPE_CONTAINER,
-    FSL_UI_ELEMENT_TYPE_RECTANGLE,
-    FSL_UI_ELEMENT_TYPE_SPRITE,
-    FSL_UI_ELEMENT_TYPE_PANEL,
-    FSL_UI_ELEMENT_TYPE_BUTTON,
-    FSL_UI_ELEMENT_TYPE_LABEL,
-    FSL_UI_ELEMENT_TYPE_GRAPH,
-    FSL_UI_ELEMENT_TYPE_CUSTOM, /* custom drawables (e.g., debug visuals) */
-    FSL_UI_ELEMENT_TYPE_COUNT
-} fsl_ui_element_type;
+enum fsl_ui_element_type {
+	FSL_UI_ELEMENT_TYPE_NONE,
+	FSL_UI_ELEMENT_TYPE_CONTAINER,
+	FSL_UI_ELEMENT_TYPE_RECTANGLE,
+	FSL_UI_ELEMENT_TYPE_SPRITE,
+	FSL_UI_ELEMENT_TYPE_PANEL,
+	FSL_UI_ELEMENT_TYPE_BUTTON,
+	FSL_UI_ELEMENT_TYPE_LABEL,
+	FSL_UI_ELEMENT_TYPE_GRAPH,
+	FSL_UI_ELEMENT_TYPE_CUSTOM, /* custom drawables (e.g., debug visuals) */
+	FSL_UI_ELEMENT_TYPE_COUNT
+}; /* fsl_ui_element_type */
 
 /**
  *  @brief UI element header, identifying information.
  */
-struct fsl_ui_element_head
-{
-    u64 id; /* unique ID (incremental ID by init order) */
-    u64 gid; /* group ID (incremental ID by element type) */
-    fsl_ui_element_type type;
-    fsl_ui_element_flags flag; /* enum @ref fsl_ui_element_flag */
+struct fsl_ui_element_head {
+	u64 id; /* unique ID (incremental ID by init order) */
+	u64 gid; /* group ID (incremental ID by element type) */
+	enum fsl_ui_element_type type;
+	fsl_ui_element_flags flag; /* enum @ref fsl_ui_element_flag */
 
-    /**
-     *  @brief generational indices.
-     */
-    struct /* gen */
-    {
-        /**
-         *  @brief incremented when one of an element's transform parameters
-         *  change via a setter function.
-         */
-        u16 transform;
+	/**
+	 *  @brief generational indices.
+	 */
+	struct /* gen */ {
+		/**
+		 *  @brief incremented when one of an element's transform parameters
+		 *  change via a setter function.
+		 */
+		u16 transform;
 
-        /**
-         *  @brief used to match an element's `gen.transform` when baking and
-         *  before drawing.
-         */
-        u16 transform_delta;
+		/**
+		 *  @brief used to match an element's `gen.transform` when baking and
+		 *  before drawing.
+		 */
+		u16 transform_delta;
 
-        /**
-         *  @brief used to match an element's parent's `gen.attach`.
-         */
-        u16 self;
+		/**
+		 *  @brief used to match an element's parent's `gen.attach`.
+		 */
+		u16 self;
 
-        /**
-         *  @brief matched by an element's children's `gen.self` if any are
-         *  attached.
-         */
-        u16 attach;
+		/**
+		 *  @brief matched by an element's children's `gen.self` if any are
+		 *  attached.
+		 */
+		u16 attach;
 
-    } gen;
+	} gen;
 
 }; /* fsl_ui_element_head */
 
 /**
  *  @brief base UI element.
  */
-struct fsl_ui_element
-{
-    fsl_ui_element_head head; /* element identifier */
+struct fsl_ui_element {
+	struct fsl_ui_element_head head; /* element identifier */
 
-    /**
-     *  @brief element capabilities. (e.g., expand-X, expand-Y)
-     *
-     *  @remark assigned internally.
-     */
-    u32 capabilities;
+	/**
+	 *  @brief element capabilities. (e.g., expand-X, expand-Y)
+	 *
+	 *  @remark assigned internally.
+	 */
+	u32 capabilities;
 
-    fsl_ui_transform transform;
+	struct fsl_ui_transform transform;
 
-    fsl_ui_element *parent;
-    fsl_array children;
+	struct fsl_ui_element *parent;
+	struct fsl_array children;
 
-    fsl_ui_event event;
-    fsl_ui_event_callback event_func[FSL_UI_EVENT_TYPE_COUNT];
-    fsl_ui_bake_notify_callback bake_notify_func;
-    fsl_ui_bake_callback pre_bake_func; /* function invoked before default baking */
-    fsl_ui_bake_callback post_bake_func; /* function invoked after default baking */
+	struct fsl_ui_event event;
+	struct fsl_ui_event_callback event_func[FSL_UI_EVENT_TYPE_COUNT];
+	struct fsl_ui_bake_notify_callback bake_notify_func;
+	struct fsl_ui_bake_callback pre_bake_func; /* function invoked before default baking */
+	struct fsl_ui_bake_callback post_bake_func; /* function invoked after default baking */
 
-    fsl_mem_handle body; /* element body, if allocated */
-}; /* fsl_ui_element */
+	struct fsl_mem_handle body; /* element body, if allocated */
+}; /* struct fsl_ui_element */
 
-struct fsl_ui_element_container
-{
-    fsl_ui_quad_1_slice quad;
+struct fsl_ui_element_container {
+	struct fsl_ui_quad_1_slice quad;
 }; /* fsl_ui_element_container */
 
-struct fsl_ui_element_rectangle
-{
-    fsl_ui_quad_1_slice quad;
-    v4f32 tint;
+struct fsl_ui_element_rectangle {
+	struct fsl_ui_quad_1_slice quad;
+	v4f32 tint;
 }; /* fsl_ui_element_rectangle */
 
-struct fsl_ui_element_sprite
-{
-    fsl_ui_quad_1_slice quad;
-    fsl_texture *texture;
-    v4f32 tint;
+struct fsl_ui_element_sprite {
+	struct fsl_ui_quad_1_slice quad;
+	struct fsl_texture *texture;
+	v4f32 tint;
 }; /* fsl_ui_element_sprite */
 
-struct fsl_ui_element_panel
-{
-    fsl_ui_quad_9_slice quad;
-    fsl_texture *texture;
-    v4f32 tint;
+struct fsl_ui_element_panel {
+	struct fsl_ui_quad_9_slice quad;
+	struct fsl_texture *texture;
+	v4f32 tint;
 }; /* fsl_ui_element_panel */
 
-struct fsl_ui_element_button
-{
-    fsl_ui_quad_9_slice quad;
-    fsl_texture *texture;
-    v4f32 tint;
+struct fsl_ui_element_button {
+	struct fsl_ui_quad_9_slice quad;
+	struct fsl_texture *texture;
+	v4f32 tint;
 }; /* fsl_ui_element_button */
 
-struct fsl_ui_element_label
-{
-    fsl_ui_quad_1_slice quad;
-    v4f32 tint;
+struct fsl_ui_element_label {
+	struct fsl_ui_quad_1_slice quad;
+	v4f32 tint;
 
-    fsl_glyph_baked glyph[FSL_GLYPH_MAX];
-    fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
-    str text[FSL_UI_LABEL_TEXT_CAP];
-    fsl_font *font;
-    i32 font_size; /* size on screen, in pixels */
+	struct fsl_glyph_baked glyph[FSL_GLYPH_MAX];
+	struct fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
+	char text[FSL_UI_LABEL_TEXT_CAP];
+	struct fsl_font *font;
+	i32 font_size; /* size on screen, in pixels */
 
-    /**
-     *  @brief size on screen, in pixels. (scales with a `transform.scale`)
-     */
-    i32 font_size_scaled;
+	/**
+	 *  @brief size on screen, in pixels. (scales with a `transform.scale`)
+	 */
+	i32 font_size_scaled;
 
-    v2f32 font_size_baked; /* baked size on screen, in pixels */
-    v2i32 label_size; /* size of entire label on screen, in pixels */
-    GLuint vao;
-    GLuint vbo;
-    b8 vao_initialized;
+	v2f32 font_size_baked; /* baked size on screen, in pixels */
+	v2i32 label_size; /* size of entire label on screen, in pixels */
+	GLuint vao;
+	GLuint vbo;
+	b8 vao_initialized;
 
-    struct /* shadow */
-    {
-        b8 use;
-        v2i32 distance; /* distance from text, in pixels */
+	struct /* shadow */ {
+		b8 use;
+		v2i32 distance; /* distance from text, in pixels */
 
-        /**
-         *  @brief distance from text, in pixels. (scales with a `transform.scale`)
-         */
-        v2i32 distance_scaled;
+		/**
+		 *  @brief distance from text, in pixels. (scales with a `transform.scale`)
+		 */
+		v2i32 distance_scaled;
 
-        v2f32 distance_baked; /* baked distance from text, in normalized coordinates */
-        v4f32 tint;
-    } shadow;
+		v2f32 distance_baked; /* baked distance from text, in normalized coordinates */
+		v4f32 tint;
+	} shadow;
 
 }; /* fsl_ui_element_label */
 
-struct fsl_ui_element_graph
-{
-    fsl_ui_quad_1_slice quad;
-    v4f32 tint;
-    f32 thickness;
+struct fsl_ui_element_graph {
+	struct fsl_ui_quad_1_slice quad;
+	v4f32 tint;
+	f32 thickness;
 
-    /**
-     *  @remark size allocated internally is double `len` so it's easier to
-     *  upload a contiguous block to the GPU.
-     */
-    struct /* buf */
-    {
-        fsl_mem_handle data; /* allocated internally */
-        fsl_mem_handle data_baked; /* allocated internally */
-        fsl_len len;
-        u64 window; /* how many members are pushed, capped by `len` */
-        u64 cursor; /* current read position */
-    } buf;
+	/**
+	 *  @remark size allocated internally is double `len` so it's easier to
+	 *  upload a contiguous block to the GPU.
+	 */
+	struct /* buf */ {
+		struct fsl_mem_handle data; /* allocated internally */
+		struct fsl_mem_handle data_baked; /* allocated internally */
+		fsl_len len;
+		u64 window; /* how many members are pushed, capped by `len` */
+		u64 cursor; /* current read position */
+	} buf;
 
-    u64 refresh_interval; /* in nanoseconds */
-    u64 refresh_last;
-    f32 min; /* lowest value recorded in current graph window */
-    f32 max; /* highest value recorded in current graph window */
-    f32 min_preferred; /* lowest value set by user for graph window */
-    f32 max_preferred; /* highest value set by user for graph window */
+	u64 refresh_interval; /* in nanoseconds */
+	u64 refresh_last;
+	f32 min; /* lowest value recorded in current graph window */
+	f32 max; /* highest value recorded in current graph window */
+	f32 min_preferred; /* lowest value set by user for graph window */
+	f32 max_preferred; /* highest value set by user for graph window */
 
-    GLuint vao;
-    GLuint vbo;
-    b8 vao_initialized;
+	GLuint vao;
+	GLuint vbo;
+	b8 vao_initialized;
 }; /* fsl_ui_element_graph */
 
-struct fsl_ui_element_custom
-{
-    fsl_ui_quad_1_slice quad;
-    fsl_ui_draw_callback draw_func;
+struct fsl_ui_element_custom {
+	struct fsl_ui_quad_1_slice quad;
+	struct fsl_ui_draw_callback draw_func;
 }; /* fsl_ui_element_custom */
 
 /* ---- section: signatures ------------------------------------------------- */
@@ -399,7 +382,8 @@ struct fsl_ui_element_custom
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type);
+FSLAPI u32 fsl_ui_element_init_func(struct fsl_ui_element *element,
+	enum fsl_ui_element_type type);
 
 /**
  *  @brief set element's flags specific to how it should appear in a UI layout.
@@ -411,8 +395,8 @@ FSLAPI u32 fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_flags_set_func(fsl_ui_element *element,
-        fsl_ui_element_flags flags, b8 add);
+FSLAPI u32 fsl_ui_element_flags_set_func(struct fsl_ui_element *element,
+	fsl_ui_element_flags flags, b8 add);
 
 /**
  *  @brief set texture for `element`.
@@ -421,7 +405,8 @@ FSLAPI u32 fsl_ui_element_flags_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *texture);
+FSLAPI u32 fsl_ui_element_texture_set_func(struct fsl_ui_element *element,
+	struct fsl_texture *texture);
 
 /**
  *  @brief set UV coordinates of `element` in its texture.
@@ -435,8 +420,8 @@ FSLAPI u32 fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture 
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_uv_set_func(fsl_ui_element *element,
-        i32 pos_x, i32 pos_y, i32 size_x, i32 size_y);
+FSLAPI u32 fsl_ui_element_uv_set_func(struct fsl_ui_element *element,
+	i32 pos_x, i32 pos_y, i32 size_x, i32 size_y);
 
 /**
  *  @brief set position of `element` on screen.
@@ -456,9 +441,9 @@ FSLAPI u32 fsl_ui_element_uv_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_position_set_func(fsl_ui_element *element,
-        i32 pos_x, i32 pos_y, i32 offset_x, i32 offset_y,
-        i32 offset_scaled_x, i32 offset_scaled_y);
+FSLAPI u32 fsl_ui_element_position_set_func(struct fsl_ui_element *element,
+	i32 pos_x, i32 pos_y, i32 offset_x, i32 offset_y,
+	i32 offset_scaled_x, i32 offset_scaled_y);
 
 /**
  *  @brief set size of `element` on screen.
@@ -476,8 +461,8 @@ FSLAPI u32 fsl_ui_element_position_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_size_set_func(fsl_ui_element *element,
-        i32 size_x, i32 size_y, i32 size_scaled_x, i32 size_scaled_y);
+FSLAPI u32 fsl_ui_element_size_set_func(struct fsl_ui_element *element,
+	i32 size_x, i32 size_y, i32 size_scaled_x, i32 size_scaled_y);
 
 /**
  *  @brief set scaling of `element` for its 'scaled' parameters.
@@ -489,8 +474,8 @@ FSLAPI u32 fsl_ui_element_size_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_scale_set_func(fsl_ui_element *element,
-        f32 scale_x, f32 scale_y);
+FSLAPI u32 fsl_ui_element_scale_set_func(struct fsl_ui_element *element,
+	f32 scale_x, f32 scale_y);
 
 /**
  *  @brief set alignment of `element`.
@@ -512,8 +497,8 @@ FSLAPI u32 fsl_ui_element_scale_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_alignment_set_func(fsl_ui_element *element,
-        f32 align_x, f32 align_y);
+FSLAPI u32 fsl_ui_element_alignment_set_func(struct fsl_ui_element *element,
+	f32 align_x, f32 align_y);
 
 /**
  *  @brief set justification of `element` within its parent.
@@ -533,8 +518,8 @@ FSLAPI u32 fsl_ui_element_alignment_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_justification_set_func(fsl_ui_element *element,
-        f32 justify_x, f32 justify_y);
+FSLAPI u32 fsl_ui_element_justification_set_func(struct fsl_ui_element *element,
+	f32 justify_x, f32 justify_y);
 
 /**
  *  @brief set 9-slice corner slice diameter for `element`.
@@ -546,7 +531,7 @@ FSLAPI u32 fsl_ui_element_justification_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size);
+FSLAPI u32 fsl_ui_element_corner_size_set_func(struct fsl_ui_element *element, i32 slice_size);
 
 /**
  *  @brief set tint/color for `element`, in RGBA format.
@@ -557,8 +542,8 @@ FSLAPI u32 fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slic
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_tint_set_func(fsl_ui_element *element,
-        f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
+FSLAPI u32 fsl_ui_element_tint_set_func(struct fsl_ui_element *element,
+	f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
 
 /**
  *  @brief set font to use while drawing a text-based element.
@@ -567,7 +552,8 @@ FSLAPI u32 fsl_ui_element_tint_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font);
+FSLAPI u32 fsl_ui_element_text_font_set_func(struct fsl_ui_element *element,
+	struct fsl_font *font);
 
 /**
  *  @brief set font size for a text-based element.
@@ -576,8 +562,8 @@ FSLAPI u32 fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
-        i32 size_scaled);
+FSLAPI u32 fsl_ui_element_text_font_size_set_func(struct fsl_ui_element *element,
+	i32 size, i32 size_scaled);
 
 /**
  *  @brief enable/disable text-based element drop shadows and set shadow
@@ -587,8 +573,8 @@ FSLAPI u32 fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 s
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
-        i32 distance_x, i32 distance_y, i32 distance_scaled_x, i32 distance_scaled_y);
+FSLAPI u32 fsl_ui_element_text_shadow_set_func(struct fsl_ui_element *element, b8 use_shadow,
+	i32 distance_x, i32 distance_y, i32 distance_scaled_x, i32 distance_scaled_y);
 
 /**
  *  @brief set drop shadow color for a text-based element.
@@ -597,8 +583,8 @@ FSLAPI u32 fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_s
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
-        f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
+FSLAPI u32 fsl_ui_element_text_shadow_tint_set_func(struct fsl_ui_element *element,
+	f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
 
 /**
  *  @brief set text for a text-based element.
@@ -613,8 +599,8 @@ FSLAPI u32 fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_text_string_set_func(fsl_ui_element* element,
-        const str *string, i32 *len);
+FSLAPI u32 fsl_ui_element_text_string_set_func(struct fsl_ui_element *element,
+	const char *string, i32 *len);
 
 /**
  *  @brief initialize a 32-bit float graph buffer for a graph-based element.
@@ -627,8 +613,8 @@ FSLAPI u32 fsl_ui_element_text_string_set_func(fsl_ui_element* element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_graph_init_func(fsl_ui_element *element,
-        fsl_len buf_len, f64 refresh_rate);
+FSLAPI u32 fsl_ui_element_graph_init_func(struct fsl_ui_element *element,
+	fsl_len buf_len, f64 refresh_rate);
 
 /**
  *  @brief set bake rate for a graph-based element.
@@ -639,8 +625,8 @@ FSLAPI u32 fsl_ui_element_graph_init_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
-        f64 refresh_rate);
+FSLAPI u32 fsl_ui_element_graph_refresh_rate_set_func(struct fsl_ui_element *element,
+	f64 refresh_rate);
 
 /**
  *  @brief set preferred vertical range of values to map onto graph area for a
@@ -654,7 +640,8 @@ FSLAPI u32 fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_graph_range_set_func(fsl_ui_element *element, f32 min, f32 max);
+FSLAPI u32 fsl_ui_element_graph_range_set_func(struct fsl_ui_element *element,
+	f32 min, f32 max);
 
 /**
  *  @brief set line thickness for a graph-based element.
@@ -663,7 +650,7 @@ FSLAPI u32 fsl_ui_element_graph_range_set_func(fsl_ui_element *element, f32 min,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_graph_thickness_set_func(fsl_ui_element *element, f32 thickness);
+FSLAPI u32 fsl_ui_element_graph_thickness_set_func(struct fsl_ui_element *element, f32 thickness);
 
 /**
  *  @brief push a value onto a graph buffer for a graph-based element.
@@ -672,7 +659,7 @@ FSLAPI u32 fsl_ui_element_graph_thickness_set_func(fsl_ui_element *element, f32 
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value);
+FSLAPI u32 fsl_ui_element_graph_push_func(struct fsl_ui_element *element, f32 value);
 
 /**
  *  @brief reset a graph's window and cursor for a graph-based element.
@@ -681,7 +668,7 @@ FSLAPI u32 fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_graph_reset_func(fsl_ui_element *element);
+FSLAPI u32 fsl_ui_element_graph_reset_func(struct fsl_ui_element *element);
 
 /**
  *  @brief set an event action callback for `element`. (e.g., button press,
@@ -696,8 +683,8 @@ FSLAPI u32 fsl_ui_element_graph_reset_func(fsl_ui_element *element);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
-        fsl_ui_event_type event_type, fsl_ui_event_func func, void *data);
+FSLAPI u32 fsl_ui_element_event_callback_set_func(struct fsl_ui_element *element,
+	enum fsl_ui_event_type event_type, fsl_ui_event_func func, void *data);
 
 /**
  *  @brief set a bake-notify callback for `element`.
@@ -711,8 +698,8 @@ FSLAPI u32 fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_bake_notify_callback_set_func(fsl_ui_element *element,
-        fsl_ui_bake_notify_func func, void *data, b8 override);
+FSLAPI u32 fsl_ui_element_bake_notify_callback_set_func(struct fsl_ui_element *element,
+	fsl_ui_bake_notify_func func, void *data, b8 override);
 
 /**
  *  @brief set a bake callback for `element`.
@@ -728,8 +715,8 @@ FSLAPI u32 fsl_ui_element_bake_notify_callback_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_bake_callback_set_func(fsl_ui_element *element,
-        fsl_ui_bake_func func, void *data, b8 is_post);
+FSLAPI u32 fsl_ui_element_bake_callback_set_func(struct fsl_ui_element *element,
+	fsl_ui_bake_func func, void *data, b8 is_post);
 
 /**
  *  @brief set a draw callback for `element`.
@@ -742,8 +729,8 @@ FSLAPI u32 fsl_ui_element_bake_callback_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
-        fsl_ui_draw_func func, void *data);
+FSLAPI u32 fsl_ui_element_draw_callback_set_func(struct fsl_ui_element *element,
+	fsl_ui_draw_func func, void *data);
 
 /**
  *  @brief attach a UI element to another (e.g., button in a menu).
@@ -757,7 +744,8 @@ FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child);
+FSLAPI u32 fsl_ui_element_attach_func(struct fsl_ui_element *parent,
+	struct fsl_ui_element *child);
 
 /**
  *  @brief detach a UI element from its parent (e.g., button in a menu).
@@ -768,7 +756,7 @@ FSLAPI u32 fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *ch
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_detach_func(fsl_ui_element *child);
+FSLAPI u32 fsl_ui_element_detach_func(struct fsl_ui_element *child);
 
 /**
  *  @brief bake/refresh a UI element's parameters to prepare for rendering.
@@ -779,7 +767,7 @@ FSLAPI u32 fsl_ui_element_detach_func(fsl_ui_element *child);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_bake_func(fsl_ui_element *element);
+FSLAPI u32 fsl_ui_element_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a UI element on screen.
@@ -791,6 +779,6 @@ FSLAPI u32 fsl_ui_element_bake_func(fsl_ui_element *element);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_ui_element_draw_func(fsl_ui_element *element);
+FSLAPI u32 fsl_ui_element_draw_func(struct fsl_ui_element *element);
 
 #endif /* FSL_UI_ELEMENT_H */

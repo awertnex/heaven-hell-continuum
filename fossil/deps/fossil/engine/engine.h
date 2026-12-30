@@ -25,6 +25,7 @@
 
 #include "../common/api.h"
 #include "../common/limits.h"
+#include "../common/session.h"
 #include "../common/types.h"
 
 #include "../assets/asset_types.h"
@@ -33,52 +34,48 @@
 #define GLFW_INCLUDE_NONE
 #include "../external/glfw3.h"
 
-typedef struct fsl_render fsl_render;
-
-enum fsl_engine_string_index
-{
-    FSL_ENGINE_STR_INDEX_TITLE, /* "ENGINE_NAME: ENGINE_VERSION" */
-    FSL_ENGINE_STR_INDEX_VERSION,
-    FSL_ENGINE_STR_INDEX_COUNT
+enum fsl_engine_string_index {
+	FSL_ENGINE_STR_INDEX_TITLE, /* "ENGINE_NAME: ENGINE_VERSION" */
+	FSL_ENGINE_STR_INDEX_VERSION,
+	FSL_ENGINE_STR_INDEX_COUNT
 }; /* fsl_engine_string_index */
 
-struct fsl_render
-{
-    GLFWwindow *window;
-    char title[FSL_ID_CAP];
+struct fsl_render {
+	GLFWwindow *window;
+	char title[FSL_ID_CAP];
 
-    /**
-     *  @brief current window size, in pixels.
-     *
-     *  @remark read-only, updated internally in @ref fsl_engine_is_running().
-     */
-    v2i32 size;
+	/**
+	 *  @brief current window size, in pixels.
+	 *
+	 *  @remark read-only, updated internally in @ref fsl_engine_is_running().
+	 */
+	v2i32 size;
 
-    /**
-     *  @brief conversion from world-space to screen-space.
-     *
-     *  @remark read-only, updated internally in @ref fsl_engine_is_running().
-     */
-    v2f32 ndc_scale;
+	/**
+	 *  @brief conversion from world-space to screen-space.
+	 *
+	 *  @remark read-only, updated internally in @ref fsl_engine_is_running().
+	 */
+	v2f32 ndc_scale;
 
-    /**
-     *  @brief generational index, increments when `size` changes.
-     *
-     *  @remark also for `ndc_scale`, since they're both updated together.
-     */
-    u32 size_gen;
+	/**
+	 *  @brief generational index, increments when `size` changes.
+	 *
+	 *  @remark also for `ndc_scale`, since they're both updated together.
+	 */
+	u32 size_gen;
 
-    GLFWimage icon;
-    v2f64 mouse_pos;
-    v2f64 mouse_delta;
-    u64 time;
-    u64 time_delta;
-    f64 time_delta_f; /* delta time in floating point representation */
+	GLFWimage icon;
+	v2f64 mouse_pos;
+	v2f64 mouse_delta;
+	u64 time;
+	u64 time_delta;
+	f64 time_delta_f; /* delta time in floating point representation */
 
-    /**
-     *  @brief for reading screen pixels back to RAM (e.g., screenshots).
-     */
-    u8 *screen_buf;
+	/**
+	 *  @brief for reading screen pixels back to RAM (e.g., screenshots).
+	 */
+	u8 *screen_buf;
 
 }; /* fsl_render */
 
@@ -92,7 +89,7 @@ struct fsl_render
  *  @remark declared and initialized internally, retrieve reference using
  *  @ref fsl_render_get().
  */
-extern fsl_render render_internal;
+extern struct fsl_render render_internal;
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -134,8 +131,8 @@ extern fsl_render render_internal;
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_engine_init(int argc, char **argv, const str *title,
-        i32 size_x, i32 size_y, u64 flags);
+FSLAPI u32 fsl_engine_init(int argc, char **argv, const char *title,
+		i32 size_x, i32 size_y, u64 flags);
 
 /**
  *  @brief engine main loop check.
@@ -145,7 +142,7 @@ FSLAPI u32 fsl_engine_init(int argc, char **argv, const str *title,
  *  @return `TRUE` unless @ref glfwWindowShouldClose() returns `FALSE` or
  *  @ref fsl_request_engine_close() has been called.
  */
-FSLAPI b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_y));
+FSLAPI b8 fsl_engine_is_running(void callback_framebuffer_size(i32 size_x, i32 size_y));
 
 /**
  *  @brief update render settings (e.g., render size).
@@ -159,7 +156,7 @@ FSLAPI b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i3
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32 size_y));
+FSLAPI u32 fsl_render_settings_update(void callback_framebuffer_size(i32 size_x, i32 size_y));
 
 /**
  *  @brief send engine close request to then be processed by
@@ -182,7 +179,7 @@ FSLAPI void fsl_engine_close(void);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_engine_string_get(str *dst, enum fsl_engine_string_index type);
+FSLAPI u32 fsl_engine_string_get(char *dst, enum fsl_engine_string_index type);
 
 /**
  *  @brief initialize 'GLFW'.
@@ -206,7 +203,7 @@ FSLAPI u32 fsl_glfw_init(b8 multisample);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_window_init(const str *title, i32 size_x, i32 size_y);
+FSLAPI u32 fsl_window_init(const char *title, i32 size_x, i32 size_y);
 
 /**
  *  @brief initialize 'OpenGL' function loader 'GLAD'.
@@ -222,7 +219,7 @@ FSLAPI u32 fsl_glad_init(void);
  *
  *  get metadata like render size, current process time, delta time and screen buffer.
  */
-FSLAPI fsl_render *fsl_render_get(void);
+FSLAPI struct fsl_render *fsl_render_get(void);
 
 /**
  *  @brief send MSAA request to then be processed by
@@ -263,7 +260,7 @@ FSLAPI void fsl_request_screenshot(void);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_screenshot_request_respond(const str *dir_screenshots, const str *special_text);
+FSLAPI u32 fsl_screenshot_request_respond(const char *dir_screenshots, const char *special_text);
 
 /**
  *  @brief bind internal framebuffer for rendering.

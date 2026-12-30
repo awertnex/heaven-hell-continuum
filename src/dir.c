@@ -13,8 +13,8 @@
 
 #include <stdio.h>
 
-str DIR_ROOT[DIR_ROOT_COUNT][FSL_ID_CAP] = {0};
-str DIR_WORLD[DIR_WORLD_COUNT][FSL_ID_CAP] = {0};
+char DIR_ROOT[DIR_ROOT_COUNT][FSL_ID_CAP] = {0};
+char DIR_WORLD[DIR_WORLD_COUNT][FSL_ID_CAP] = {0};
 
 u32 game_init(void)
 {

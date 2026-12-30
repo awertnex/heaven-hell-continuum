@@ -62,7 +62,7 @@ void chunk_debug_tools_free(void);
  *
  *  @param gizmo if `NULL`, internal gizmo is drawn.
  */
-void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camera);
+void chunk_debug_chunk_gizmo_draw(struct fsl_ui_element *gizmo, const struct fsl_camera *camera);
 
 /**
  *  @brief write single entry to chunk gizmo buffer.
@@ -79,6 +79,6 @@ void chunk_debug_chunk_gizmo_bake(b8 hard);
 /**
  *  @brief draw chunk scheduler visualizer.
  */
-void chunk_debug_chunk_scheduler_visualizer_draw(const fsl_camera *camera);
+void chunk_debug_chunk_scheduler_visualizer_draw(const struct fsl_camera *camera);
 
 #endif /* HHC_CHUNKING_DEBUG_TOOLS_H */

@@ -16,21 +16,21 @@
 
 #include <stdio.h>
 
-fsl_mem_arena memory_arena_assets_internal = {0};
-static fsl_mem_handle handle_fbo_internal = {0};
-static fsl_mem_handle handle_texture_internal = {0};
-static fsl_mem_handle handle_mesh_internal = {0};
-static fsl_mem_handle handle_shader_internal = {0};
-static fsl_mem_handle handle_block_internal = {0};
-static fsl_mem_handle handle_block_textures_internal = {0};
+struct fsl_mem_arena memory_arena_assets_internal = {0};
+static struct fsl_mem_handle handle_fbo_internal = {0};
+static struct fsl_mem_handle handle_texture_internal = {0};
+static struct fsl_mem_handle handle_mesh_internal = {0};
+static struct fsl_mem_handle handle_shader_internal = {0};
+static struct fsl_mem_handle handle_block_internal = {0};
+static struct fsl_mem_handle handle_block_textures_internal = {0};
 
-fsl_fbo *hhc_fbo_buf = NULL;
-fsl_texture *hhc_texture_buf = NULL;
-fsl_mesh *hhc_mesh_buf = NULL;
-fsl_shader_program *hhc_shader_buf = NULL;
-fsl_font *hhc_font_buf[FONT_COUNT] = {0};
+struct fsl_fbo *hhc_fbo_buf = NULL;
+struct fsl_texture *hhc_texture_buf = NULL;
+struct fsl_mesh *hhc_mesh_buf = NULL;
+struct fsl_shader_program *hhc_shader_buf = NULL;
+struct fsl_font *hhc_font_buf[FONT_COUNT] = {0};
 struct block *hhc_block_buf = NULL;
-static fsl_texture *block_textures_internal = NULL;
+static struct fsl_texture *block_textures_internal = NULL;
 struct g_buffer g_buf = {0};
 
 static GLuint ssbo_texture_indices_id = 0;
@@ -41,7 +41,7 @@ static u64 ssbo_texture_handles[TEXTURE_BLOCK_COUNT] = {0};
 /**
  *  @internal
  */
-void assets_mem_arena_callback_remap_func(fsl_mem_arena *x, void *data);
+void assets_mem_arena_callback_remap_func(struct fsl_mem_arena *x, void *data);
 
 /* ---- section: implementation --------------------------------------------- */
 
@@ -73,10 +73,11 @@ u32 assets_init(void)
 		0, 1, 3, 3, 2, 0
 	};
 
-	hhc_font_buf[FONT_REG] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS];
-	hhc_font_buf[FONT_REG_BOLD] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_BOLD];
-	hhc_font_buf[FONT_MONO] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
-	hhc_font_buf[FONT_MONO_BOLD] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD];
+	hhc_font_buf[FONT_MONO] =	fsl_engine_font_get(FSL_FONT_INDEX_DEJAVU_SANS_MONO);
+	hhc_font_buf[FONT_MONO_BOLD] =	fsl_engine_font_get(FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD);
+
+	if (!hhc_font_buf[FONT_MONO] || !hhc_font_buf[FONT_MONO_BOLD])
+		goto cleanup;
 
 	if (fsl_mem_arena_init(&memory_arena_assets_internal,
 	    "assets_init().memory_arena_assets_internal") != FSL_ERR_SUCCESS)
@@ -88,19 +89,19 @@ u32 assets_init(void)
 		goto cleanup;
 
 	if (fsl_mem_arena_push(&memory_arena_assets_internal, &handle_fbo_internal,
-	    FBO_COUNT * sizeof(fsl_fbo),
+	    FBO_COUNT * sizeof(struct fsl_fbo),
 	    "assets_init().fbo") != FSL_ERR_SUCCESS ||
 	    
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_texture_internal,
-	    TEXTURE_COUNT * sizeof(fsl_texture),
+	    TEXTURE_COUNT * sizeof(struct fsl_texture),
 	    "assets_init().texture") != FSL_ERR_SUCCESS ||
 	    
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_mesh_internal,
-	    MESH_COUNT * sizeof(fsl_mesh),
+	    MESH_COUNT * sizeof(struct fsl_mesh),
 	    "assets_init().hhc_mesh_buf") != FSL_ERR_SUCCESS ||
 	    
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_shader_internal,
-	    SHADER_COUNT * sizeof(fsl_shader_program),
+	    SHADER_COUNT * sizeof(struct fsl_shader_program),
 	    "assets_init().shader") != FSL_ERR_SUCCESS ||
 	    
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_block_internal,
@@ -108,7 +109,7 @@ u32 assets_init(void)
 	    "assets_init().blocks") != FSL_ERR_SUCCESS ||
 	    
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_block_textures_internal,
-	    TEXTURE_BLOCK_COUNT * sizeof(fsl_texture),
+	    TEXTURE_BLOCK_COUNT * sizeof(struct fsl_texture),
 	    "assets_init().block_textures") != FSL_ERR_SUCCESS)
 		goto cleanup;
 
@@ -351,15 +352,15 @@ u32 g_buffer_init(struct g_buffer *buf, i32 size_x, i32 size_y)
 		GL_COLOR_ATTACHMENT2
 	};
 
-	if (!buf->asset.initialized) {
-		buf->asset.type = FSL_ASSET_FBO;
+	if (!buf->head.initialized) {
+		buf->head.type = FSL_ASSET_FBO;
 
 		glGenFramebuffers(1, &buf->fbo);
 		glGenTextures(1, &buf->color_buf_pos);
 		glGenTextures(1, &buf->color_buf_normal);
 		glGenTextures(1, &buf->color_buf_albedo_specular);
 		glGenRenderbuffers(1, &buf->rbo);
-		buf->asset.initialized = TRUE;
+		buf->head.initialized = TRUE;
 
 		glBindFramebuffer(GL_FRAMEBUFFER, buf->fbo);
 
@@ -443,8 +444,8 @@ void g_buffer_free(struct g_buffer *buf)
 	if (!buf)
 		return;
 
-	if (buf->asset.initialized) {
-		buf->asset.initialized = FALSE;
+	if (buf->head.initialized) {
+		buf->head.initialized = FALSE;
 		glDeleteTextures(1, &buf->color_buf_pos);
 		glDeleteTextures(1, &buf->color_buf_normal);
 		glDeleteTextures(1, &buf->color_buf_albedo_specular);
@@ -497,7 +498,8 @@ void ssao_kernel_samples_generate(u32 count)
 		"SSAO Kernel Samples Generated, Copy and Paste Code to SSAO Fragment Shader!");
 }
 
-u32 block_texture_init(u32 index, const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file)
+u32 block_texture_init(u32 index,
+	const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file)
 {
 	if (!name_id) {
 		LOGERROR(FSL_ERR_POINTER_NULL,
@@ -523,7 +525,7 @@ u32 block_init(enum block_id block_id, const fsl_name *name, const fsl_name_id *
 	f64 friction, f64 bounciness, f64 health, u32 stack_max)
 {
 	u32 i = 0;
-	if (fsl_asset_metadata_set(&hhc_block_buf[block_id].asset, FSL_ASSET_CUSTOM,
+	if (fsl_asset_metadata_set(&hhc_block_buf[block_id].head, FSL_ASSET_CUSTOM,
 		name, name_id, NULL, NULL) != FSL_ERR_SUCCESS)
 		return *GAME_ERR;
 
@@ -712,7 +714,15 @@ void blocks_init(void)
 		hhc_block_buf[i].stack_max = ASSET_STACK_DEFAULT;
 }
 
-void assets_mem_arena_callback_remap_func(fsl_mem_arena *x, void *data)
+/* ---- special_blocks ------------------------------------------------------ */
+
+/* ---- items --------------------------------------------------------------- */
+
+/* ---- tools --------------------------------------------------------------- */
+
+/* ---- section: callbacks -------------------------------------------------- */
+
+void assets_mem_arena_callback_remap_func(struct fsl_mem_arena *x, void *data)
 {
 	(void)x;
 	(void)data;
@@ -730,10 +740,3 @@ void assets_mem_arena_callback_remap_func(fsl_mem_arena *x, void *data)
 	hhc_block_buf = handle_block_internal.p;
 	block_textures_internal = handle_block_textures_internal.p;
 }
-
-/* ---- special_blocks ------------------------------------------------------ */
-
-/* ---- items --------------------------------------------------------------- */
-
-/* ---- tools --------------------------------------------------------------- */
-

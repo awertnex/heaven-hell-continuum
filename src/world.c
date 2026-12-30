@@ -49,7 +49,7 @@ static struct time_info world_play_time_get(u64 time_curr);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-static u32 world_init(const str *name);
+static u32 world_init(const char *name);
 
 /**
  *  @brief respond to world-load request.
@@ -107,7 +107,7 @@ static u32 world_exit_func(void);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-static u32 world_state_serialize(const str *path);
+static u32 world_state_serialize(const char *path);
 
 /**
  *  @brief deserialize world state from disk.
@@ -118,613 +118,588 @@ static u32 world_state_serialize(const str *path);
  *
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-static u32 world_state_deserialize(const str *path);
+static u32 world_state_deserialize(const char *path);
 
 /**
  *  @internal
  */
-static u32 (*world_status_func[STATUS_WORLD_COUNT])(void) =
-{
-    world_idle_func,
-    world_load_func,
-    world_generate_mandatory_chunks_func,
-    world_save_func,
-    world_enter_func,
-    world_update_func,
-    world_exit_func
+static u32 (*world_status_func[STATUS_WORLD_COUNT])(void) = {
+	world_idle_func,
+	world_load_func,
+	world_generate_mandatory_chunks_func,
+	world_save_func,
+	world_enter_func,
+	world_update_func,
+	world_exit_func
 };
 
 struct world_info world_curr = {0};
 u64 world_state_serialize_interval = WORLD_STATE_SERIALIZE_INTERVAL;
 
-struct /* world_core */
-{
-    struct /* request */
-    {
-        struct /* world_load */
-        {
-            b8 requested;
-            u64 seed;
-            str name[FSL_ID_CAP];
-            struct player *player;
-        } world_load;
+struct /* world_core */ {
+	struct /* request */ {
+		struct /* world_load */ {
+			b8 requested;
+			u64 seed;
+			char name[FSL_ID_CAP];
+			struct player *player;
+		} world_load;
 
-        b8 world_exit;
-    } request;
+		b8 world_exit;
+	} request;
 
-    /* chunks generated required for the world to load, this is an accumulator */
-    u32 chunks_mandatory;
-    struct terrain_shaper_context terrain_shaper_context;
+	/* chunks generated required for the world to load, this is an accumulator */
+	u32 chunks_mandatory;
+	struct terrain_shaper_context terrain_shaper_context;
 } world_core = {0};
 
 static struct time_info world_play_time_get(u64 time_curr)
 {
-    struct time_info info = {0};
-    static b8 pause_last = FALSE;
-    static u64 pause_start = 0;
-    static u64 pause_time = 0;
+	struct time_info info = {0};
+	static b8 pause_last = FALSE;
+	static u64 pause_start = 0;
+	static u64 pause_time = 0;
 
-    if (core.flag.paused && !pause_last)
-    {
-        pause_last = TRUE;
-        pause_start = time_curr;
-    }
+	if (core.flag.paused && !pause_last) {
+		pause_last = TRUE;
+		pause_start = time_curr;
+	}
 
-    if (!core.flag.paused && pause_last)
-    {
-        pause_last = FALSE;
-        pause_time += time_curr - pause_start;
-        pause_start = 0;
-    }
+	if (!core.flag.paused && pause_last) {
+		pause_last = FALSE;
+		pause_time += time_curr - pause_start;
+		pause_start = 0;
+	}
 
-    info.time = time_curr - pause_time;
-    if (core.flag.paused)
-        info.time -= time_curr - pause_start;
+	info.time = time_curr - pause_time;
+	if (core.flag.paused)
+		info.time -= time_curr - pause_start;
 
-    info.hours = (((u64)(info.time * FSL_MSEC2SEC) / 60) % 60) / 60;
-    info.minutes = ((u64)(info.time * FSL_MSEC2SEC) / 60) % 60;
-    info.seconds = (u64)(info.time * FSL_MSEC2SEC) % 60;
-    info.milliseconds = info.time % 1000;
-    snprintf(info.str_time, FSL_TIME_STRING_MAX,
-            "%03"PRIu64":%02"PRIu64":%02"PRIu64":%03"PRIu64"",
-            info.hours,
-            info.minutes,
-            info.seconds,
-            info.milliseconds);
+	info.hours = (((u64)(info.time * FSL_MSEC2SEC) / 60) % 60) / 60;
+	info.minutes = ((u64)(info.time * FSL_MSEC2SEC) / 60) % 60;
+	info.seconds = (u64)(info.time * FSL_MSEC2SEC) % 60;
+	info.milliseconds = info.time % 1000;
+	snprintf(info.str_time, FSL_TIME_STRING_MAX,
+		"%03"PRIu64":%02"PRIu64":%02"PRIu64":%03"PRIu64"",
+		info.hours,
+		info.minutes,
+		info.seconds,
+		info.milliseconds);
 
-    return info;
+	return info;
 }
 
-static u32 world_init(const str *name)
+static u32 world_init(const char *name)
 {
-    str string[FSL_PATH_CAP] = {0};
-    u32 i = 0;
+	char string[FSL_PATH_CAP] = {0};
+	u32 i = 0;
 
-    if (fsl_dir_is_exists(FSL_SESSION.bin_root, TRUE) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Create World '%s', Root Directory Not Found", name));
-        return *GAME_ERR;
-    }
+	if (fsl_dir_is_exists(FSL_SESSION.bin_root, TRUE) != FSL_ERR_SUCCESS) {
+		LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+			fsl_logger_stringf("Failed to Create World '%s', Root Directory Not Found", name));
+		return *GAME_ERR;
+	}
 
-    if (fsl_dir_is_exists(GAME_DIR_NAME_WORLDS, TRUE) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Create World '%s', World Directory Not Found", name));
-        return *GAME_ERR;
-    }
+	if (fsl_dir_is_exists(GAME_DIR_NAME_WORLDS, TRUE) != FSL_ERR_SUCCESS) {
+		LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+			fsl_logger_stringf("Failed to Create World '%s', World Directory Not Found", name));
+		return *GAME_ERR;
+	}
 
-    snprintf(string, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s", name);
-    fsl_slash_check(string);
-    fsl_slash_posix(string);
+	snprintf(string, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s", name);
+	fsl_slash_check(string);
+	fsl_slash_posix(string);
 
-    if (fsl_dir_is_exists(string, FALSE) == FSL_ERR_SUCCESS)
-    {
-        snprintf(world_curr.path, FSL_PATH_CAP, "%s", string);
-        *GAME_ERR = HHC_ERR_WORLD_EXISTS;
-        return *GAME_ERR;
-    }
+	if (fsl_dir_is_exists(string, FALSE) == FSL_ERR_SUCCESS) {
+		snprintf(world_curr.path, FSL_PATH_CAP, "%s", string);
+		*GAME_ERR = HHC_ERR_WORLD_EXISTS;
+		return *GAME_ERR;
+	}
 
-    fsl_dir_make(string);
-    snprintf(world_curr.path, FSL_PATH_CAP, "%s", string);
+	fsl_dir_make(string);
+	snprintf(world_curr.path, FSL_PATH_CAP, "%s", string);
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Creating World Directories '%s'..", world_curr.path));
+	LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+		fsl_logger_stringf("Creating World Directories '%s'..", world_curr.path));
 
-    for (i = 0; i < DIR_WORLD_COUNT; ++i)
-    {
-        snprintf(string, FSL_PATH_CAP, "%s%s", world_curr.path, DIR_WORLD[i]);
-        fsl_dir_make(string);
-        if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != FSL_ERR_DIR_EXISTS)
-            return *GAME_ERR;
-    }
+	for (i = 0; i < DIR_WORLD_COUNT; ++i) {
+		snprintf(string, FSL_PATH_CAP, "%s%s", world_curr.path, DIR_WORLD[i]);
+		fsl_dir_make(string);
+		if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != FSL_ERR_DIR_EXISTS)
+			return *GAME_ERR;
+	}
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("World Created '%s'", name));
+	LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+		fsl_logger_stringf("World Created '%s'", name));
 
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
 }
 
-void request_world_load(const str *name, u64 seed, struct player *player)
+void request_world_load(const char *name, u64 seed, struct player *player)
 {
-    if (core.flag.world_loaded)
-        return;
+	if (core.flag.world_loaded)
+		return;
 
-    if (!name)
-    {
-        LOGERROR(FSL_ERR_POINTER_NULL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                "Failed to Request World Load, No Name Provided");
-        return;
-    }
+	if (!name) {
+		LOGERROR(FSL_ERR_POINTER_NULL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			"Failed to Request World Load, No Name Provided");
+		return;
+	}
 
-    if (!player)
-    {
-        LOGERROR(FSL_ERR_POINTER_NULL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                "Failed to Request World Load, No Player Provided");
-        return;
-    }
+	if (!player) {
+		LOGERROR(FSL_ERR_POINTER_NULL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			"Failed to Request World Load, No Player Provided");
+		return;
+	}
 
-    world_core.request.world_load.requested = TRUE;
-    world_core.request.world_load.seed = seed;
-    world_core.request.world_load.player = player;
-    snprintf(world_core.request.world_load.name, FSL_ID_CAP, "%s", name);
+	world_core.request.world_load.requested = TRUE;
+	world_core.request.world_load.seed = seed;
+	world_core.request.world_load.player = player;
+	snprintf(world_core.request.world_load.name, FSL_ID_CAP, "%s", name);
 }
 
 void request_world_exit(void)
 {
-    world_core.request.world_exit = TRUE;
+	world_core.request.world_exit = TRUE;
 }
 
 void world_notify_chunk_dump(void)
 {
-    world_core.chunks_mandatory = 0;
+	world_core.chunks_mandatory = 0;
 }
 
 static u32 world_load_request_respond(void)
 {
-    str str_temp[FSL_PATH_CAP] = {0};
-    struct world_info *world = &world_curr;
-    u64 seed = world_core.request.world_load.seed;
-    str name[FSL_ID_CAP] = {0};
+	char str_temp[FSL_PATH_CAP] = {0};
+	struct world_info *world = &world_curr;
+	u64 seed = world_core.request.world_load.seed;
+	char name[FSL_ID_CAP] = {0};
 
-    snprintf(name, FSL_ID_CAP, "%s", world_core.request.world_load.name);
-    world_curr.player = world_core.request.world_load.player;
+	snprintf(name, FSL_ID_CAP, "%s", world_core.request.world_load.name);
+	world_curr.player = world_core.request.world_load.player;
 
-    world_core.request.world_load.requested = FALSE;
-    world_core.request.world_load.seed = 0;
-    memset(world_core.request.world_load.name, 0, FSL_ID_CAP);
-    world_core.request.world_load.player = NULL;
+	world_core.request.world_load.requested = FALSE;
+	world_core.request.world_load.seed = 0;
+	memset(world_core.request.world_load.name, 0, FSL_ID_CAP);
+	world_core.request.world_load.player = NULL;
 
-    world_init(name);
-    if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != HHC_ERR_WORLD_EXISTS)
-        goto cleanup;
+	world_init(name);
+	if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != HHC_ERR_WORLD_EXISTS)
+		goto cleanup;
 
-    if (fsl_dir_is_exists(FSL_SESSION.bin_root, TRUE) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Load World '%s', Root Directory Not Found", name));
-        goto cleanup;
-    }
+	if (fsl_dir_is_exists(FSL_SESSION.bin_root, TRUE) != FSL_ERR_SUCCESS) {
+		LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Load World '%s', Root Directory Not Found", name));
+		goto cleanup;
+	}
 
-    if (fsl_dir_is_exists(GAME_DIR_NAME_WORLDS, TRUE) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Load World '%s', Directory '"GAME_DIR_NAME_WORLDS"' Not Found", name));
-        goto cleanup;
-    }
+	if (fsl_dir_is_exists(GAME_DIR_NAME_WORLDS, TRUE) != FSL_ERR_SUCCESS) {
+		LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Load World '%s', Directory '"GAME_DIR_NAME_WORLDS"' Not Found", name));
+		goto cleanup;
+	}
 
-    snprintf(str_temp, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s", name);
-    if (fsl_dir_is_exists(str_temp, TRUE) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Load World '%s', World Not Found", name));
-        goto cleanup;
-    }
+	snprintf(str_temp, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s", name);
+	if (fsl_dir_is_exists(str_temp, TRUE) != FSL_ERR_SUCCESS) {
+		LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+			fsl_logger_stringf("Failed to Load World '%s', World Not Found", name));
+		goto cleanup;
+	}
 
-    snprintf(world->path, FSL_PATH_CAP, "%s", str_temp);
-    fsl_slash_check(world->path);
-    fsl_slash_posix(world->path);
+	snprintf(world->path, FSL_PATH_CAP, "%s", str_temp);
+	fsl_slash_check(world->path);
+	fsl_slash_posix(world->path);
 
-    snprintf(str_temp, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE, name);
-    snprintf(world->name, FSL_ID_CAP, "%s", name);
+	snprintf(str_temp, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE, name);
+	snprintf(world->name, FSL_ID_CAP, "%s", name);
 
-    if (fsl_file_is_exists(str_temp, FALSE) != FSL_ERR_SUCCESS)
-    {
-        world->state.create_time = fsl_time_raw_msec_get();
+	if (fsl_file_is_exists(str_temp, FALSE) != FSL_ERR_SUCCESS) {
+		world->state.create_time = fsl_time_raw_msec_get();
 
-        if (!seed)
-            seed = fsl_rand_u64(world->state.create_time);
+		if (!seed)
+			seed = fsl_rand_u64(world->state.create_time);
 
-        world->state.seed = seed;
+		world->state.seed = seed;
 #if MODE_INTERNAL_DAY_TIME_INITIALIZATION
-        world->state.time = DAY_TIME_INITIALIZATION_PREFERENCE_MIN +
-            seed % (u64)(DAY_TIME_INITIALIZATION_PREFERENCE_MAX -
-                DAY_TIME_INITIALIZATION_PREFERENCE_MIN);
+		world->state.time =
+			DAY_TIME_INITIALIZATION_PREFERENCE_MIN +
+			(seed % (u64)(DAY_TIME_INITIALIZATION_PREFERENCE_MAX -
+			DAY_TIME_INITIALIZATION_PREFERENCE_MIN));
 #else
-        world->state.time = seed % (u64)(FSL_SEC2MSEC * SET_DAY_TICKS_MAX / WORLD_TICK_SPEED);
+		world->state.time =
+			seed % (u64)(FSL_SEC2MSEC * SET_DAY_TICKS_MAX /
+			WORLD_TICK_SPEED);
 #endif /* MODE_INTERNAL_DAY_TIME_INITIALIZATION */
 #if MODE_INTERNAL_TIME_TICK
-        world->time = world_play_time_get(render->time * FSL_USEC2SEC -
-                world->time_open + world->state.time);
+		world->time = world_play_time_get(render->time * FSL_USEC2SEC -
+			world->time_open + world->state.time);
 #else
-        world->time = world_play_time_get(world->state.time);
+		world->time = world_play_time_get(world->state.time);
 #endif /* MODE_INTERNAL_TIME_TICK */
-        world->state.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
-                WORLD_DRAG_AIR, WORLD_DRAG_AIR, WORLD_DRAG_AIR, 0.0);
-        world->state.gravity.z = -FSL_GRAVITY;
+		world->state.physics_material = fsl_physics_material_init(0.0, 0.0, 0.0,
+			WORLD_DRAG_AIR, WORLD_DRAG_AIR, WORLD_DRAG_AIR, 0.0);
+		world->state.gravity.z = -FSL_GRAVITY;
 
-        if (world_state_serialize(str_temp) != FSL_ERR_SUCCESS)
-            goto cleanup;
-    }
+		if (world_state_serialize(str_temp) != FSL_ERR_SUCCESS)
+			goto cleanup;
+	}
 
-    if (world_state_deserialize(str_temp) != FSL_ERR_SUCCESS)
-        goto cleanup;
+	if (world_state_deserialize(str_temp) != FSL_ERR_SUCCESS)
+		goto cleanup;
 
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
 
 cleanup:
-
-    memset(world->name, 0, FSL_ID_CAP);
-    memset(world->path, 0, FSL_PATH_CAP);
-    world_curr.player = NULL;
-    return *GAME_ERR;
+	memset(world->name, 0, FSL_ID_CAP);
+	memset(world->path, 0, FSL_PATH_CAP);
+	world_curr.player = NULL;
+	return *GAME_ERR;
 }
 
 void world_update(void)
 {
-    world_status_func[world_curr.status]();
+	world_status_func[world_curr.status]();
 }
 
 static u32 world_idle_func(void)
 {
-    if (world_core.request.world_load.requested)
-    {
-        if (world_load_request_respond() != FSL_ERR_SUCCESS)
-            return *GAME_ERR;
-        world_curr.status = STATUS_WORLD_LOADING;
-    }
-    return *GAME_ERR;
+	if (world_core.request.world_load.requested) {
+		if (world_load_request_respond() != FSL_ERR_SUCCESS)
+			return *GAME_ERR;
+		world_curr.status = STATUS_WORLD_LOADING;
+	}
+	return *GAME_ERR;
 }
 
 static u32 world_load_func(void)
 {
-    if (core.flag.world_loaded)
-        goto cleanup;
+	if (core.flag.world_loaded)
+		goto cleanup;
 
-    player_init(world_curr.player, "Lily");
+	player_init(world_curr.player, "Lily");
+	player_world_join(world_curr.player, &world_curr);
 
-    player_world_join(world_curr.player, &world_curr);
+	if (terrain_init_func(world_curr.state.seed) != FSL_ERR_SUCCESS)
+		goto fail;
 
-    if (terrain_init_func(world_curr.state.seed) != FSL_ERR_SUCCESS)
-        goto fail;
+	if (chunking_init() != FSL_ERR_SUCCESS)
+		goto fail;
 
-    if (chunking_init() != FSL_ERR_SUCCESS)
-        goto fail;
+	gui_graphs_bake();
+	gui_request_menu_open(MENU_ID_WORLD_LOAD, FALSE);
+	gui_menu_world_load_label_status_text_string_set("Loading World ...");
 
-    gui_graphs_bake();
-    gui_request_menu_open(MENU_ID_WORLD_LOAD, FALSE);
-    gui_menu_world_load_label_status_text_string_set("Loading World ...");
-
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("World Loaded '%s'", world_curr.name));
+	LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+		fsl_logger_stringf("World Loaded '%s'", world_curr.name));
 
 cleanup:
-
-    world_curr.status = STATUS_WORLD_LOADING + 1;
-    return *GAME_ERR;
+	world_curr.status = STATUS_WORLD_LOADING + 1;
+	return *GAME_ERR;
 
 fail:
-
-    chunking_free();
-    world_curr.status = STATUS_WORLD_EXITING;
-    return *GAME_ERR;
+	chunking_free();
+	world_curr.status = STATUS_WORLD_EXITING;
+	return *GAME_ERR;
 }
 
 static u32 world_generate_mandatory_chunks_func(void)
 {
-    u32 limit = 0;
-    i32 percentage = 0;
+	u32 limit = 0;
+	i32 percentage = 0;
 
-    /* player camera shouldn't move when a menu is open,
-     * so we pass this to the camera function.
-     */
-    b8 should_the_mouse_move_the_fucking_3d_camera = /* TODO: please make UI context management */
-        !core.flag.super_debug;
+	/* player camera shouldn't move when a menu is open,
+	 * so we pass this to the camera function.
+	 */
+	b8 should_the_mouse_move_the_fucking_3d_camera = /* TODO: please make UI context management */
+		!core.flag.super_debug;
 
-    if (!MODE_INTERNAL_LOAD_CHUNKS)
-        goto cleanup;
+	if (!MODE_INTERNAL_LOAD_CHUNKS)
+		goto cleanup;
 
-    limit = fsl_clamp_u64(chunk_order.len[settings.render_distance - 1],
-            1, chunk_order.len[SET_RENDER_DISTANCE_DEFAULT]);
+	limit = fsl_clamp_u64(chunk_order.len[settings.render_distance - 1],
+		1, chunk_order.len[SET_RENDER_DISTANCE_DEFAULT]);
 
-    if (world_core.chunks_mandatory >= limit)
-        goto cleanup;
+	if (world_core.chunks_mandatory >= limit)
+		goto cleanup;
 
-    world_core.chunks_mandatory += chunking_update(&world_curr.player->chunk,
-            world_curr.player->hit, CHUNK_WORK_BUDGET_CRITICAL);
-    percentage = (i32)(((f32)world_core.chunks_mandatory / limit) * 100.0f);
+	world_core.chunks_mandatory += chunking_update(&world_curr.player->chunk,
+		world_curr.player->hit, CHUNK_WORK_BUDGET_CRITICAL);
+	percentage = (i32)(((f32)world_core.chunks_mandatory / limit) * 100.0f);
 
-    player_camera_movement_update(world_curr.player, render->mouse_delta,
-            should_the_mouse_move_the_fucking_3d_camera);
-    fsl_projection_perspective_update(world_curr.player->camera_ui,
-            &world_curr.player->camera_ui.projection);
+	player_camera_movement_update(world_curr.player, render->mouse_delta,
+		should_the_mouse_move_the_fucking_3d_camera);
+	fsl_projection_perspective_update(world_curr.player->camera_ui,
+		&world_curr.player->camera_ui.projection);
 
-    gui_menu_world_load_label_status_text_string_set(fsl_stringf("Generating Mandatory Chunks [%d%%]", percentage));
+	gui_menu_world_load_label_status_text_string_set(
+		fsl_stringf("Generating Mandatory Chunks [%d%%]", percentage));
 
-    return *GAME_ERR;
+	return *GAME_ERR;
 
 cleanup:
-
-    core.flag.hud = TRUE;
-    core.flag.world_loaded = TRUE;
-    world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
-    return *GAME_ERR;
+	core.flag.hud = TRUE;
+	core.flag.world_loaded = TRUE;
+	world_curr.status = STATUS_WORLD_GENERATING_MANDATORY_CHUNKS + 1;
+	return *GAME_ERR;
 }
 
 static u32 world_save_func(void)
 {
-    if (core.flag.world_entered)
-    {
-        world_state_serialize(fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
-                    world_curr.name));
-        player_state_serialize(&world_curr);
-    }
+	if (core.flag.world_entered) {
+		world_state_serialize(
+			fsl_stringf(GAME_DIR_NAME_WORLDS"%s/"GAME_FILE_NAME_WORLD_STATE,
+			world_curr.name));
+		player_state_serialize(&world_curr);
+	}
 
-    if (world_core.request.world_exit)
-        world_curr.status = STATUS_WORLD_EXITING;
-    else
-        world_curr.status = STATUS_WORLD_SAVING + 1;
-    return *GAME_ERR;
+	if (world_core.request.world_exit)
+		world_curr.status = STATUS_WORLD_EXITING;
+	else
+		world_curr.status = STATUS_WORLD_SAVING + 1;
+	return *GAME_ERR;
 }
 
 static u32 world_enter_func(void)
 {
-    if (!core.flag.world_entered)
-    {
-        core.flag.world_entered = TRUE;
-        gui_request_menu_open(MENU_ID_NONE, TRUE);
-    }
+	if (!core.flag.world_entered) {
+		core.flag.world_entered = TRUE;
+		gui_request_menu_open(MENU_ID_NONE, TRUE);
+	}
 
-    world_curr.time_open = render->time * FSL_USEC2SEC;
+	world_curr.time_open = render->time * FSL_USEC2SEC;
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("%s Entered the World", world_curr.player->state.name));
+	LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+		fsl_logger_stringf("%s Entered the World", world_curr.player->state.name));
 
-    world_curr.status = STATUS_WORLD_ENTERING + 1;
-    return *GAME_ERR;
+	world_curr.status = STATUS_WORLD_ENTERING + 1;
+	return *GAME_ERR;
 }
 
 static u32 world_update_func(void)
 {
-    /* player camera shouldn't move when a menu is open,
-     * so we pass this to the camera function.
-     */
-    b8 should_the_mouse_move_the_fucking_3d_camera = /* TODO: please make UI context management */
-        !gui_menu_id_get() && !core.flag.super_debug;
+	/* player camera shouldn't move when a menu is open,
+	 * so we pass this to the camera function.
+	 */
+	b8 should_the_mouse_move_the_fucking_3d_camera = /* TODO: please make UI context management */
+		!gui_menu_id_get() && !core.flag.super_debug;
 
-    if (world_core.request.world_exit)
-    {
-        world_curr.status = STATUS_WORLD_SAVING;
-        return *GAME_ERR;
-    }
+	if (world_core.request.world_exit) {
+		world_curr.status = STATUS_WORLD_SAVING;
+		return *GAME_ERR;
+	}
 
 #if MODE_INTERNAL_TIME_TICK
-    world_curr.time = world_play_time_get(render->time * FSL_USEC2SEC -
-            world_curr.time_open + world_curr.state.time);
+	world_curr.time = world_play_time_get(render->time * FSL_USEC2SEC -
+		world_curr.time_open + world_curr.state.time);
 #else
-    world_curr.time = world_play_time_get(world_curr.state.time);
+	world_curr.time = world_play_time_get(world_curr.state.time);
 #endif /* MODE_INTERNAL_TIME_TICK */
-    world_curr.tick = (u64)((f64)world_curr.time.time * FSL_MSEC2SEC * WORLD_TICK_SPEED);
-    world_curr.hour = (world_curr.tick % SET_DAY_TICKS_MAX) / 1000;
-    world_curr.minute = ((world_curr.tick * 60) / 1000) % 60;
-    world_curr.days = world_curr.tick / SET_DAY_TICKS_MAX;
+	world_curr.tick = (u64)((f64)world_curr.time.time * FSL_MSEC2SEC * WORLD_TICK_SPEED);
+	world_curr.hour = (world_curr.tick % SET_DAY_TICKS_MAX) / 1000;
+	world_curr.minute = ((world_curr.tick * 60) / 1000) % 60;
+	world_curr.days = world_curr.tick / SET_DAY_TICKS_MAX;
 
-    player_update(world_curr.player, settings.time_delta);
-    player_camera_movement_update(world_curr.player,
-            render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
+	player_update(world_curr.player, settings.time_delta);
+	player_camera_movement_update(world_curr.player,
+		render->mouse_delta, should_the_mouse_move_the_fucking_3d_camera);
 
-    if (MODE_INTERNAL_LOAD_CHUNKS)
-        chunking_update(&world_curr.player->chunk, world_curr.player->hit,
-		CHUNK_WORK_BUDGET_DEFAULT);
-    player_target_update(world_curr.player);
+	if (MODE_INTERNAL_LOAD_CHUNKS)
+		chunking_update(&world_curr.player->chunk, world_curr.player->hit,
+			CHUNK_WORK_BUDGET_DEFAULT);
+	player_target_update(world_curr.player);
 
-    fsl_projection_perspective_update(world_curr.player->camera_hud,
-            &world_curr.player->camera_hud.projection);
-    fsl_projection_perspective_update(world_curr.player->camera_ui,
-            &world_curr.player->camera_ui.projection);
+	fsl_projection_perspective_update(world_curr.player->camera_hud,
+		&world_curr.player->camera_hud.projection);
+	fsl_projection_perspective_update(world_curr.player->camera_ui,
+		&world_curr.player->camera_ui.projection);
 
-    if (fsl_on_time_interval(&world_state_serialize_interval,
-                WORLD_STATE_SERIALIZE_INTERVAL, render->time))
-    {
-        world_state_serialize(fsl_stringf("%s"GAME_FILE_NAME_WORLD_STATE, world_curr.path));
-        player_state_serialize(&world_curr);
-    }
+	if (fsl_on_time_interval(&world_state_serialize_interval,
+	    WORLD_STATE_SERIALIZE_INTERVAL, render->time)) {
+		world_state_serialize(fsl_stringf("%s"GAME_FILE_NAME_WORLD_STATE,
+			world_curr.path));
+		player_state_serialize(&world_curr);
+	}
 
-    return *GAME_ERR;
+	return *GAME_ERR;
 }
 
 static u32 world_exit_func(void)
 {
-    struct world_info noworld = {0};
+	struct world_info noworld = {0};
 
-    world_core.request.world_exit = FALSE;
+	world_core.request.world_exit = FALSE;
 
-    core.flag.world_loaded = FALSE;
-    core.flag.world_entered = FALSE;
+	core.flag.world_loaded = FALSE;
+	core.flag.world_entered = FALSE;
 
-    core.debug.trans_blocks = FALSE;
-    core.debug.chunk_bounds = FALSE;
-    core.debug.chunk_gizmo = FALSE;
-    core.debug.chunk_gizmo_legend = FALSE;
-    core.debug.chunk_scheduler_visualizer = FALSE;
-    terrain_free_func();
-    chunking_unload();
+	core.debug.trans_blocks = FALSE;
+	core.debug.chunk_bounds = FALSE;
+	core.debug.chunk_gizmo = FALSE;
+	core.debug.chunk_gizmo_legend = FALSE;
+	core.debug.chunk_scheduler_visualizer = FALSE;
+	terrain_free_func();
+	chunking_unload();
 
-    gui_request_menu_open(MENU_ID_TITLE, TRUE);
-    world_curr.status = STATUS_WORLD_IDLE;
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("World Exited '%s', Time Played [%s]", world_curr.name, world_curr.time.str_time));
+	gui_request_menu_open(MENU_ID_TITLE, TRUE);
+	world_curr.status = STATUS_WORLD_IDLE;
+	LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+		fsl_logger_stringf("World Exited '%s', Time Played [%s]", world_curr.name, world_curr.time.str_time));
 
-    world_curr = noworld;
-    return *GAME_ERR;
+	world_curr = noworld;
+	return *GAME_ERR;
 }
 
-static u32 world_state_serialize(const str *path)
+static u32 world_state_serialize(const char *path)
 {
-    struct serialization_format_head head = {0};
-    struct world_info *world = &world_curr;
-    u64 file_len_pos = 0;
-    u64 hash_pos = 0;
-    u8 *data = NULL;
-    u64 cursor = 0;
-    u32 err_cache = 0;
+	struct serialization_format_head head = {0};
+	struct world_info *world = &world_curr;
+	u64 file_len_pos = 0;
+	u64 hash_pos = 0;
+	u8 *data = NULL;
+	u64 cursor = 0;
+	u32 err_cache = 0;
 
-    head.magic = WORLD_STATE_MAGIC;
-    head.version = WORLD_STATE_VERSION;
+	head.magic = WORLD_STATE_MAGIC;
+	head.version = WORLD_STATE_VERSION;
 
-    if (fsl_mem_alloc((void*)&data, sizeof(struct world_state) + sizeof(struct serialization_format_head),
-                "world_state_serialize().data") != FSL_ERR_SUCCESS)
-        return *GAME_ERR;
+	if (fsl_mem_alloc((void*)&data,
+	    sizeof(struct world_state) + sizeof(struct serialization_format_head),
+	    "world_state_serialize().data") != FSL_ERR_SUCCESS)
+		return *GAME_ERR;
 
-    head.mtime = fsl_time_raw_msec_get();
-    cursor += fsl_write_be_u32(data + cursor, head.magic);
-    cursor += fsl_write_be_u32(data + cursor, head.version);
-    cursor += fsl_write_be_u64(data + cursor, head.mtime);
-    file_len_pos = cursor;
-    cursor += 8;
-    hash_pos = cursor;
-    cursor += 8;
+	head.mtime = fsl_time_raw_msec_get();
+	cursor += fsl_write_be_u32(data + cursor, head.magic);
+	cursor += fsl_write_be_u32(data + cursor, head.version);
+	cursor += fsl_write_be_u64(data + cursor, head.mtime);
+	file_len_pos = cursor;
+	cursor += 8;
+	hash_pos = cursor;
+	cursor += 8;
 
-    cursor += fsl_write_be_u64(data + cursor, world->state.id);
-    cursor += fsl_write_be_u32(data + cursor, world->state.type);
-    cursor += fsl_write_be_u64(data + cursor, world->state.seed);
-    cursor += fsl_write_be_u64(data + cursor, world->state.create_time);
-    cursor += fsl_write_be_u64(data + cursor, world->time.time);
-    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.x);
-    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.y);
-    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.z);
-    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.x);
-    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.y);
-    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.z);
-    cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.bounciness);
-    cursor += fsl_write_be_f64(data + cursor, world->state.gravity.x);
-    cursor += fsl_write_be_f64(data + cursor, world->state.gravity.y);
-    cursor += fsl_write_be_f64(data + cursor, world->state.gravity.z);
+	cursor += fsl_write_be_u64(data + cursor, world->state.id);
+	cursor += fsl_write_be_u32(data + cursor, world->state.type);
+	cursor += fsl_write_be_u64(data + cursor, world->state.seed);
+	cursor += fsl_write_be_u64(data + cursor, world->state.create_time);
+	cursor += fsl_write_be_u64(data + cursor, world->time.time);
+	cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.x);
+	cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.y);
+	cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.friction.z);
+	cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.x);
+	cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.y);
+	cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.drag.z);
+	cursor += fsl_write_be_f64(data + cursor, world->state.physics_material.bounciness);
+	cursor += fsl_write_be_f64(data + cursor, world->state.gravity.x);
+	cursor += fsl_write_be_f64(data + cursor, world->state.gravity.y);
+	cursor += fsl_write_be_f64(data + cursor, world->state.gravity.z);
 
-    fsl_write_be_u64(data + file_len_pos, cursor);
-    head.hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
-    fsl_write_be_u64(data + hash_pos, head.hash);
+	fsl_write_be_u64(data + file_len_pos, cursor);
+	head.hash = fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN);
+	fsl_write_be_u64(data + hash_pos, head.hash);
 
-    if (fsl_file_write(path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
-        goto cleanup;
+	if (fsl_file_write(path, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
+		goto cleanup;
 
-    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("World State Serialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+		fsl_logger_stringf("World State Serialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
 
-    fsl_mem_free((void*)&data, cursor, "world_state_serialize().data");
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
+	fsl_mem_free((void*)&data, cursor, "world_state_serialize().data");
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
 
 cleanup:
-
-    err_cache = *GAME_ERR;
-    fsl_mem_free((void*)&data, cursor, "world_state_serialize().data");
-    *GAME_ERR = err_cache;
-    return err_cache;
+	err_cache = *GAME_ERR;
+	fsl_mem_free((void*)&data, cursor, "world_state_serialize().data");
+	*GAME_ERR = err_cache;
+	return err_cache;
 }
 
-static u32 world_state_deserialize(const str *path)
+static u32 world_state_deserialize(const char *path)
 {
-    struct serialization_format_head head = {0};
-    struct world_info *world = &world_curr;
-    u8 *data = NULL;
-    u64 cursor = 0;
-    u64 len = 0;
-    u32 err_cache = 0;
+	struct serialization_format_head head = {0};
+	struct world_info *world = &world_curr;
+	u8 *data = NULL;
+	u64 cursor = 0;
+	u64 len = 0;
+	u32 err_cache = 0;
 
-    len = fsl_file_contents_get(path, (void*)&data, FALSE);
-    if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
-        return *GAME_ERR;
+	len = fsl_file_contents_get(path, (void*)&data, FALSE);
+	if (*GAME_ERR != FSL_ERR_SUCCESS || !data)
+		return *GAME_ERR;
 
-    cursor += fsl_read_be_buf_u32(data + cursor, &head.magic, 1);
-    cursor += fsl_read_be_buf_u32(data + cursor, &head.version, 1);
-    cursor += fsl_read_be_buf_u64(data + cursor, &head.mtime, 1);
-    cursor += fsl_read_be_buf_u64(data + cursor, &head.file_len, 1);
-    cursor += fsl_read_be_buf_u64(data + cursor, &head.hash, 1);
+	cursor += fsl_read_be_buf_u32(data + cursor, &head.magic, 1);
+	cursor += fsl_read_be_buf_u32(data + cursor, &head.version, 1);
+	cursor += fsl_read_be_buf_u64(data + cursor, &head.mtime, 1);
+	cursor += fsl_read_be_buf_u64(data + cursor, &head.file_len, 1);
+	cursor += fsl_read_be_buf_u64(data + cursor, &head.hash, 1);
 
-    if (head.magic != WORLD_STATE_MAGIC)
-    {
-        LOGERROR(HHC_ERR_STATE_FORMAT_UNKNOWN,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Deserialize World State '%s', Format Unknown", world->name));
-        goto cleanup;
-    }
+	if (head.magic != WORLD_STATE_MAGIC) {
+		LOGERROR(HHC_ERR_STATE_FORMAT_UNKNOWN,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Deserialize World State '%s', Format Unknown", world->name));
+		goto cleanup;
+	}
 
-    if (head.version > WORLD_STATE_VERSION)
-    {
-        LOGERROR(HHC_ERR_STATE_VERSION_UNKNOWN,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Deserialize World State '%s', Format Version Bigger than Current Supported Version", world->name));
-        goto cleanup;
-    }
+	if (head.version > WORLD_STATE_VERSION) {
+		LOGERROR(HHC_ERR_STATE_VERSION_UNKNOWN,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Deserialize World State '%s', Format Version Bigger than Current Supported Version", world->name));
+		goto cleanup;
+	}
 
-    if (head.hash != fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN))
-    {
-        LOGERROR(HHC_ERR_STATE_FORMAT_CORRUPT,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Deserialize World State '%s', Format Corrupted", world->name));
-        goto cleanup;
-    }
+	if (head.hash != fsl_hash_fnv1a_u64(data, HHC_FORMAT_HEAD_HASH_LEN)) {
+		LOGERROR(HHC_ERR_STATE_FORMAT_CORRUPT,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Deserialize World State '%s', Format Corrupted", world->name));
+		goto cleanup;
+	}
 
-    switch (head.version)
-    {
-        case WORLD_STATE_VERSION_1:
-            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.id, 1);
-            cursor += fsl_read_be_buf_u32(data + cursor, &world->state.type, 1);
-            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.seed, 1);
-            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.create_time, 1);
-            cursor += fsl_read_be_buf_u64(data + cursor, &world->state.time, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.z, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.z, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.bounciness, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.x, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.y, 1);
-            cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.z, 1);
-            break;
+	switch (head.version) {
+	case WORLD_STATE_VERSION_1:
+		cursor += fsl_read_be_buf_u64(data + cursor, &world->state.id, 1);
+		cursor += fsl_read_be_buf_u32(data + cursor, &world->state.type, 1);
+		cursor += fsl_read_be_buf_u64(data + cursor, &world->state.seed, 1);
+		cursor += fsl_read_be_buf_u64(data + cursor, &world->state.create_time, 1);
+		cursor += fsl_read_be_buf_u64(data + cursor, &world->state.time, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.friction.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.drag.z, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.physics_material.bounciness, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.x, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.y, 1);
+		cursor += fsl_read_be_buf_f64(data + cursor, &world->state.gravity.z, 1);
+		break;
 
-        default:
-            LOGERROR(FSL_FLAG_LOG_NO_VERBOSE,
-                    HHC_ERR_STATE_VERSION_UNKNOWN,
-                    fsl_logger_stringf("Failed to Deserialize World State '%s', Format Version Unknown", world->name));
-            goto cleanup;
-            break;
-    }
+	default:
+		LOGERROR(FSL_FLAG_LOG_NO_VERBOSE,
+			HHC_ERR_STATE_VERSION_UNKNOWN,
+			fsl_logger_stringf("Failed to Deserialize World State '%s', Format Version Unknown", world->name));
+		goto cleanup;
+		break;
+	}
 
-    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("World State Deserialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+		fsl_logger_stringf("World State Deserialized '%s"GAME_FILE_NAME_WORLD_STATE"'", world->path));
 
-    fsl_mem_free((void*)&data, len, "world_state_deserialize().data");
+	fsl_mem_free((void*)&data, len, "world_state_deserialize().data");
 
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
+	*GAME_ERR = FSL_ERR_SUCCESS;
+	return *GAME_ERR;
 
 cleanup:
-
-    err_cache = *GAME_ERR;
-    fsl_mem_free((void*)&data, len, "world_state_deserialize().data");
-    *GAME_ERR = err_cache;
-    return *GAME_ERR;
+	err_cache = *GAME_ERR;
+	fsl_mem_free((void*)&data, len, "world_state_deserialize().data");
+	*GAME_ERR = err_cache;
+	return *GAME_ERR;
 }

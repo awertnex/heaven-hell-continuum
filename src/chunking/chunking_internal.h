@@ -99,7 +99,7 @@ struct chunk_neighbors_full {
  *  @brief chunk buffer, raw chunk data.
  */
 struct chunk_buffer {
-	fsl_mem_handle handle;
+	struct fsl_mem_handle handle;
 	struct chunk *p; /* cached pointer from `handle` */
 	u32 cursor; /* position of first empty slot in `p` */
 }; /* chunk_buffer */
@@ -123,8 +123,8 @@ struct chunk_bucket {
  *  @brief schedule of chunks to be processed.
  */
 struct chunk_scheduler {
-	fsl_mem_handle handle_p;
-	fsl_mem_handle handle_bucket;
+	struct fsl_mem_handle handle_p;
+	struct fsl_mem_handle handle_bucket;
 	struct chunk **p;	/* cached pointer from `schedule` */
 	struct chunk_bucket *bucket; /* cached pointer from `bucket` */
 	u32 buckets_max;	/* total number of members in `bucket` */

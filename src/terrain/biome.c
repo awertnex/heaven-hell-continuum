@@ -20,7 +20,7 @@
 #define BIOME_NOISE_LIFE_MAX		140.0
 #define BIOME_NOISE_LIFE_MIN		2.0
 
-struct biome biome_init(str *name,
+struct biome biome_init(char *name,
 	f64 temperature, f64 humidity, f64 extremity,
 	f64 roughness, f64 depth, f64 life,
 	enum block_id favorite_block)

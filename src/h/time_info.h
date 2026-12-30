@@ -10,7 +10,7 @@ struct time_info {
 	u64 minutes;
 	u64 seconds;
 	u64 milliseconds;
-	str str_time[FSL_TIME_STRING_MAX];
+	char str_time[FSL_TIME_STRING_MAX];
 }; /* time_info */
 
 #endif /* HHC_TIME_INFO_H */

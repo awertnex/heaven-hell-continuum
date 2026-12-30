@@ -31,8 +31,8 @@ enum world_status {
 struct world_info {
 	struct world_state state;
 	enum world_status status;
-	str name[FSL_ID_CAP];
-	str path[FSL_PATH_CAP];
+	char name[FSL_ID_CAP];
+	char path[FSL_PATH_CAP];
 	struct time_info time; /* time played in world unpaused, in milliseconds */
 	u64 time_open; /* time world was opened in current game session, in milliseconds */
 	u64 tick_start;
@@ -63,7 +63,7 @@ extern struct world_info world_curr;
  *
  *  @remark if `seed` is 0, a random seed will be generated.
  */
-void request_world_load(const str *name, u64 seed, struct player *player);
+void request_world_load(const char *name, u64 seed, struct player *player);
 
 /**
  *  @brief send a world-exit request.

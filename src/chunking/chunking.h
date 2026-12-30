@@ -102,19 +102,19 @@ enum block_shift {
 
 typedef u16 hhc_chunk_flag;
 enum chunk_flag {
-	FLAG_CHUNK_LOADED =		(1 << 0),
-	FLAG_CHUNK_IMPORTED =		(1 << 1),
-	FLAG_CHUNK_DIRTY_GENERATE =	(1 << 2),
-	FLAG_CHUNK_DIRTY_MESH =		(1 << 3),
-	FLAG_CHUNK_QUEUED =		(1 << 4),
-	FLAG_CHUNK_NON_AIR =		(1 << 5),
-	FLAG_CHUNK_GENERATED =		(1 << 6),
-	FLAG_CHUNK_VISIBLE =		(1 << 7),
+	FLAG_CHUNK_LOADED =		1 << 0,
+	FLAG_CHUNK_IMPORTED =		1 << 1,
+	FLAG_CHUNK_DIRTY_GENERATE =	1 << 2,
+	FLAG_CHUNK_DIRTY_MESH =		1 << 3,
+	FLAG_CHUNK_QUEUED =		1 << 4,
+	FLAG_CHUNK_NON_AIR =		1 << 5,
+	FLAG_CHUNK_GENERATED =		1 << 6,
+	FLAG_CHUNK_VISIBLE =		1 << 7,
 
 	/**
 	 *  @brief chunk marking for @ref chunk_tab shifting logic.
 	 */
-	FLAG_CHUNK_EDGE =	(1 << 8)
+	FLAG_CHUNK_EDGE =		1 << 8
 
 }; /* chunk_flag */
 
@@ -236,7 +236,7 @@ struct chunk_mesh {
  *  relative to player position.
  */
 struct chunk_table {
-	fsl_mem_handle handle;
+	struct fsl_mem_handle handle;
 	struct chunk **p; /* cached pointer from `handle` */
 	u32 index; /* player-relative `p` access */
 
@@ -252,8 +252,8 @@ struct chunk_table {
  *  in ascending order.
  */
 struct chunk_order {
-	fsl_mem_handle handle_p;
-	fsl_mem_handle handle_inv;
+	struct fsl_mem_handle handle_p;
+	struct fsl_mem_handle handle_inv;
 	u32 *p; /* cached pointer from `handle_p` */
 
 	/**
@@ -304,7 +304,7 @@ struct chunk_draw {
 	fsl_len count;		/* number of chunks listed */
 	u32 offset;		/* offset of draw into @ref chunk_order.p */
 	u32 cursor;		/* dirty chunk scanner */
-	fsl_mem_handle handle;
+	struct fsl_mem_handle handle;
 	struct chunk_mesh *p;	/* cached pointer from `handle` */
 	fsl_len len;		/* number of members in `p` */
 }; /* chunk_draw */

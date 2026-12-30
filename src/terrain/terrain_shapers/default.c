@@ -44,12 +44,12 @@ enum terrain_shaper_noise_count {
 struct terrain_shaper_context ctx_default = {0};
 struct terrain_noise_spec spec_default = {0};
 
-static b8 sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx, u8 axis);
+static b8 sampler_noise_axis_update_default_func(struct fsl_torus_sampler_context *ctx, u8 axis);
 
-static void sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx);
+static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ctx);
 
 static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain,
-	fsl_torus_sampler_context *ctx);
+	struct fsl_torus_sampler_context *ctx);
 
 static void terrain_free_default_func(void);
 
@@ -135,14 +135,14 @@ static void terrain_free_default_func(void)
 	terrain_spec_free(&spec_default);
 }
 
-static b8 sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx,
+static b8 sampler_noise_axis_update_default_func(struct fsl_torus_sampler_context *ctx,
 	u8 axis)
 {
 	u32 i = 0;
 	u32 j = 0;
 	u64 noise_count = ctx->sampler->torus_buf.noise_len;
 	u32 sample_count = ctx->sample_count;
-	fsl_torus_sample *sample_src_buf = NULL;
+	struct fsl_torus_sample *sample_src_buf = NULL;
 
 	for (i = 0; i < noise_count; ++i) {
 		sample_src_buf = &ctx->sampler->torus_buf.sample_src_buf[i * sample_count];
@@ -155,14 +155,14 @@ static b8 sampler_noise_axis_update_default_func(fsl_torus_sampler_context *ctx,
 	return TRUE;
 }
 
-static void sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx)
+static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ctx)
 {
 	u64 i = 0;
 	u64 j = 0;
-	fsl_torus_buffer *noise_buf = &ctx->sampler->torus_buf;
+	struct fsl_torus_buffer *noise_buf = &ctx->sampler->torus_buf;
 	u64 noise_count = noise_buf->noise_len;
 	u64 sample_count = ctx->sample_count;
-	fsl_torus_sample *sample_src_buf = NULL;
+	struct fsl_torus_sample *sample_src_buf = NULL;
 	f64 *sample_dst_buf = NULL;
 	f64 *noise_dst_buf = noise_buf->noise_dst_buf;
 	f64 *t = ctx->t;
@@ -186,7 +186,7 @@ static void sampler_noise_bake_default_func(fsl_torus_sampler_context *ctx)
 }
 
 static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain,
-	fsl_torus_sampler_context *ctx)
+	struct fsl_torus_sampler_context *ctx)
 {
 	f64 *noise_dst_buf = ctx->sampler->torus_buf.noise_dst_buf;
 	struct terrain_sample noterrain = {0};

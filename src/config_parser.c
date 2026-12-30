@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 
-str allowed_chars[126] = {
+char allowed_chars[126] = {
 	"          \n  \r                    \"         "
 	",-  0123456789   =                                 _ "
 	"abcdefghijklmnopqrstuvwxyz{ }"
@@ -20,12 +20,12 @@ enum config_token {
 	CONFIG_TOKEN_COUNT
 }; /* config_token */
 
-str tokens[CONFIG_TOKEN_COUNT][FSL_ID_CAP] = {0};
+char tokens[CONFIG_TOKEN_COUNT][FSL_ID_CAP] = {0};
 
 void parse_config(void)
 {
-	str *file_contents = NULL;
-	str string[FSL_ID_CAP] = {0};
+	char *file_contents = NULL;
+	char string[FSL_ID_CAP] = {0};
 	u32 i = 0;
 	u64 file_len = fsl_file_contents_get("Heaven-Hell Continuum/config/settings.txt",
 		(void*)&file_contents, TRUE);

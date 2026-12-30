@@ -26,15 +26,14 @@
 #include "../common/api.h"
 #include "../common/types.h"
 
-enum fsl_file_type_index
-{
-    /* zero is reserved for "error" */
-    FSL_FILE_TYPE_REG = 1,
-    FSL_FILE_TYPE_LNK,
-    FSL_FILE_TYPE_DIR,
-    FSL_FILE_TYPE_CHR,
-    FSL_FILE_TYPE_BLK,
-    FSL_FILE_TYPE_FIFO
+enum fsl_file_type_index {
+	FSL_FILE_TYPE_NONE, /* error */
+	FSL_FILE_TYPE_REG,
+	FSL_FILE_TYPE_LNK,
+	FSL_FILE_TYPE_DIR,
+	FSL_FILE_TYPE_CHR,
+	FSL_FILE_TYPE_BLK,
+	FSL_FILE_TYPE_FIFO
 }; /* fsl_file_type_index */
 
 /**
@@ -103,9 +102,9 @@ FSLAPI u64 fsl_file_contents_get(const fsl_fs_path *path, void **dst, b8 termina
 /**
  *  @brief get directory entries at `path`.
  *
- *  @return `(fsl_buf){0}` on failure and @ref fsl_err is set accordingly.
+ *  @return `(struct fsl_buf){0}` on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI fsl_buf fsl_dir_contents_get(const fsl_fs_path *path);
+FSLAPI struct fsl_buf fsl_dir_contents_get(const fsl_fs_path *path);
 
 /**
  *  @brief get directory entry count at 'path'.
@@ -173,7 +172,7 @@ FSLAPI u32 fsl_file_append(const fsl_fs_path *path, u64 size, void *buf, b8 log,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_path_absolute_get(const fsl_fs_path *path, str **dst);
+FSLAPI u32 fsl_path_absolute_get(const fsl_fs_path *path, char **dst);
 
 /**
  *  @brief append @ref FSL_SLASH_NATIVE onto `path` if `path` not ending in
@@ -211,6 +210,6 @@ FSLAPI u32 fsl_path_retract(fsl_fs_path *path);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_base_name_get(const fsl_fs_path *path, str *dst, u64 size);
+FSLAPI u32 fsl_base_name_get(const fsl_fs_path *path, char *dst, u64 size);
 
 #endif /* FSL_FILE_IO_H */

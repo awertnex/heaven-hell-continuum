@@ -27,39 +27,37 @@
 
 #include "ui_types.h"
 
-typedef enum fsl_ui_event_type
-{
-    FSL_UI_EVENT_TYPE_NONE,
-    FSL_UI_EVENT_TYPE_ENTER,
-    FSL_UI_EVENT_TYPE_HOVER,
-    FSL_UI_EVENT_TYPE_LEAVE,
-    FSL_UI_EVENT_TYPE_CLICK,
-    FSL_UI_EVENT_TYPE_HOLD,
-    FSL_UI_EVENT_TYPE_RELEASE,
-    FSL_UI_EVENT_TYPE_SCROLL,
-    FSL_UI_EVENT_TYPE_DRAG,
-    FSL_UI_EVENT_TYPE_DROP,
-    FSL_UI_EVENT_TYPE_COUNT
-} fsl_ui_event_type;
+enum fsl_ui_event_type {
+	FSL_UI_EVENT_TYPE_NONE,
+	FSL_UI_EVENT_TYPE_ENTER,
+	FSL_UI_EVENT_TYPE_HOVER,
+	FSL_UI_EVENT_TYPE_LEAVE,
+	FSL_UI_EVENT_TYPE_CLICK,
+	FSL_UI_EVENT_TYPE_HOLD,
+	FSL_UI_EVENT_TYPE_RELEASE,
+	FSL_UI_EVENT_TYPE_SCROLL,
+	FSL_UI_EVENT_TYPE_DRAG,
+	FSL_UI_EVENT_TYPE_DROP,
+	FSL_UI_EVENT_TYPE_COUNT
+}; /* fsl_ui_event_type */
 
-struct fsl_ui_event
-{
-    fsl_ui_element *caller;
-    v2f64 mouse_pos;
-    v2f64 mouse_click_pos;
-    v2f64 mouse_release_pos;
+struct fsl_ui_event {
+	struct fsl_ui_element *caller;
+	v2f64 mouse_pos;
+	v2f64 mouse_click_pos;
+	v2f64 mouse_release_pos;
 
-    /**
-     *  difference between mouse position and element position on mouse click.
-     */
-    v2f64 mouse_click_pos_diff;
+	/**
+	 *  difference between mouse position and element position on mouse click.
+	 */
+	v2f64 mouse_click_pos_diff;
 
-    b8 hover;
-    b8 hover_last;
-    b8 mouse_click;
-    b8 mouse_click_last;
-    b8 mouse_hold;
-    b8 mouse_hold_last;
+	b8 hover;
+	b8 hover_last;
+	b8 mouse_click;
+	b8 mouse_click_last;
+	b8 mouse_hold;
+	b8 mouse_hold_last;
 }; /* fsl_ui_event */
 
 #endif /* FSL_UI_EVENT_H */

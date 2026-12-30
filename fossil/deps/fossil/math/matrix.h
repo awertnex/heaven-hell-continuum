@@ -30,52 +30,40 @@
 
 /* ---- matrix4f ------------------------------------------------------------ */
 
-typedef struct m2f32
-{
-    f32
-        a11, a12,
-        a21, a22;
+typedef struct m2f32 {
+	f32 a11, a12;
+	f32 a21, a22;
 } m2f32;
 
-typedef struct m2f64
-{
-    f64
-        a11, a12,
-        a21, a22;
+typedef struct m2f64 {
+	f64 a11, a12;
+	f64 a21, a22;
 } m2f64;
 
-typedef struct m3f32
-{
-    f32
-        a11, a12, a13,
-        a21, a22, a23,
-        a31, a32, a33;
+typedef struct m3f32 {
+	f32 a11, a12, a13;
+	f32 a21, a22, a23;
+	f32 a31, a32, a33;
 } m3f32;
 
-typedef struct m3f64
-{
-    f64
-        a11, a12, a13,
-        a21, a22, a23,
-        a31, a32, a33;
+typedef struct m3f64 {
+	f64 a11, a12, a13;
+	f64 a21, a22, a23;
+	f64 a31, a32, a33;
 } m3f64;
 
-typedef struct m4f32
-{
-    f32
-        a11, a12, a13, a14,
-        a21, a22, a23, a24,
-        a31, a32, a33, a34,
-        a41, a42, a43, a44;
+typedef struct m4f32 {
+	f32 a11, a12, a13, a14;
+	f32 a21, a22, a23, a24;
+	f32 a31, a32, a33, a34;
+	f32 a41, a42, a43, a44;
 } m4f32;
 
-typedef struct m4f64
-{
-    f64
-        a11, a12, a13, a14,
-        a21, a22, a23, a24,
-        a31, a32, a33, a34,
-        a41, a42, a43, a44;
+typedef struct m4f64 {
+	f64 a11, a12, a13, a14;
+	f64 a21, a22, a23, a24;
+	f64 a31, a32, a33, a34;
+	f64 a41, a42, a43, a44;
 } m4f64;
 
 FSLAPI m2f32 fsl_identity_m2f32(void);

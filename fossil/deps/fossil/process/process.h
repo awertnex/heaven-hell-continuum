@@ -34,7 +34,7 @@
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_path_bin_root_get(str **dst);
+FSLAPI u32 fsl_path_bin_root_get(char **dst);
 
 /**
  *  @brief execute command in a separate child process (use @ref execvp()
@@ -47,6 +47,6 @@ FSLAPI u32 fsl_path_bin_root_get(str **dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_exec(fsl_buf *cmd, str *cmd_name);
+FSLAPI u32 fsl_exec(struct fsl_buf *cmd, char *cmd_name);
 
 #endif /* FSL_PROCESS_H */

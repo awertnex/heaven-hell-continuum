@@ -31,141 +31,133 @@
 #include "../memory/memory_types.h"
 
 #define LOGFATAL(err, flags, message) \
-    log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_FATAL, message);
+	log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_FATAL, message);
 
 #define LOGERROR(err, flags, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_ERROR) \
-            log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_ERROR, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_ERROR) \
+		log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_ERROR, message); \
+	} while (0)
 
 #define LOGWARNING(err, flags, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_WARNING) \
-            log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_WARNING, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_WARNING) \
+		log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_WARNING, message); \
+	} while (0)
 
 #define LOGSUCCESS(flags, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_SUCCESS) \
-            log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_SUCCESS, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_SUCCESS) \
+		log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_SUCCESS, message); \
+	} while (0)
 
 #define LOGINFO(flags, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_INFO) \
-            log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_INFO, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_INFO) \
+		log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_INFO, message); \
+	} while (0)
 
 #define LOGFATALEX(err, flags, file, line, message) \
-            log_output_func(err, flags, file, line, FSL_LOG_LEVEL_FATAL, message)
+	log_output_func(err, flags, file, line, FSL_LOG_LEVEL_FATAL, message)
 
 #define LOGERROREX(err, flags, file, line, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_ERROR) \
-            log_output_func(err, flags, file, line, FSL_LOG_LEVEL_ERROR, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_ERROR) \
+		log_output_func(err, flags, file, line, FSL_LOG_LEVEL_ERROR, message); \
+	} while (0)
 
 #define LOGWARNINGEX(err, flags, file, line, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_WARNING) \
-            log_output_func(err, flags, file, line, FSL_LOG_LEVEL_WARNING, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_WARNING) \
+		log_output_func(err, flags, file, line, FSL_LOG_LEVEL_WARNING, message); \
+	} while (0)
 
 #define LOGSUCCESSEX(flags, file, line, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_SUCCESS) \
-            log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_SUCCESS, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_SUCCESS) \
+		log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_SUCCESS, message); \
+	} while (0)
 
 #define LOGINFOEX(flags, file, line, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_INFO) \
-            log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_INFO, message); \
-    } while (0)
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_INFO) \
+		log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_INFO, message); \
+	} while (0)
 
 #ifdef FSL_DEBUG_DISABLE_DEBUG_LOGS
-#   define LOGDEBUG(flags, message)
-#   define LOGDEBUGEX(flags, file, line, message)
+#	define LOGDEBUG(flags, message)
+#	define LOGDEBUGEX(flags, file, line, message)
 #else
-#   define LOGDEBUG(flags, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_DEBUG) \
-            log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_DEBUG, message); \
-    } while (0)
+#	define LOGDEBUG(flags, message) \
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_DEBUG) \
+		log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_DEBUG, message); \
+	} while (0)
 
-#   define LOGDEBUGEX(flags, file, line, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_DEBUG) \
-            log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_DEBUG, message); \
-    } while (0)
+#	define LOGDEBUGEX(flags, file, line, message) \
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_DEBUG) \
+		log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_DEBUG, message); \
+	} while (0)
 #endif /* FSL_DEBUG_DISABLE_DEBUG_LOGS */
 
 #ifdef FSL_DEBUG_DISABLE_TRACE_LOGS
-#   define LOGTRACE(flags, message)
-#   define LOGTRACEEX(flags, file, line, message)
+#	define LOGTRACE(flags, message)
+#	define LOGTRACEEX(flags, file, line, message)
 #else
-#   define LOGTRACE(flags, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_TRACE) \
-        log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_TRACE, message); \
-    } while (0)
+#	define LOGTRACE(flags, message) \
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_TRACE) \
+		log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_TRACE, message); \
+	} while (0)
 
-#   define LOGTRACEEX(flags, file, line, message) \
-    do { \
-        if (fsl_log_level_max >= FSL_LOG_LEVEL_TRACE) \
-        log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_TRACE, message); \
-    } while (0)
+#	define LOGTRACEEX(flags, file, line, message) \
+	do { \
+		if (fsl_log_level_max >= FSL_LOG_LEVEL_TRACE) \
+		log_output_func(FSL_ERR_SUCCESS, flags, file, line, FSL_LOG_LEVEL_TRACE, message); \
+	} while (0)
 #endif /* FSL_DEBUG_DISABLE_TRACE_LOGS */
 
-typedef struct fsl_log_entry fsl_log_entry;
-typedef struct fsl_logger_core fsl_logger_core;
+enum fsl_log_output_flag {
+	FSL_FLAG_LOG_NO_VERBOSE =	0x0001, /* don't log 'file' and 'line' */
 
-enum fsl_log_output_flag
-{
-    FSL_FLAG_LOG_NO_VERBOSE =   0x0001, /* don't log 'file' and 'line' */
+	/**
+	 *  log a command. (e.g., "Gravity Disabled" and nothing else)
+	 */
+	FSL_FLAG_LOG_CMD =		0x0002,
 
-    /**
-     *  log a command. (e.g., "Gravity Disabled" and nothing else)
-     */
-    FSL_FLAG_LOG_CMD =          0x0002,
-
-    FSL_FLAG_LOG_NO_FILE =      0x0004  /* don't write to log file */
+	FSL_FLAG_LOG_NO_FILE =		0x0004  /* don't write to log file */
 }; /* fsl_log_output_flag */
 
-enum fsl_log_level
-{
-    FSL_LOG_LEVEL_FATAL,
-    FSL_LOG_LEVEL_ERROR,
-    FSL_LOG_LEVEL_WARNING,
-    FSL_LOG_LEVEL_SUCCESS,
-    FSL_LOG_LEVEL_INFO,
-    FSL_LOG_LEVEL_DEBUG,
-    FSL_LOG_LEVEL_TRACE,
-    FSL_LOG_LEVEL_COUNT
+enum fsl_log_level {
+	FSL_LOG_LEVEL_FATAL,
+	FSL_LOG_LEVEL_ERROR,
+	FSL_LOG_LEVEL_WARNING,
+	FSL_LOG_LEVEL_SUCCESS,
+	FSL_LOG_LEVEL_INFO,
+	FSL_LOG_LEVEL_DEBUG,
+	FSL_LOG_LEVEL_TRACE,
+	FSL_LOG_LEVEL_COUNT
 }; /* fsl_log_level */
 
 /**
  *  @brief global logger buffer, raw log data.
  */
-struct fsl_logger_core
-{
-    struct /* flag */
-    {
-        b8 initialized;
-        b8 gui_open;
-    } flag;
+struct fsl_logger_core {
+	struct /* flag */ {
+		b8 initialized;
+		b8 gui_open;
+	} flag;
 
-    str log_dir[FSL_PATH_CAP];
-    fsl_mem_arena arena;    /* logger's memory arena */
-    fsl_mem_handle buf;     /* logger strings */
-    i32 cursor;             /* current position in `buf` */
+	char log_dir[FSL_PATH_CAP];
+	struct fsl_mem_arena arena;	/* logger's memory arena */
+	struct fsl_mem_handle buf;	/* logger strings */
+	i32 cursor;			/* current position in `buf` */
 }; /* fsl_logger_core */
 
-struct fsl_log_entry
-{
-    u32 color;
-    str message[FSL_LOGGER_STRING_MAX];
+struct fsl_log_entry {
+	u32 color;
+	char message[FSL_LOGGER_STRING_MAX];
 }; /* fsl_log_entry */
 
 /* ---- section: declarations ----------------------------------------------- */
@@ -175,7 +167,7 @@ struct fsl_log_entry
  *
  *  @remark read-only, initialized internally in @ref fsl_logger_init().
  */
-FSLAPI fsl_logger_core fsl_log_core;
+FSLAPI struct fsl_logger_core fsl_log_core;
 
 /**
  *  @remark read-only, initialized internally in @ref fsl_logger_init().
@@ -215,8 +207,8 @@ FSLAPI void fsl_logger_close(void);
  *  @param message @ref fsl_logger_stringf() can be used to create a temporary
  *  static formatted string for the log message.
  */
-FSLAPI void log_output_func(u32 error_code, u32 flags,
-        const str *src_file, u64 src_line, u8 level, const str *message);
+FSLAPI void log_output_func(u32 error_code, u32 flags, const char *src_file, u64 src_line,
+	u8 level, const char *message);
 
 /**
  *  @brief like @ref fsl_stringf(), but used for the logger, since
@@ -233,6 +225,6 @@ FSLAPI void log_output_func(u32 error_code, u32 flags,
  *
  *  @return static formatted string.
  */
-FSLAPI str *fsl_logger_stringf(const str *format, ...);
+FSLAPI char *fsl_logger_stringf(const char *format, ...);
 
 #endif /* FSL_LOGGER_H */

@@ -23,7 +23,7 @@
 #ifndef FSL_COMMON_MACROS_H
 #define FSL_COMMON_MACROS_H
 
-#define FSL_SUFFIX_CONCAT_IMPL(n, s) n##s
+#define FSL_CONCAT_IMPL(n, s) n##s
 
 /**
  *  @brief concatenate a number and its suffix, (e.g., 100 and 'ul') since this
@@ -31,7 +31,7 @@
  *  it is on windows, so this macro exists for this reason, paired
  *  with @ref FSL_PLATFORM_SUFFIX_I64 or @ref FSL_PLATFORM_SUFFIX_U64.
  */
-#define FSL_SUFFIX_CONCAT(n, s) FSL_SUFFIX_CONCAT_IMPL(n, s)
+#define FSL_CONCAT(n, s) FSL_CONCAT_IMPL(n, s)
 
 /**
  *  @brief convert RGBA color to 4-byte hex color.
@@ -39,9 +39,9 @@
  *  @remark color range [0.0f, 1.0f].
  */
 #define fsl_color_v4_to_hex(r, g, b, a) \
-    (((u32)((r) * 0xff) << 0x18) | \
-     ((u32)((g) * 0xff) << 0x10) | \
-     ((u32)((b) * 0xff) << 0x08) | \
-     ((u32)((a) * 0xff) << 0x00))
+	(((u32)((r) * 0xff) << 0x18) | \
+	 ((u32)((g) * 0xff) << 0x10) | \
+	 ((u32)((b) * 0xff) << 0x08) | \
+	 ((u32)((a) * 0xff) << 0x00))
 
 #endif /* FSL_COMMON_MACROS_H */

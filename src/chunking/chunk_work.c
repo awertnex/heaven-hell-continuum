@@ -9,7 +9,7 @@
 #include <string.h>
 #include <inttypes.h>
 
-static str str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] = {
+static char str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] = {
 	"Chunk ID",
 
 	"Generate",
@@ -103,9 +103,9 @@ static void chunk_work_receipt_present_internal(
 	u64 len_name_best,
 	u64 len_value_best)
 {
-	str str_header[2][16] = {"Chunk", "Receipt"};
-	str str_separator[3][CHUNK_RECEIPT_LINE_CAP] = {0};
-	str str_items[CHUNK_RECEIPT_ITEM_COUNT][CHUNK_RECEIPT_LINE_CAP] = {0};
+	char str_header[2][16] = {"Chunk", "Receipt"};
+	char str_separator[3][CHUNK_RECEIPT_LINE_CAP] = {0};
+	char str_items[CHUNK_RECEIPT_ITEM_COUNT][CHUNK_RECEIPT_LINE_CAP] = {0};
 	u64 i = 0;
 	u64 len[3] = {0};
 	u64 line_padding = 5;

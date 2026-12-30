@@ -27,35 +27,35 @@
 #include "platform.h"
 
 #if FSL_PLATFORM_WIN
-#   define FSL_PLATFORM             "windows"
-#   define FSL_FILE_NAME_LIB        "fossil.dll"
-#   define FSL_EXE                  ".exe"
-#   define FSL_RUNTIME_PATH         "%CD%"
-#   define FSL_SLASH_NATIVE         '\\'
-#   define FSL_SLASH_NON_NATIVE     '/'
-#   define fsl_mkdir(name)          mkdir(name)
-#   define fsl_stat(name, st)       stat(name, st)
-#   define fsl_chmod(name, n)       chmod(name, n)
+#	define FSL_PLATFORM		"windows"
+#	define FSL_FILE_NAME_LIB	"fossil.dll"
+#	define FSL_EXE			".exe"
+#	define FSL_RUNTIME_PATH		"%CD%"
+#	define FSL_SLASH_NATIVE		'\\'
+#	define FSL_SLASH_NON_NATIVE	'/'
+#	define fsl_mkdir(name)		mkdir(name)
+#	define fsl_stat(name, st)	stat(name, st)
+#	define fsl_chmod(name, n)	chmod(name, n)
 #elif FSL_PLATFORM_LINUX
-#   define FSL_PLATFORM             "linux"
-#   define FSL_FILE_NAME_LIB        "libfossil.so"
-#   define FSL_EXE                  ""
-#   define FSL_RUNTIME_PATH         "$ORIGIN"
-#   define FSL_SLASH_NATIVE         '/'
-#   define FSL_SLASH_NON_NATIVE     '\\'
-#   define fsl_mkdir(name)          mkdir(name, 0755)
-#   define fsl_stat(name, st)       lstat(name, st)
-#   define fsl_chmod(name, n)       lchmod(name, n)
+#	define FSL_PLATFORM		"linux"
+#	define FSL_FILE_NAME_LIB	"libfossil.so"
+#	define FSL_EXE			""
+#	define FSL_RUNTIME_PATH		"$ORIGIN"
+#	define FSL_SLASH_NATIVE		'/'
+#	define FSL_SLASH_NON_NATIVE	'\\'
+#	define fsl_mkdir(name)		mkdir(name, 0755)
+#	define fsl_stat(name, st)	lstat(name, st)
+#	define fsl_chmod(name, n)	lchmod(name, n)
 #else
-#   error "Unknown Platform"
+#	error "Unknown Platform"
 #endif /* FSL_PLATFORM */
 
 #if FSL_PLATFORM_WIN
-#   define FSLAPI __declspec(dllexport) extern
+#	define FSLAPI __declspec(dllexport) extern
 #elif FSL_PLATFORM_LINUX
-#   define FSLAPI __attribute__((visibility("default"))) extern
+#	define FSLAPI __attribute__((visibility("default"))) extern
 #else
-#   define FSLAPI
+#	define FSLAPI
 #endif /* FSL_API */
 
 #endif /* FSL_API_H */

@@ -23,17 +23,17 @@
 #ifndef FSL_CONFIG_H
 #define FSL_CONFIG_H
 
-#define FSL_DIR_NAME_FONTS      "fossil/assets/fonts/"
-#define FSL_DIR_NAME_TEXTURES   "fossil/assets/textures/"
-#define FSL_DIR_NAME_SHADERS    "fossil/assets/shaders/"
-#define FSL_DIR_NAME_MODELS     "fossil/assets/models/"
-#define FSL_DIR_NAME_LOOKUPS    "fossil/assets/lookups/"
-#define FSL_DIR_NAME_LOGS       "fossil/logs/"
+#define FSL_DIR_NAME_FONTS		"fossil/assets/fonts/"
+#define FSL_DIR_NAME_TEXTURES		"fossil/assets/textures/"
+#define FSL_DIR_NAME_SHADERS		"fossil/assets/shaders/"
+#define FSL_DIR_NAME_MODELS		"fossil/assets/models/"
+#define FSL_DIR_NAME_LOOKUPS		"fossil/assets/lookups/"
+#define FSL_DIR_NAME_LOGS		"fossil/logs/"
 
-#define FSL_FILE_NAME_LOG_ERROR         "log_error.log"
-#define FSL_FILE_NAME_LOG_INFO          "log_info.log"
-#define FSL_FILE_NAME_LOG_EXTRA         "log_verbose.log"
-#define FSL_FILE_NAME_LOOKUP_RAND_TAB   "lookup_rand_tab.bin"
+#define FSL_FILE_NAME_LOG_ERROR		"log_error.log"
+#define FSL_FILE_NAME_LOG_INFO		"log_info.log"
+#define FSL_FILE_NAME_LOG_EXTRA		"log_verbose.log"
+#define FSL_FILE_NAME_LOOKUP_RAND_TAB	"lookup_rand_tab.bin"
 
 #define FSL_FILE_FORMAT_NAME_FOSSIL_MESH "fmesh"
 
@@ -59,7 +59,7 @@
 #define FSL_FONT_ATLAS_CELL_RESOLUTION 16 /* number of characters in a row/column */
 #define FSL_FONT_RESOLUTION_DEFAULT 128
 #define FSL_FONT_SIZE_DEFAULT 22
-#define FSL_TEXT_TAB_SIZE 4
+#define FSL_TEXT_TAB_SIZE 8
 #define FSL_TEXT_COLOR_SHADOW 0x00000060
 #define FSL_TEXT_OFFSET_SHADOW 2
 #define FSL_TEXTURE_WIDTH_MIN 2

@@ -1,4 +1,3 @@
-#include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/common/types.h"
 
 #include "deps/fossil/string/string.h"
@@ -39,10 +38,10 @@ u32 graph_tint[GRAPH_COUNT] = {
 	0x6f6fffa0
 };
 
-fsl_ui_element container = {0};
-fsl_ui_element rectangle[GRAPH_COUNT] = {0};
-fsl_ui_element graph[GRAPH_COUNT] = {0};
-fsl_ui_element label[GRAPH_COUNT] = {0};
+struct fsl_ui_element container = {0};
+struct fsl_ui_element rectangle[GRAPH_COUNT] = {0};
+struct fsl_ui_element graph[GRAPH_COUNT] = {0};
+struct fsl_ui_element label[GRAPH_COUNT] = {0};
 
 u64 container_gen = 0;
 u64 rectangle_gen[GRAPH_COUNT] = {0};
@@ -101,6 +100,8 @@ void gui_graphs_init(void)
 	}
 
 	fsl_ui_element_graph_range_set(&graph[GRAPH_FPS], 0.0f, 1000.0f);
++	fsl_ui_element_flags_add(&graph[GRAPH_CHUNK_SCHEDULER_REQUESTS],
+		FSL_FLAG_UI_GRAPH_NORMALIZE);
 
 	graphs_initialized = TRUE;
 }
@@ -116,7 +117,7 @@ void gui_graphs_bake(void)
 		0.0f, (f32)chunk_order.chunks_max);
 	fsl_ui_element_graph_range_set(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY],
 		0.0f, (f32)chunk_sched.buckets_max);
-	fsl_ui_element_graph_range_set(&graph[GRAPH_CHUNK_SCHEDULER_PRIORITY],
+	fsl_ui_element_graph_range_set(&graph[GRAPH_CHUNK_SCHEDULER_REQUESTS],
 		0.0f, (f32)chunk_order.chunks_max);
 
 	for (; i < GRAPH_COUNT; ++i)

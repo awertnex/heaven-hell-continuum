@@ -28,9 +28,9 @@
 
 #include "math.h"
 
-#define FSL_RAND_TAB_DIAMETER   48
-#define FSL_RAND_TAB_LAYER      (FSL_RAND_TAB_DIAMETER * FSL_RAND_TAB_DIAMETER)
-#define FSL_RAND_TAB_VOLUME     (FSL_RAND_TAB_LAYER * FSL_RAND_TAB_DIAMETER)
+#define FSL_RAND_TAB_DIAMETER	48
+#define FSL_RAND_TAB_LAYER	(FSL_RAND_TAB_DIAMETER * FSL_RAND_TAB_DIAMETER)
+#define FSL_RAND_TAB_VOLUME	(FSL_RAND_TAB_LAYER * FSL_RAND_TAB_DIAMETER)
 
 /**
  *  @brief can be used to shrink down big values when passed into
@@ -135,7 +135,7 @@ FSLAPI f32 fsl_perlin_noise_3d(f32 x, f32 y, f32 z, f32 amplitude, f32 frequency
  *  @return a value between [amplitude / 2, -amplitude / 2].
  */
 FSLAPI f32 fsl_perlin_noise_1d_ex(f32 x, f32 amplitude, f32 frequency,
-        u32 octaves, f32 amplitude_persistence, f32 frequency_persistence, u64 seed);
+	u32 octaves, f32 amplitude_persistence, f32 frequency_persistence, u64 seed);
 
 /**
  *  @brief get a perlin-noise sample at specified point.
@@ -153,7 +153,7 @@ FSLAPI f32 fsl_perlin_noise_1d_ex(f32 x, f32 amplitude, f32 frequency,
  *  @return a value between [amplitude / 2, -amplitude / 2].
  */
 FSLAPI f32 fsl_perlin_noise_2d_ex(f32 x, f32 y, f32 amplitude, f32 frequency,
-        u32 octaves, f32 amplitude_persistence, f32 frequency_persistence, u64 seed);
+	u32 octaves, f32 amplitude_persistence, f32 frequency_persistence, u64 seed);
 
 /**
  *  @brief get a perlin-noise sample at specified point.
@@ -172,6 +172,6 @@ FSLAPI f32 fsl_perlin_noise_2d_ex(f32 x, f32 y, f32 amplitude, f32 frequency,
  *  @return a value between [amplitude / 2, -amplitude / 2].
  */
 FSLAPI f32 fsl_perlin_noise_3d_ex(f32 x, f32 y, f32 z, f32 amplitude, f32 frequency,
-        u32 octaves, f32 amplitude_persistence, f32 frequency_persistence, u64 seed);
+	u32 octaves, f32 amplitude_persistence, f32 frequency_persistence, u64 seed);
 
 #endif /* FSL_MATH_NOISE_H */

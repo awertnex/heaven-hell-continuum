@@ -26,43 +26,40 @@
 
 #include "../debug/debug_static_assert.h"
 
-#include <float.h>
-
 #if FSL_PLATFORM_WIN
-typedef unsigned long long fsl_u64;
-typedef signed long long fsl_i64;
+	typedef unsigned long long fsl_u64;
+	typedef signed long long fsl_i64;
 #elif FSL_PLATFORM_LINUX
-typedef unsigned long fsl_u64;
-typedef signed long fsl_i64;
+	typedef unsigned long fsl_u64;
+	typedef signed long fsl_i64;
 #endif /* FSL_PLATFORM */
 
 #ifndef NULL
-#   define NULL ((void*)0)
+#	define NULL ((void *)0)
 #endif /* NULL */
 
 #ifndef TRUE
-#   define TRUE 1
+#	define TRUE 1
 #endif /* TRUE */
 
 #ifndef FALSE
-#   define FALSE 0
+#	define FALSE 0
 #endif /* FALSE */
 
 /* ---- data types ---------------------------------------------------------- */
 
-typedef unsigned char       u8;
-typedef unsigned short      u16;
-typedef unsigned int        u32;
-typedef fsl_u64             u64;
-typedef signed char         i8;
-typedef signed short        i16;
-typedef signed int          i32;
-typedef fsl_i64             i64;
-typedef float               f32;
-typedef double              f64;
-typedef char                str;
-typedef u8                  b8;
-typedef u32                 b32;
+typedef unsigned char	u8;
+typedef unsigned short	u16;
+typedef unsigned int	u32;
+typedef fsl_u64		u64;
+typedef signed char	i8;
+typedef signed short	i16;
+typedef signed int	i32;
+typedef fsl_i64		i64;
+typedef float		f32;
+typedef double		f64;
+typedef u8		b8;
+typedef u32		b32;
 
 FSL_STATIC_ASSERT(sizeof(u8) == 1, expected_u8_to_be_1_byte);
 FSL_STATIC_ASSERT(sizeof(u16) == 2, expected_u16_to_be_2_bytes);
@@ -77,73 +74,63 @@ FSL_STATIC_ASSERT(sizeof(f64) == 8, expected_f64_to_be_8_bytes);
 FSL_STATIC_ASSERT(sizeof(b8) == 1, expected_b8_to_be_1_byte);
 FSL_STATIC_ASSERT(sizeof(b32) == 4, expected_b32_to_be_4_bytes);
 
-/*  ensure 'IEEE 754' floating point standard */
-FSL_STATIC_ASSERT(FLT_RADIX == 2, expected_f32_to_be_binary);
-FSL_STATIC_ASSERT(FLT_MANT_DIG == 24, expected_f64_to_be_binary32);
-FSL_STATIC_ASSERT(DBL_MANT_DIG == 53, dexpected_f64_to_be_binary64);
-FSL_STATIC_ASSERT(DBL_MAX_EXP == 1024, expected_f64_to_be_binary64);
-
-typedef enum fsl_data_type
-{
-    FSL_DATA_TYPE_U8,
-    FSL_DATA_TYPE_U16,
-    FSL_DATA_TYPE_U32,
-    FSL_DATA_TYPE_U64,
-    FSL_DATA_TYPE_I8,
-    FSL_DATA_TYPE_I16,
-    FSL_DATA_TYPE_I32,
-    FSL_DATA_TYPE_I64,
-    FSL_DATA_TYPE_F32,
-    FSL_DATA_TYPE_F64
-} fsl_data_type;
+enum fsl_data_type {
+	FSL_DATA_TYPE_U8,
+	FSL_DATA_TYPE_U16,
+	FSL_DATA_TYPE_U32,
+	FSL_DATA_TYPE_U64,
+	FSL_DATA_TYPE_I8,
+	FSL_DATA_TYPE_I16,
+	FSL_DATA_TYPE_I32,
+	FSL_DATA_TYPE_I64,
+	FSL_DATA_TYPE_F32,
+	FSL_DATA_TYPE_F64
+}; /* fsl_data_type */
 
 /**
  *  @brief usually size of each index in an array, or total bytes for a single datum.
  */
-typedef u64         fsl_size;
+typedef u64	fsl_size;
 
 /**
  *  @brief usually number of indices in an array, or total bytes for a single datum.
  */
-typedef u64         fsl_len;
+typedef u64	fsl_len;
 
 /**
  *  @brief raw data capacity, in bytes.
  */
-typedef u64         fsl_cap;
+typedef u64	fsl_cap;
 
 /**
  *  @brief relative or absolute file system path.
  */
-typedef str         fsl_fs_path;
+typedef char	fsl_fs_path;
 
-typedef struct fsl_array
-{
-    u64 cursor;     /* current usage, in bytes */
-    fsl_cap cap;    /* current capacity of `buf`, in bytes */
-    void *buf;      /* raw data */
-} fsl_array;
+struct fsl_array {
+	u64 cursor;	/* current usage, in bytes */
+	fsl_cap cap;	/* current capacity of `buf`, in bytes */
+	void *buf;	/* raw data */
+}; /* fsl_array */
 
-typedef struct fsl_buf
-{
-    void **i;       /* members of `buf` */
-    void *buf;      /* raw data */
-    fsl_size size;  /* size of each member, in bytes */
-    fsl_len memb;   /* number of `i` members */
-    u64 cursor;     /* for iteration, optional */
-    b8 loaded;
-} fsl_buf;
+struct fsl_buf {
+	void **i;	/* members of `buf` */
+	void *buf;	/* raw data */
+	fsl_size size;	/* size of each member, in bytes */
+	fsl_len memb;	/* number of `i` members */
+	u64 cursor;	/* for iteration, optional */
+	b8 loaded;
+}; /* fsl_buf */
 
-typedef struct fsl_key_value
-{
-    b8 loaded;
-    void **key;     /* members of `buf_key` */
-    void **val;     /* members of `buf_val` */
-    void *buf_key;  /* raw data */
-    void *buf_val;  /* raw data */
-    fsl_len memb;   /* number of members */
-    u64 size_key;   /* size of each key, in bytes */
-    u64 size_val;   /* size of each val, in bytes */
-} fsl_key_value;
+struct fsl_key_value {
+	b8 loaded;
+	void **key;	/* members of `buf_key` */
+	void **val;	/* members of `buf_val` */
+	void *buf_key;	/* raw data */
+	void *buf_val;	/* raw data */
+	fsl_len memb;	/* number of members */
+	u64 size_key;	/* size of each key, in bytes */
+	u64 size_val;	/* size of each val, in bytes */
+}; /* fsl_key_value */
 
 #endif /* FSL_TYPES_H */

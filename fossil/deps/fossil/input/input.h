@@ -30,24 +30,20 @@
 
 #define FSL_DOUBLE_PRESS_TIME_INTERVAL 0.25
 
-typedef struct fsl_key_bind fsl_key_bind;
+enum fsl_mod_key {
+	FSL_SHIFT_LEFT = 1,
+	FSL_SHIFT_RIGHT = 2,
+	FSL_CONTROL_LEFT = 1,
+	FSL_CONTROL_RIGHT = 2,
+	FSL_ALT_LEFT = 1,
+	FSL_ALT_RIGHT = 2,
+	FSL_SUPER_LEFT = 1,
+	FSL_SUPER_RIGHT = 2
+}; /* fsl_mod_key */
 
-typedef enum fsl_mod_key
-{
-    FSL_SHIFT_LEFT = 1,
-    FSL_SHIFT_RIGHT = 2,
-    FSL_CONTROL_LEFT = 1,
-    FSL_CONTROL_RIGHT = 2,
-    FSL_ALT_LEFT = 1,
-    FSL_ALT_RIGHT = 2,
-    FSL_SUPER_LEFT = 1,
-    FSL_SUPER_RIGHT = 2
-} fsl_mod_key;
-
-struct fsl_key_bind
-{
-    u32 code;
-    u32 mod; /* enum @ref mod_key_flag (internal enum) */
+struct fsl_key_bind {
+	u32 code;
+	u32 mod; /* enum @ref mod_key_flag (internal enum) */
 }; /* fsl_key_bind */
 
 /**
@@ -61,16 +57,17 @@ struct fsl_key_bind
  *
  *  @return `(fsl_key_bind){0}` on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI fsl_key_bind fsl_key_bind_init(fsl_key_code code,
-        fsl_mod_key shift, fsl_mod_key ctrl, fsl_mod_key alt, fsl_mod_key super);
+FSLAPI struct fsl_key_bind fsl_key_bind_init(enum fsl_key_code code,
+	enum fsl_mod_key shift, enum fsl_mod_key ctrl,
+	enum fsl_mod_key alt, enum fsl_mod_key super);
 
-FSLAPI b8 fsl_is_mouse_press(fsl_key_bind button);
-FSLAPI b8 fsl_is_mouse_press_double(fsl_key_bind button);
-FSLAPI b8 fsl_is_mouse_hold(fsl_key_bind button);
-FSLAPI b8 fsl_is_mouse_release(fsl_key_bind button);
-FSLAPI b8 fsl_is_key_press(fsl_key_bind key);
-FSLAPI b8 fsl_is_key_press_double(fsl_key_bind key);
-FSLAPI b8 fsl_is_key_hold(fsl_key_bind key);
-FSLAPI b8 fsl_is_key_release(fsl_key_bind key);
+FSLAPI b8 fsl_is_mouse_press(struct fsl_key_bind button);
+FSLAPI b8 fsl_is_mouse_press_double(struct fsl_key_bind button);
+FSLAPI b8 fsl_is_mouse_hold(struct fsl_key_bind button);
+FSLAPI b8 fsl_is_mouse_release(struct fsl_key_bind button);
+FSLAPI b8 fsl_is_key_press(struct fsl_key_bind key);
+FSLAPI b8 fsl_is_key_press_double(struct fsl_key_bind key);
+FSLAPI b8 fsl_is_key_hold(struct fsl_key_bind key);
+FSLAPI b8 fsl_is_key_release(struct fsl_key_bind key);
 
 #endif /* FSL_INPUT_H */

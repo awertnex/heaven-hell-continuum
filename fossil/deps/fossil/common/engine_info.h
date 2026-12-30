@@ -23,18 +23,18 @@
 #ifndef FSL_ENGINE_INFO_H
 #define FSL_ENGINE_INFO_H
 
-#define FSL_ENGINE_AUTHOR           "Lily Awertnex"
-#define FSL_ENGINE_NAME             "Fossil Engine"
-#define FSL_ENGINE_C_STD            "c89"
+#define FSL_ENGINE_AUTHOR		"Lily Awertnex"
+#define FSL_ENGINE_NAME			"Fossil Engine"
+#define FSL_ENGINE_C_STD		"c89"
 
-#define FSL_ENGINE_VERSION_STABLE   ""
-#define FSL_ENGINE_VERSION_BETA     "-beta"
-#define FSL_ENGINE_VERSION_ALPHA    "-alpha"
-#define FSL_ENGINE_VERSION_DEV      "-dev"
+#define FSL_ENGINE_VERSION_STABLE	""
+#define FSL_ENGINE_VERSION_BETA		"-beta"
+#define FSL_ENGINE_VERSION_ALPHA	"-alpha"
+#define FSL_ENGINE_VERSION_DEV		"-dev"
 
-#define FSL_ENGINE_VERSION_MAJOR    0
-#define FSL_ENGINE_VERSION_MINOR    31
-#define FSL_ENGINE_VERSION_PATCH    0
-#define FSL_ENGINE_VERSION_BUILD    FSL_ENGINE_VERSION_BETA
+#define FSL_ENGINE_VERSION_MAJOR	0
+#define FSL_ENGINE_VERSION_MINOR	32
+#define FSL_ENGINE_VERSION_PATCH	0
+#define FSL_ENGINE_VERSION_BUILD	FSL_ENGINE_VERSION_BETA
 
 #endif /* FSL_ENGINE_INFO_H */
