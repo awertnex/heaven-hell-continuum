@@ -518,7 +518,12 @@ retry_resolve:
 				collision_info = fsl_swept_aabb_get(
 					player->state.bbox, block_box, displacement);
 
-				if (collision_info.hit) {
+#if 0 /* TODO: fix Swept AABB collision resolution getting stuck in blocks */
+				if (collision_info.hit)
+#else
+				if (fsl_is_intersect_aabb(player->state.bbox, block_box))
+#endif /* temp disable */
+				{
 					fsl_swept_aabb_resolve(&collision_info);
 					player_collision_resolve(player, &collision_info, *block);
 					resolved = TRUE;
@@ -555,10 +560,9 @@ void player_collision_resolve(struct player *player, struct fsl_collision_info *
 	}
 
 	if (collision_info->normal.z > 0.0) {
-		if (!(player->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)) {
+		if (!(player->state.flag & FLAG_PLAYER_CINEMATIC_MOTION))
 			player->state.flag &= ~FLAG_PLAYER_FLYING;
-			player->state.flag |= FLAG_PLAYER_CAN_JUMP;
-		}
+		player->state.flag |= FLAG_PLAYER_CAN_JUMP;
 
 		block_physics_material = &hhc_block_buf[GET_BLOCK_ID(block)].physics_material;
 	}

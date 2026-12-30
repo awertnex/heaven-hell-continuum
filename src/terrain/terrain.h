@@ -10,6 +10,10 @@
 
 #include "biome.h"
 
+/**
+ *  @brief terrain noise specification and preferences for a single terrain
+ *  shaper.
+ */
 struct terrain_noise_spec {
 	u64 noise_count;
 	u64 biome_count;
@@ -20,32 +24,44 @@ struct terrain_noise_spec {
 	b8 initialized;
 }; /* terrain_noise_spec */
 
+/**
+ *  @brief final terrain sample info.
+ */
 struct terrain_sample {
 	enum biome_index biome;
 	enum block_id block_id;
 	f64 value;
 }; /* terrain_sample */
 
+struct terrain_shaper_context;
+
 /**
  *  @return TRUE if work was done, FALSE for decoy function.
  */
-typedef b8 hhc_sampler_noise_axis_update_func(struct fsl_torus_sampler_context *ctx, u8 axis);
+typedef b8 hhc_sampler_noise_axis_update_func(struct fsl_torus_sampler_context *ctx, u8 axis,
+	struct terrain_shaper_context *ctx_shaper);
 
 /**
  *  @brief finalize all noise maps in context to prepare for terrain shaping.
  *
  *  @remark use quintic interpolation internally.
  */
-typedef void hhc_sampler_noise_bake_func(struct fsl_torus_sampler_context *ctx);
+typedef void hhc_sampler_noise_bake_func(struct fsl_torus_sampler_context *ctx,
+	struct terrain_shaper_context *ctx_shaper);
 
 /**
  *  @brief terrain shaping function.
  */
 typedef chunk_work_cost hhc_terrain_shape_func(struct terrain_sample *terrain,
-	struct fsl_torus_sampler_context *ctx);
+	struct fsl_torus_sampler_context *ctx,
+	struct terrain_shaper_context *ctx_shaper);
 
 typedef void hhc_terrain_free_func(void);
 
+/**
+ *  @brief a single terrain shaper, one pass in terrain generation, can hold
+ *  multiple noise evaluations.
+ */
 struct terrain_shaper {
 	u32 noise_count;
 	struct fsl_torus_sampler ts;
@@ -55,9 +71,13 @@ struct terrain_shaper {
 	hhc_terrain_shape_func *shape_func;
 }; /* terrain_shaper */
 
+/**
+ *  @brief a terrain shaper context, holds all shapers for a complete terrain.
+ */
 struct terrain_shaper_context {
 	u32 count; /* number of shaper slots allocated */
 	u32 cursor; /* number of shapers pushed */
+	u32 curr; /* index of current shaper being evaluated */
 	u64 seed;
 	struct fsl_torus_sampler_context ts_ctx;
 	struct terrain_shaper *shaper;
@@ -123,6 +143,6 @@ void terrain_shaper_context_free(struct terrain_shaper_context *ctx);
  *
  *  @return FALSE.
  */
-b8 sampler_noise_axis_update_none_func(struct fsl_torus_sampler_context *ctx, u8 axis);
+hhc_sampler_noise_axis_update_func sampler_noise_axis_update_none_func;
 
 #endif /* HHC_TERRAIN_H */

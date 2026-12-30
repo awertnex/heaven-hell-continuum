@@ -125,8 +125,8 @@ struct chunk_bucket {
 struct chunk_scheduler {
 	struct fsl_mem_handle handle_p;
 	struct fsl_mem_handle handle_bucket;
-	struct chunk **p;	/* cached pointer from `schedule` */
-	struct chunk_bucket *bucket; /* cached pointer from `bucket` */
+	struct chunk **p;	/* cached pointer from `handle_p` */
+	struct chunk_bucket *bucket; /* cached pointer from `handle_bucket` */
 	u32 buckets_max;	/* total number of members in `bucket` */
 
 	u64 count;		/* for debug: number of chunks scheduled */
@@ -197,7 +197,8 @@ chunk_work_func chunk_work_generate_func;
  *
  *  automatically called from @ref chunk_work_generate_func().
  */
-chunk_work_cost chunk_generate_internal(struct terrain_shaper *shaper,
+chunk_work_cost chunk_generate_internal(struct terrain_shaper_context *ctx,
+	struct terrain_shaper *shaper, u32 shaper_index,
 	struct chunk_neighbors_full *cnf,
 	chunk_work_budget budget, struct chunk_receipt *receipt);
 

@@ -299,7 +299,7 @@ void gui_draw_ui_item(u32 item_id, f32 pos_x, f32 pos_y, v2i32 render_size)
 	/* 3D space */
 	transform = fsl_multiply_m4f32(rotation_yaw, rotation_pitch);
 	transform = fsl_multiply_m4f32(transform,
-			ui_item_data_internal.camera.projection.perspective);
+		ui_item_data_internal.camera.projection.perspective);
 
 	/* UI space */
 	transform = fsl_multiply_m4f32(scale, transform);
@@ -309,7 +309,7 @@ void gui_draw_ui_item(u32 item_id, f32 pos_x, f32 pos_y, v2i32 render_size)
 	glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
 
 	glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.item_id_buf.id);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(GLuint), &item_id, GL_DYNAMIC_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(u32), &item_id, GL_DYNAMIC_DRAW);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 	glBindVertexArray(ui_item_data_internal.mesh_unit_cube.vao);

@@ -29,6 +29,7 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"settings/settings.c",
     DIR_SRC"terrain/biome.c",
     DIR_SRC"terrain/terrain.c",
+    DIR_SRC"terrain/terrain_shapers/default/default.c",
     DIR_SRC"assets.c",
     DIR_SRC"common.c",
     DIR_SRC"dir.c",
