@@ -14,46 +14,46 @@
 
 /* ---- movement ------------------------------------------------------------ */
 
-fsl_key_bind bind_walk_forward = {0};
-fsl_key_bind bind_walk_backward = {0};
-fsl_key_bind bind_strafe_left = {0};
-fsl_key_bind bind_strafe_right = {0};
-fsl_key_bind bind_jump = {0};
-fsl_key_bind bind_sprint = {0};
-fsl_key_bind bind_sneak = {0};
+struct fsl_key_bind bind_walk_forward = {0};
+struct fsl_key_bind bind_walk_backward = {0};
+struct fsl_key_bind bind_strafe_left = {0};
+struct fsl_key_bind bind_strafe_right = {0};
+struct fsl_key_bind bind_jump = {0};
+struct fsl_key_bind bind_sprint = {0};
+struct fsl_key_bind bind_sneak = {0};
 
 /* ---- gameplay ------------------------------------------------------------ */
 
-fsl_key_bind bind_attack_or_destroy = {0};
-fsl_key_bind bind_build_or_use = {0};
-fsl_key_bind bind_sample_block = {0};
-fsl_key_bind bind_drop_item = {0};
-fsl_key_bind bind_hotbar[2][CONTAINER_ROW_MAX] = {0};
-fsl_key_bind bind_inventory = {0};
+struct fsl_key_bind bind_attack_or_destroy = {0};
+struct fsl_key_bind bind_build_or_use = {0};
+struct fsl_key_bind bind_sample_block = {0};
+struct fsl_key_bind bind_drop_item = {0};
+struct fsl_key_bind bind_hotbar[2][CONTAINER_ROW_MAX] = {0};
+struct fsl_key_bind bind_inventory = {0};
 
 /* ---- miscellaneous ------------------------------------------------------- */
 
-fsl_key_bind bind_pause = {0};
-fsl_key_bind bind_command_line = {0};
-fsl_key_bind bind_toggle_hud = {0};
-fsl_key_bind bind_take_screenshot = {0};
-fsl_key_bind bind_toggle_debug = {0};
-fsl_key_bind bind_toggle_cinematic_motion = {0};
-fsl_key_bind bind_toggle_perspective = {0};
-fsl_key_bind bind_toggle_fullscreen = {0};
-fsl_key_bind bind_zoom = {0};
-fsl_key_bind bind_toggle_flashlight = {0};
+struct fsl_key_bind bind_pause = {0};
+struct fsl_key_bind bind_command_line = {0};
+struct fsl_key_bind bind_toggle_hud = {0};
+struct fsl_key_bind bind_take_screenshot = {0};
+struct fsl_key_bind bind_toggle_debug = {0};
+struct fsl_key_bind bind_toggle_cinematic_motion = {0};
+struct fsl_key_bind bind_toggle_perspective = {0};
+struct fsl_key_bind bind_toggle_fullscreen = {0};
+struct fsl_key_bind bind_zoom = {0};
+struct fsl_key_bind bind_toggle_flashlight = {0};
 
 /* ---- debug & menu -------------------------------------------------------- */
 
 /* TODO: navigate menus with arrow keys.
  */
-fsl_key_bind bind_left = {0};
-fsl_key_bind bind_right = {0};
-fsl_key_bind bind_down = {0};
-fsl_key_bind bind_up = {0};
+struct fsl_key_bind bind_left = {0};
+struct fsl_key_bind bind_right = {0};
+struct fsl_key_bind bind_down = {0};
+struct fsl_key_bind bind_up = {0};
 
-fsl_key_bind bind_toggle_super_debug = {0};
+struct fsl_key_bind bind_toggle_super_debug = {0};
 
 void input_init(void)
 {

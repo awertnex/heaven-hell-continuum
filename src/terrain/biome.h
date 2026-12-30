@@ -26,7 +26,7 @@ enum biome_index {
 }; /* biome_index */
 
 struct biome {
-	str name[FSL_ID_CAP];
+	char name[FSL_ID_CAP];
 	f64 spec[BIOME_NOISE_COUNT]; /* preferred value for each noise */
 	enum block_id favorite_block;
 }; /* biome */
@@ -34,7 +34,7 @@ struct biome {
 /**
  *  @brief initialize a biome.
  */
-struct biome biome_init(str *name,
+struct biome biome_init(char *name,
 	f64 temperature, f64 humidity, f64 extremity,
 	f64 roughness, f64 depth, f64 life,
 	enum block_id favorite_block);

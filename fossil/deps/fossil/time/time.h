@@ -30,9 +30,9 @@
 
 #define FSL_SEC2MSEC 1000
 #define FSL_MSEC2SEC 0.001
-#define FSL_SEC2USEC FSL_SUFFIX_CONCAT(1000000, FSL_PLATFORM_SUFFIX_U64)
+#define FSL_SEC2USEC FSL_CONCAT(1000000, FSL_SUFFIX_U64)
 #define FSL_USEC2SEC 0.000001
-#define FSL_SEC2NSEC FSL_SUFFIX_CONCAT(1000000000, FSL_PLATFORM_SUFFIX_U64)
+#define FSL_SEC2NSEC FSL_CONCAT(1000000000, FSL_SUFFIX_U64)
 #define FSL_NSEC2SEC 0.000000001
 
 /**
@@ -93,7 +93,7 @@ FSLAPI u64 fsl_time_delta_nsec_get(void);
  *
  *  implemented in `time_<PLATFORM>.c`.
  */
-FSLAPI void fsl_time_str_get(str *dst, const str *format);
+FSLAPI void fsl_time_str_get(char *dst, const char *format);
 
 /**
  *  @brief sleep for `nsec` nanoseconds.

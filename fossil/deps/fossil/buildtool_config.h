@@ -32,54 +32,50 @@
 
 #if FSL_PLATFORM_WIN
 
-#   define FSL_DEPLOYMENT "win64"
+#	define FSL_DEPLOYMENT "win64"
 
-    /**
-     *  @brief for the engine itself.
-     */
-    static const str fsl_str_libs_internal[][CMD_SIZE] =
-    {
-        "-Llib/"FSL_PLATFORM,
-        "-lm",
-        "-lglfw3"
-    };
+	/**
+	 *  @brief for the engine itself.
+	 */
+	static const char fsl_str_libs_internal[][CMD_SIZE] = {
+		"-Llib/"FSL_PLATFORM,
+		"-lm",
+		"-lglfw3"
+	};
 
-    /**
-     *  @brief for the including software.
-     */
-    static const str fsl_str_libs[][CMD_SIZE] =
-    {
-        "-Lfossil/lib/"FSL_PLATFORM,
-        "-lm",
-        "-lglfw3",
-        "-lfossil"
-    };
+	/**
+	 *  @brief for the including software.
+	 */
+	static const char fsl_str_libs[][CMD_SIZE] = {
+		"-Lfossil/lib/"FSL_PLATFORM,
+		"-lm",
+		"-lglfw3",
+		"-lfossil"
+	};
 
 #else
 
-#   define FSL_DEPLOYMENT "linux-x86_64"
+#	define FSL_DEPLOYMENT "linux-x86_64"
 
-    /**
-     *  @brief for the engine itself.
-     */
-    static const str fsl_str_libs_internal[][CMD_SIZE] =
-    {
-        "-Llib/"FSL_PLATFORM,
-        "-lm",
-        "-lmvec",
-        "-lglfw"
-    };
+	/**
+	 *  @brief for the engine itself.
+	 */
+	static const char fsl_str_libs_internal[][CMD_SIZE] = {
+		"-Llib/"FSL_PLATFORM,
+		"-lm",
+		"-lmvec",
+		"-lglfw"
+	};
 
-    /**
-     *  @brief for the including software.
-     */
-    static const str fsl_str_libs[][CMD_SIZE] =
-    {
-        "-Lfossil/lib/"FSL_PLATFORM,
-        "-lm",
-        "-lglfw",
-        "-lfossil"
-    };
+	/**
+	 *  @brief for the including software.
+	 */
+	static const char fsl_str_libs[][CMD_SIZE] = {
+		"-Lfossil/lib/"FSL_PLATFORM,
+		"-lm",
+		"-lglfw",
+		"-lfossil"
+	};
 
 #endif /* FSL_PLATFORM */
 
@@ -92,7 +88,7 @@
  *  @param cmd CMD to push engine's required libs to, if `NULL`, internal CMD is
  *  used.
  */
-static void fsl_engine_libs_link(bt_buf *cmd);
+static void fsl_engine_libs_link(struct bt_buf *cmd);
 
 /**
  *  @brief link engine's dependencies with the including software for run time.
@@ -100,28 +96,28 @@ static void fsl_engine_libs_link(bt_buf *cmd);
  *  @param cmd CMD to push application's runtime path to, if `NULL`, internal
  *  CMD is used.
  */
-static void fsl_engine_runtime_path_set(bt_buf *cmd);
+static void fsl_engine_runtime_path_set(struct bt_buf *cmd);
 
 /* ---- section: implementation --------------------------------------------- */
 
-void fsl_engine_libs_link(bt_buf *cmd)
+void fsl_engine_libs_link(struct bt_buf *cmd)
 {
-    u32 i = 0;
-    bt_buf *cmdp = cmd;
-    if (!cmd)
-        cmdp = &cmd_internal;
+	u32 i = 0;
+	struct bt_buf *cmdp = cmd;
+	if (!cmd)
+		cmdp = &cmd_internal;
 
-    for (i = 0; i < arr_len(fsl_str_libs); ++i)
-        cmd_push(cmdp, fsl_str_libs[i]);
+	for (i = 0; i < arr_len(fsl_str_libs); ++i)
+		cmd_push(cmdp, fsl_str_libs[i]);
 }
 
-void fsl_engine_runtime_path_set(bt_buf *cmd)
+void fsl_engine_runtime_path_set(struct bt_buf *cmd)
 {
-    bt_buf *cmdp = cmd;
-    if (!cmd)
-        cmdp = &cmd_internal;
+	struct bt_buf *cmdp = cmd;
+	if (!cmd)
+		cmdp = &cmd_internal;
 
-    cmd_push(cmdp, "-Wl,-rpath=" RUNTIME_PATH);
+	cmd_push(cmdp, "-Wl,-rpath=" RUNTIME_PATH);
 }
 
 #endif /* FSL_BUILDTOOL_CONFIG_H */

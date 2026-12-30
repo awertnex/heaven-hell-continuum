@@ -1,5 +1,4 @@
 #include "deps/fossil/common/config.h"
-#include "deps/fossil/assets/assets.h"
 #include "deps/fossil/engine/engine_assets.h"
 #include "deps/fossil/logger/logger.h"
 #include "deps/fossil/math/math.h"
@@ -14,7 +13,7 @@
 #include "super_debugger.h"
 #include "super_debugger_callbacks.h"
 
-static str str_sdb_button_text_internal[UI_ELEMENT_SDB_BUTTON_COUNT][FSL_ID_CAP] = {
+static char str_sdb_button_text_internal[UI_ELEMENT_SDB_BUTTON_COUNT][FSL_ID_CAP] = {
 	"Toggle Logger",
 	"Toggle Trans blocks",
 	"Toggle Bounding Boxes",
@@ -27,7 +26,7 @@ static str str_sdb_button_text_internal[UI_ELEMENT_SDB_BUTTON_COUNT][FSL_ID_CAP]
 };
 
 void (*sdb_button_click_func[UI_ELEMENT_SDB_BUTTON_COUNT])(
-	fsl_ui_event event, void *data) = {
+	struct fsl_ui_event event, void *data) = {
 	super_debugger_button_click_func_toggle_logger,
 	super_debugger_button_click_func_toggle_trans_blocks,
 	super_debugger_button_click_func_toggle_bounding_boxes,
@@ -40,8 +39,8 @@ void (*sdb_button_click_func[UI_ELEMENT_SDB_BUTTON_COUNT])(
 };
 
 
-fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT] = {0};
-fsl_ui_element ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT] = {0};
+struct fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT] = {0};
+struct fsl_ui_element ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT] = {0};
 u64 ui_element_sdb_panel_gen[UI_ELEMENT_SDB_PANEL_COUNT] = {0};
 u64 ui_element_sdb_button_gen[UI_ELEMENT_SDB_BUTTON_COUNT] = {0};
 
@@ -50,7 +49,7 @@ static i32 logger_scroll_pos = 0;
 void super_debugger_init(v2i32 render_size)
 {
 	u32 i = 0;
-	fsl_ui_element *p = NULL;
+	struct fsl_ui_element *p = NULL;
 	u64 *p_gen = NULL;
 
 	/* element: panel: config */
@@ -90,7 +89,8 @@ void super_debugger_init(v2i32 render_size)
 	super_debugger_update(render_size);
 }
 
-void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *parent,
+void super_debugger_button_init_func(
+	struct fsl_ui_element *button, struct fsl_ui_element *parent,
 	fsl_ui_event_func click_func, u64 *gen)
 {
 	fsl_ui_element_init(button, FSL_UI_ELEMENT_TYPE_BUTTON);
@@ -111,7 +111,7 @@ void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *par
 		fsl_ui_element_attach(parent, button);
 }
 
-void super_debugger_button_update_func(fsl_ui_element *button, i32 row)
+void super_debugger_button_update_func(struct fsl_ui_element *button, i32 row)
 {
 	fsl_ui_element_position_set(button, 0, 0, 0, 0,
 		-SET_MARGIN, SET_MARGIN + row * SDB_BUTTON_SPACING);
@@ -135,7 +135,7 @@ void super_debugger_draw(v2i32 render_size)
 	i32 logger_panel_height =
 		ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER].transform.baked.size.y -
 		SET_MARGIN * settings.gui_scale;
-	fsl_log_entry *log_entry = NULL;
+	struct fsl_log_entry *log_entry = NULL;
 	u32 index = 0;
 	i32 i = 0;
 
@@ -219,7 +219,7 @@ void super_debugger_panel_config_height_set(b8 logger_panel_is_visible)
 			ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER].transform.baked.size.y +
 			SET_MARGIN;
 		height = fsl_clamp_i32(height,
-			((fsl_ui_element_panel*)ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG].body.p)->quad.slice_size * 4,
+			((struct fsl_ui_element_panel*)ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG].body.p)->quad.slice_size * 4,
 			render->size.y);
 	}
 

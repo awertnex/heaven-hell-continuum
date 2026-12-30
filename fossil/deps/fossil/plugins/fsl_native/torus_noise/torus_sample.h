@@ -28,18 +28,17 @@
 
 #include "../../../math/vector.h"
 
-typedef struct fsl_torus_sample
-{
-    f64 v[3];   /* position */
-    i64 a[3];   /* `v` floor */
-    i64 b[3];   /* `v` ceil */
-    f64 dv[3];  /* `v` delta */
-    f64 dw[3];  /* `v` weight */
-    f64 da[3];  /* `a` delta */
-    f64 db[3];  /* `b` delta */
-} fsl_torus_sample;
+struct fsl_torus_sample {
+	f64 v[3];   /* position */
+	i64 a[3];   /* `v` floor */
+	i64 b[3];   /* `v` ceil */
+	f64 dv[3];  /* `v` delta */
+	f64 dw[3];  /* `v` weight */
+	f64 da[3];  /* `a` delta */
+	f64 db[3];  /* `b` delta */
+}; /* fsl_torus_sample */
 
-typedef f64 (*fsl_torus_sample_lerp_func)(const f64 *n, const f64 *t);
+typedef f64 fsl_torus_sample_lerp_func(const f64 *n, const f64 *t);
 
 FSLAPI f64 fsl_torus_sample_nolerp(const f64 *n, const f64 *t);
 FSLAPI f64 fsl_torus_sample_lerp(const f64 *n, const f64 *t);
@@ -47,8 +46,8 @@ FSLAPI f64 fsl_torus_sample_bilerp(const f64 *n, const f64 *t);
 FSLAPI f64 fsl_torus_sample_trilerp(const f64 *n, const f64 *t);
 FSLAPI v2f64 fsl_torus_sample_gradient_2d(i32 x, i32 y, u64 seed);
 FSLAPI v3f64 fsl_torus_sample_gradient_3d(i32 x, i32 y, i32 z, u64 seed);
-FSLAPI void fsl_torus_sample_axis_init(fsl_torus_sample *s, u8 axis, f64 pos, f64 frequency);
-FSLAPI f64 fsl_torus_sample_make_2d(const fsl_torus_sample *s, f64 amplitude, u64 seed);
-FSLAPI f64 fsl_torus_sample_make_3d(const fsl_torus_sample *s, f64 amplitude, u64 seed);
+FSLAPI void fsl_torus_sample_axis_init(struct fsl_torus_sample *s, u8 axis, f64 pos, f64 frequency);
+FSLAPI f64 fsl_torus_sample_make_2d(const struct fsl_torus_sample *s, f64 amplitude, u64 seed);
+FSLAPI f64 fsl_torus_sample_make_3d(const struct fsl_torus_sample *s, f64 amplitude, u64 seed);
 
 #endif /* FSL_TORUS_SAMPLE_H */

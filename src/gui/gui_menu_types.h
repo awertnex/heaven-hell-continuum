@@ -1,8 +1,6 @@
 #ifndef HHC_GUI_MENU_TYPES_H
 #define HHC_GUI_MENU_TYPES_H
 
-#include "deps/fossil/common/types.h"
-
 /*
  * requirements for adding menu IDs:
  *	- menu ID enum entry.

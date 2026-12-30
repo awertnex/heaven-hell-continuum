@@ -11,7 +11,7 @@ struct setting_handle_header {
 
 struct setting_handle {
 	struct setting_handle_header header;
-	str name[FSL_ID_CAP];
+	char name[FSL_ID_CAP];
 
 	struct /* flag */ {
 		b8 initialized;	/* ID and data given */

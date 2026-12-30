@@ -92,8 +92,6 @@ enum fbo {
 }; /* fbo */
 
 enum font {
-	FONT_REG,
-	FONT_REG_BOLD,
 	FONT_MONO,
 	FONT_MONO_BOLD,
 	FONT_COUNT

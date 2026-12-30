@@ -1,13 +1,15 @@
 #ifndef HHC_CHUNK_WORK_H
 #define HHC_CHUNK_WORK_H
 
-#include "deps/fossil/common/types.h"
+#include "deps/fossil/common/common_macros.h"
 #include "deps/fossil/common/limits.h"
+#include "deps/fossil/common/platform.h"
+#include "deps/fossil/common/types.h"
 
 #include "deps/fossil/math/vector.h"
 
-#define CHUNK_WORK_BUDGET_DEFAULT 3000000000ul
-#define CHUNK_WORK_BUDGET_CRITICAL 6000000000ul
+#define CHUNK_WORK_BUDGET_DEFAULT	FSL_CONCAT(3000000000, FSL_SUFFIX_U64)
+#define CHUNK_WORK_BUDGET_CRITICAL	FSL_CONCAT(6000000000, FSL_SUFFIX_U64)
 #define CHUNK_WORK_PAYCUT 1.4
 #define CHUNK_RECEIPT_LINE_CAP 48
 #define CHUNK_RECEIPT_CAP (CHUNK_RECEIPT_LINE_CAP * 32)
@@ -47,8 +49,8 @@ struct chunk_receipt {
 }; /* chunk_receipt */
 
 struct chunk_receipt_printed {
-	str cost[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP];
-	str printed[CHUNK_RECEIPT_CAP];
+	char cost[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP];
+	char printed[CHUNK_RECEIPT_CAP];
 }; /* chunk_receipt_printed */
 
 /**

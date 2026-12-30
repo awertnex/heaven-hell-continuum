@@ -30,27 +30,12 @@
 
 #include "../../external/glad/gl.h"
 
-typedef struct fsl_mesh fsl_mesh;
-
-struct fsl_mesh
-{
-    fsl_asset asset;
-    GLuint vao;
-
-    /**
-     *  @brief mesh vertex data.
-     */
-    fsl_vbo vertex_buf;
-
-    /**
-     *  @brief mesh indices of vertex data.
-     */
-    fsl_ebo index_buf;
-
-    /**
-     *  @brief model transform data (location, rotation and scale).
-     */
-    fsl_vbo transform_buf;
+struct fsl_mesh {
+	struct fsl_asset_head head;
+	GLuint vao;
+	struct fsl_vbo vertex_buf; /* mesh vertex data */
+	struct fsl_vbo index_buf; /* mesh indices of vertex data */
+	struct fsl_vbo transform_buf; /* model transform data (location, rotation and scale) */
 }; /* fsl_mesh */
 
 /**
@@ -63,53 +48,46 @@ struct fsl_mesh
  *    extension specified, even if original file not found.
  *
  *  @param mesh pointer to `fsl_mesh` to store mesh data into.
- *
- *  @param name asset display name (optional) (@ref fsl_asset_metadata_set() parameter).
- *
- *  @param name_id asset stable, unique name for asset-search, and logging (optional) (@ref fsl_asset_metadata_set() parameter).
- *  naming convention: "[a-z_][a-z0-9_]*", or:
- *      - no leading digits.
- *      - only lowercase characters, digits 0 -> 9 and underscores.
- *
- *  @param file base file name (optional) (@ref fsl_asset_metadata_set() parameter).
- *  @param path path to asset file without file name (optional) (@ref fsl_asset_metadata_set() parameter).
+ *  @param name asset display name. (optional)
+ *  @param name_id asset stable, unique name for asset-search, and logging.
+ *  @param file base file name. (optional)
+ *  @param path path to asset file without file name. (optional)
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mesh_load(fsl_mesh *mesh,
-        const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file, const fsl_path *path);
+FSLAPI u32 fsl_mesh_load(struct fsl_mesh *mesh,
+	const fsl_name *name, const fsl_name_id *name_id,
+	const fsl_file *file, const fsl_path *path);
 
 /**
  *  @brief draw mesh through the lens of `camera` at specified transforms.
  */
-FSLAPI void fsl_mesh_draw(const fsl_mesh *mesh, const fsl_camera *camera,
-        GLuint texture_id,
-        f32 pos_x, f32 pos_y, f32 pos_z,
-        f32 roll, f32 pitch, f32 yaw,
-        f32 scale_x, f32 scale_y, f32 scale_z);
+FSLAPI void fsl_mesh_draw(const struct fsl_mesh *mesh, const struct fsl_camera *camera,
+	GLuint texture_id,
+	f32 pos_x, f32 pos_y, f32 pos_z,
+	f32 roll, f32 pitch, f32 yaw,
+	f32 scale_x, f32 scale_y, f32 scale_z);
 
 /**
  *  @param attrib pointer to a function to set attribute arrays for `mesh->vao`
  *  (e.g., &attrib_vec3, set a single vec3 attribute array).
  *
- *  @param name asset display name (optional) (@ref fsl_asset_metadata_set() parameter).
- *
- *  @param name_id asset stable, unique name for asset-search, and logging (optional) (@ref fsl_asset_metadata_set() parameter).
- *  naming convention: "[a-z_][a-z0-9_]*", or:
- *      - no leading digits.
- *      - only lowercase characters, digits 0 -> 9 and underscores.
- *
- *  @param file base file name (optional) (@ref fsl_asset_metadata_set() parameter).
- *  @param path path to asset file without file name (optional) (@ref fsl_asset_metadata_set() parameter).
+ *  @param name asset display name. (optional)
+ *  @param name_id asset stable, unique name for asset-search, and logging.
+ *  @param file base file name. (optional)
+ *  @param path path to asset file without file name. (optional)
+ *  @param attrib any of 'fsl_attrib_*()' functions, from 'shaders/' module.
  *  @param usage `GL_<x>_DRAW`.
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mesh_generate(fsl_mesh *mesh,
-        const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file, const fsl_path *path,
-        void (*attrib)(void), GLenum usage,
-        GLuint vertex_buf_len, GLuint index_buf_len, GLfloat *vertex_data, GLuint *index_data);
+FSLAPI u32 fsl_mesh_generate(struct fsl_mesh *mesh,
+	const fsl_name *name, const fsl_name_id *name_id,
+	const fsl_file *file, const fsl_path *path,
+	void attrib(void), GLenum usage,
+	GLuint vertex_buf_len, GLuint index_buf_len,
+	GLfloat *vertex_data, GLuint *index_data);
 
-FSLAPI void fsl_mesh_free(fsl_mesh *mesh);
+FSLAPI void fsl_mesh_free(struct fsl_mesh *mesh);
 
 #endif /* FSL_MESH_H */

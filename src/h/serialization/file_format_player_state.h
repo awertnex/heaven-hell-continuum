@@ -29,36 +29,36 @@ enum player_state_version {
 
 struct player_state {
 	u64 time_world_enter; /* time player entered world, in milliseconds */
-	str name[FSL_ID_CAP]; /* in-game name */
+	char name[FSL_ID_CAP]; /* in-game name */
 	u64 flag; /* @ref enum player_flag */
-	fsl_transform_v3f64 transform;
-	angle_f64 roll;
-	angle_f64 pitch;
-	angle_f64 yaw;
-	fsl_kinematics kn; /* final calculated kinematics */
+	struct fsl_transform_v3f64 transform;
+	struct angle_f64 roll;
+	struct angle_f64 pitch;
+	struct angle_f64 yaw;
+	struct fsl_kinematics kn; /* final calculated kinematics */
 	f64 health;
 	f64 strength;
 	u32 camera_mode;
 	v3i64 spawn; /* spawn point */
 	struct container_slot inventory[CONTAINER_INVENTORY_MAX];
-	fsl_bounding_box bbox;
+	struct fsl_bounding_box bbox;
 }; /* player_state */
 
 struct player_state_format_v1 {
 	u64 time_world_enter;
-	str name[FSL_ID_CAP];
+	char name[FSL_ID_CAP];
 	u64 flag;
-	fsl_transform_v3f64 transform;
-	angle_f64 roll;
-	angle_f64 pitch;
-	angle_f64 yaw;
-	fsl_kinematics kn;
+	struct fsl_transform_v3f64 transform;
+	struct angle_f64 roll;
+	struct angle_f64 pitch;
+	struct angle_f64 yaw;
+	struct fsl_kinematics kn;
 	f64 health;
 	f64 strength;
 	u32 camera_mode;
 	v3i64 spawn;
 	struct container_slot inventory[CONTAINER_INVENTORY_MAX];
-	fsl_bounding_box bbox;
+	struct fsl_bounding_box bbox;
 }; /* player_state_format_v1 */
 
 #endif /* HHC_FILE_FORMAT_PLAYER_STATE_H */

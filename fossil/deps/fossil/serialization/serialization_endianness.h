@@ -27,38 +27,34 @@
 #include "../common/common_macros.h"
 
 #if FSL_PLATFORM_WIN
-#   if defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64)
-#       define FSL_LITTLE_ENDIAN 1
-#   else
-#       error "Unknown CPU Endianness"
-#   endif
+#	define FSL_LITTLE_ENDIAN 1
 #elif FSL_PLATFORM_LINUX
-#   if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-#       define FSL_LITTLE_ENDIAN 1
-#   elif defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-#       define FSL_BIG_ENDIAN 1
-#   else
-#       error "Unknown CPU Endianness"
-#   endif
+#	if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#		define FSL_LITTLE_ENDIAN 1
+#	elif defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#		define FSL_BIG_ENDIAN 1
+#	else
+#		error "Unknown CPU Endianness"
+#	endif
 #endif /* FSL_PLATFORM_ENDIANNESS */
 
 #define fsl_bswap_16(x) \
-    ((((x) & 0x00ff) << 0x08) | \
-     ((x) >> 0x08))
+	((((x) & 0x00ff) << 0x08) | \
+	  ((x) >> 0x08))
 #define fsl_bswap_32(x) \
-    ((((x) & 0x000000ffu) << 0x18) | \
-     (((x) & 0x0000ff00u) << 0x08) | \
-     (((x) & 0x00ff0000u) >> 0x08) | \
-     ((x) >> 0x18))
+	((((x) & 0x000000ffu) << 0x18) | \
+	 (((x) & 0x0000ff00u) << 0x08) | \
+	 (((x) & 0x00ff0000u) >> 0x08) | \
+	  ((x) >> 0x18))
 #define fsl_bswap_64(x) \
-    ((((x) & FSL_SUFFIX_CONCAT(0x00000000000000ff, FSL_PLATFORM_SUFFIX_U64)) << 0x38) | \
-     (((x) & FSL_SUFFIX_CONCAT(0x000000000000ff00, FSL_PLATFORM_SUFFIX_U64)) << 0x28) | \
-     (((x) & FSL_SUFFIX_CONCAT(0x0000000000ff0000, FSL_PLATFORM_SUFFIX_U64)) << 0x18) | \
-     (((x) & FSL_SUFFIX_CONCAT(0x00000000ff000000, FSL_PLATFORM_SUFFIX_U64)) << 0x08) | \
-     (((x) & FSL_SUFFIX_CONCAT(0x000000ff00000000, FSL_PLATFORM_SUFFIX_U64)) >> 0x08) | \
-     (((x) & FSL_SUFFIX_CONCAT(0x0000ff0000000000, FSL_PLATFORM_SUFFIX_U64)) >> 0x18) | \
-     (((x) & FSL_SUFFIX_CONCAT(0x00ff000000000000, FSL_PLATFORM_SUFFIX_U64)) >> 0x28) | \
-     ((x) >> 0x38))
+	((((x) & FSL_CONCAT(0x00000000000000ff, FSL_SUFFIX_U64)) << 0x38) | \
+	 (((x) & FSL_CONCAT(0x000000000000ff00, FSL_SUFFIX_U64)) << 0x28) | \
+	 (((x) & FSL_CONCAT(0x0000000000ff0000, FSL_SUFFIX_U64)) << 0x18) | \
+	 (((x) & FSL_CONCAT(0x00000000ff000000, FSL_SUFFIX_U64)) << 0x08) | \
+	 (((x) & FSL_CONCAT(0x000000ff00000000, FSL_SUFFIX_U64)) >> 0x08) | \
+	 (((x) & FSL_CONCAT(0x0000ff0000000000, FSL_SUFFIX_U64)) >> 0x18) | \
+	 (((x) & FSL_CONCAT(0x00ff000000000000, FSL_SUFFIX_U64)) >> 0x28) | \
+	  ((x) >> 0x38))
 
 #define fsl_htobe8(x) (x)
 #define fsl_htole8(x) (x)
@@ -66,35 +62,35 @@
 #define fsl_le8toh(x) (x)
 
 #if FSL_LITTLE_ENDIAN
-#   define fsl_htobe16(x) fsl_bswap_16(x)
-#   define fsl_htole16(x) (x)
-#   define fsl_be16toh(x) fsl_bswap_16(x)
-#   define fsl_le16toh(x) (x)
+#	define fsl_htobe16(x) fsl_bswap_16(x)
+#	define fsl_htole16(x) (x)
+#	define fsl_be16toh(x) fsl_bswap_16(x)
+#	define fsl_le16toh(x) (x)
 
-#   define fsl_htobe32(x) fsl_bswap_32(x)
-#   define fsl_htole32(x) (x)
-#   define fsl_be32toh(x) fsl_bswap_32(x)
-#   define fsl_le32toh(x) (x)
+#	define fsl_htobe32(x) fsl_bswap_32(x)
+#	define fsl_htole32(x) (x)
+#	define fsl_be32toh(x) fsl_bswap_32(x)
+#	define fsl_le32toh(x) (x)
 
-#   define fsl_htobe64(x) fsl_bswap_64(x)
-#   define fsl_htole64(x) (x)
-#   define fsl_be64toh(x) fsl_bswap_64(x)
-#   define fsl_le64toh(x) (x)
+#	define fsl_htobe64(x) fsl_bswap_64(x)
+#	define fsl_htole64(x) (x)
+#	define fsl_be64toh(x) fsl_bswap_64(x)
+#	define fsl_le64toh(x) (x)
 #elif FSL_BIG_ENDIAN
-#   define fsl_htobe16(x) (x)
-#   define fsl_htole16(x) fsl_bswap_16(x)
-#   define fsl_be16toh(x) (x)
-#   define fsl_le16toh(x) fsl_bswap_16(x)
+#	define fsl_htobe16(x) (x)
+#	define fsl_htole16(x) fsl_bswap_16(x)
+#	define fsl_be16toh(x) (x)
+#	define fsl_le16toh(x) fsl_bswap_16(x)
 
-#   define fsl_htobe32(x) (x)
-#   define fsl_htole32(x) fsl_bswap_32(x)
-#   define fsl_be32toh(x) (x)
-#   define fsl_le32toh(x) fsl_bswap_32(x)
+#	define fsl_htobe32(x) (x)
+#	define fsl_htole32(x) fsl_bswap_32(x)
+#	define fsl_be32toh(x) (x)
+#	define fsl_le32toh(x) fsl_bswap_32(x)
 
-#   define fsl_htobe64(x) (x)
-#   define fsl_htole64(x) fsl_bswap_64(x)
-#   define fsl_be64toh(x) (x)
-#   define fsl_le64toh(x) fsl_bswap_64(x)
+#	define fsl_htobe64(x) (x)
+#	define fsl_htole64(x) fsl_bswap_64(x)
+#	define fsl_be64toh(x) (x)
+#	define fsl_le64toh(x) fsl_bswap_64(x)
 #endif /* FSL_ENDIAN */
 
 #endif /* FSL_SERIALIZATION_ENDIANNESS_H */

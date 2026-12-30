@@ -26,34 +26,32 @@
 #include "api.h"
 #include "types.h"
 
-typedef struct fsl_engine_session fsl_engine_session;
+struct fsl_session_info {
 
-struct fsl_engine_session
-{
-    /**
-     *  @brief POSIX timestamp of session's start, in millisecond format.
-     */
-    u64 init_time;
+	/**
+	 *  @brief POSIX timestamp of session's start, in millisecond format.
+	 */
+	u64 init_time;
 
-    /**
-     *  @brief `init_time` represented in text form.
-     *
-     *  format: "%Y%m%d_%H%M%S"
-     */
-    str *str_timestamp;
+	/**
+	 *  @brief `init_time` represented in text form.
+	 *
+	 *  format: "%Y%m%d_%H%M%S"
+	 */
+	char *str_timestamp;
 
-    /**
-     *  @brief running binary/executable's root directory.
-     *
-     *  @remark used to change current working dirctory to the running binary's.
-     */
-    str *bin_root;
+	/**
+	 *  @brief running binary/executable's root directory.
+	 *
+	 *  @remark used to change current working dirctory to the running binary's.
+	 */
+	char *bin_root;
 
-}; /* fsl_engine_session */
+}; /* fsl_session_info */
 
 /**
  *  @remark declared and initialized in @ref fsl_engine_init().
  */
-FSLAPI fsl_engine_session FSL_SESSION;
+FSLAPI struct fsl_session_info FSL_SESSION;
 
 #endif /* FSL_SESSION_H */

@@ -15,9 +15,9 @@ struct draw_arrays_indirect_command {
 }; /* draw_arrays_indirect_command */
 
 struct chunk_draw chunk_draw = {0};
-fsl_mem_arena memory_arena_chunk_draw_internal = {0};
+struct fsl_mem_arena memory_arena_chunk_draw_internal = {0};
 
-fsl_mem_handle handle_draw_command = {0};
+struct fsl_mem_handle handle_draw_command = {0};
 static struct draw_arrays_indirect_command *draw_command = NULL;
 GLuint vao_draw_command = 0;
 GLuint vbo_draw_command = 0;

@@ -50,7 +50,7 @@
  *  @remark can re-allocate `fbo` with `multisample` setting used in
  *  @ref fsl_text_init().
  */
-FSLAPI void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear);
+FSLAPI void fsl_text_start(struct fsl_font *font, f32 size, u64 length, b8 clear);
 
 /**
  *  @brief push string's glyph metrics, position, alignment and color to
@@ -66,8 +66,8 @@ FSLAPI void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear);
  *
  *  @remark can be called multiple times within a text rendering batch.
  */
-FSLAPI void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, f32 align_x, f32 align_y,
-        i32 window_x, u32 color);
+FSLAPI void fsl_text_push(const char *text, f32 pos_x, f32 pos_y, f32 align_x, f32 align_y,
+	i32 window_x, u32 color);
 
 /**
  *  @brief render text to framebuffer.
@@ -120,7 +120,7 @@ FSLAPI void fsl_ui_free(void);
  *  @remark if `size_x` is 0, `texture->size.x` is used, and likewise for
  *  `size_y`.
  */
-FSLAPI void fsl_ui_draw(fsl_texture *texture, i32 pos_x, i32 pos_y,
-        i32 size_x, i32 size_y, u32 tint);
+FSLAPI void fsl_ui_draw(struct fsl_texture *texture, i32 pos_x, i32 pos_y,
+	i32 size_x, i32 size_y, u32 tint);
 
 #endif /* FSL_UI_H */

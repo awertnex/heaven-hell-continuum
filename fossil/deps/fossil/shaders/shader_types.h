@@ -27,23 +27,18 @@
 
 #include "../external/glad/gl.h"
 
-typedef struct fsl_shader           fsl_shader;
-typedef struct fsl_shader_program   fsl_shader_program;
-
-struct fsl_shader
-{
-    fsl_asset asset;
-    GLint status;       /* used by @ref glGetShaderiv() */
-    GLchar *source;     /* shader file source code */
+struct fsl_shader {
+	struct fsl_asset_head head;
+	GLint status;       /* used by @ref glGetShaderiv() */
+	GLchar *source;     /* shader file source code */
 }; /* fsl_shader */
 
-struct fsl_shader_program
-{
-    fsl_asset asset;
-    GLint status;       /* used by @ref glGetProgramiv() */
-    fsl_shader vertex;
-    fsl_shader geometry;
-    fsl_shader fragment;
+struct fsl_shader_program {
+	struct fsl_asset_head head;
+	GLint status;       /* used by @ref glGetProgramiv() */
+	struct fsl_shader vertex;
+	struct fsl_shader geometry;
+	struct fsl_shader fragment;
 }; /* fsl_shader_program */
 
 #endif /* FSL_SHADER_TYPES_H */

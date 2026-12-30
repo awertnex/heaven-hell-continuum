@@ -31,83 +31,83 @@
 /* ---- section: tools ------------------------------------------------------ */
 
 #define fsl_arr_len(x) \
-    ((u64)sizeof(x) / sizeof(x[0]))
+	((u64)sizeof(x) / sizeof(x[0]))
 
 /* ---- section: definitions ------------------------------------------------ */
 
 #define FSL_OFFSET_INVALID FSL_U64_MAX
 
 #define fsl_mem_array_init(x) \
-    fsl_mem_array_init_func(x)
+	fsl_mem_array_init_func(x)
 
 #define fsl_mem_array_push(x, data, size) \
-    fsl_mem_array_push_func(x, data, size)
+	fsl_mem_array_push_func(x, data, size)
 
 #define fsl_mem_array_free(x) \
-    fsl_mem_array_free_func(x)
+	fsl_mem_array_free_func(x)
 
 #define fsl_mem_alloc(x, size, name) \
-    fsl_mem_alloc_func(x, size, name, __FILE__, __LINE__)
+	fsl_mem_alloc_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_alloc_memb(x, memb, size, name) \
-    fsl_mem_alloc_memb_func(x, memb, size, name, __FILE__, __LINE__)
+	fsl_mem_alloc_memb_func(x, memb, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_alloc_buf(x, memb, size, name) \
-    fsl_mem_alloc_buf_func(x, memb, size, name, __FILE__, __LINE__)
+	fsl_mem_alloc_buf_func(x, memb, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_alloc_key_val(x, memb, size_key, size_val, name) \
-    fsl_mem_alloc_key_val_func(x, memb, size_key, size_val, name, __FILE__, __LINE__)
+	fsl_mem_alloc_key_val_func(x, memb, size_key, size_val, name, __FILE__, __LINE__)
 
 #define fsl_mem_realloc(x, size, name) \
-    fsl_mem_realloc_func(x, size, name, __FILE__, __LINE__)
+	fsl_mem_realloc_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_realloc_memb(x, memb, size, name) \
-    fsl_mem_realloc_memb_func(x, memb, size, name, __FILE__, __LINE__)
+	fsl_mem_realloc_memb_func(x, memb, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_free(x, size, name) \
-    fsl_mem_free_func(x, size, name, __FILE__, __LINE__)
+	fsl_mem_free_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_free_buf(x, name) \
-    fsl_mem_free_buf_func(x, name, __FILE__, __LINE__)
+	fsl_mem_free_buf_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_free_key_val(x, name) \
-    fsl_mem_free_key_val_func(x, name, __FILE__, __LINE__)
+	fsl_mem_free_key_val_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_clear(x, size, name) \
-    fsl_mem_clear_func(x, size, name, __FILE__, __LINE__)
+	fsl_mem_clear_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_map(x, size, name) \
-    fsl_mem_map_func(x, size, name, __FILE__, __LINE__)
+	fsl_mem_map_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_commit(x, offset, size, name) \
-    fsl_mem_commit_func(x, offset, size, name, __FILE__, __LINE__)
+	fsl_mem_commit_func(x, offset, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_remap(x, size_old, size_new, name) \
-    fsl_mem_remap_func(x, size_old, size_new, name, __FILE__, __LINE__)
+	fsl_mem_remap_func(x, size_old, size_new, name, __FILE__, __LINE__)
 
 #define fsl_mem_unmap(x, size, name) \
-    fsl_mem_unmap_func(x, size, name, __FILE__, __LINE__)
+	fsl_mem_unmap_func(x, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_init(x, name) \
-    fsl_mem_arena_init_func(x, name, __FILE__, __LINE__)
+	fsl_mem_arena_init_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_callback_remap_set(x, func, data, name) \
-    fsl_mem_arena_callback_remap_set_func(x, func, data, name, __FILE__, __LINE__)
+	fsl_mem_arena_callback_remap_set_func(x, func, data, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_push(arena, handle, size, name) \
-    fsl_mem_arena_push_func(arena, handle, size, name, __FILE__, __LINE__)
+	fsl_mem_arena_push_func(arena, handle, size, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_pop(handle, name) \
-    fsl_mem_arena_pop_func(handle, name, __FILE__, __LINE__)
+	fsl_mem_arena_pop_func(handle, name, __FILE__, __LINE__)
 
 #define fsl_mem_arena_free(x, name) \
-    fsl_mem_arena_free_func(x, name, __FILE__, __LINE__)
+	fsl_mem_arena_free_func(x, name, __FILE__, __LINE__)
 
 #define fsl_mem_handle_get(handle) \
-    fsl_mem_handle_get_func(handle)
+	fsl_mem_handle_get_func(handle)
 
 #define fsl_mem_handle_cache(handle) \
-    fsl_mem_handle_cache_func(handle)
+	fsl_mem_handle_cache_func(handle)
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -119,7 +119,7 @@
  *
  *  initialized in @ref fsl_engine_init().
  */
-extern fsl_mem_arena mem_arena_sub_data_internal;
+extern struct fsl_mem_arena mem_arena_sub_data_internal;
 
 /**
  *  @brief engine's global @ref fsl_asset.name memory arena, for storing runtime
@@ -129,7 +129,7 @@ extern fsl_mem_arena mem_arena_sub_data_internal;
  *
  *  initialized in @ref fsl_engine_init().
  */
-extern fsl_mem_arena mem_arena_name_internal;
+extern struct fsl_mem_arena mem_arena_name_internal;
 
 /**
  *  @brief engine's global @ref fsl_asset.name_id memory arena, for storing
@@ -139,7 +139,7 @@ extern fsl_mem_arena mem_arena_name_internal;
  *
  *  initialized in @ref fsl_engine_init().
  */
-extern fsl_mem_arena mem_arena_name_id_internal;
+extern struct fsl_mem_arena mem_arena_name_id_internal;
 
 /**
  *  @brief engine's global @ref fsl_asset.file memory arena, for storing runtime
@@ -149,7 +149,7 @@ extern fsl_mem_arena mem_arena_name_id_internal;
  *
  *  initialized in @ref fsl_engine_init().
  */
-extern fsl_mem_arena mem_arena_file_internal;
+extern struct fsl_mem_arena mem_arena_file_internal;
 
 /**
  *  @brief engine's global @ref fsl_asset.path memory arena, for storing runtime
@@ -159,7 +159,7 @@ extern fsl_mem_arena mem_arena_file_internal;
  *
  *  initialized in @ref fsl_engine_init().
  */
-extern fsl_mem_arena mem_arena_path_internal;
+extern struct fsl_mem_arena mem_arena_path_internal;
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -170,7 +170,7 @@ extern fsl_mem_arena mem_arena_path_internal;
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_array_init_func(fsl_array *array);
+FSLAPI u32 fsl_mem_array_init_func(struct fsl_array *array);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -181,14 +181,14 @@ FSLAPI u32 fsl_mem_array_init_func(fsl_array *array);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_array_push_func(fsl_array *array, void *data, u64 size);
+FSLAPI u32 fsl_mem_array_push_func(struct fsl_array *array, void *data, u64 size);
 
 /**
  *  @brief free an array using @ref fsl_mem_free().
  *
  *  @note called indirectly via a macro-wrapper.
  */
-FSLAPI void fsl_mem_array_free_func(fsl_array *array);
+FSLAPI void fsl_mem_array_free_func(struct fsl_array *array);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -199,7 +199,7 @@ FSLAPI void fsl_mem_array_free_func(fsl_array *array);
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_alloc_func(void **x, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -211,7 +211,7 @@ FSLAPI u32 fsl_mem_alloc_func(void **x, u64 size,
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_alloc_memb_func(void **x, u64 memb, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -222,8 +222,8 @@ FSLAPI u32 fsl_mem_alloc_memb_func(void **x, u64 memb, u64 size,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_alloc_buf_func(fsl_buf *x, u64 memb, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+FSLAPI u32 fsl_mem_alloc_buf_func(struct fsl_buf *x, u64 memb, u64 size,
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -235,9 +235,9 @@ FSLAPI u32 fsl_mem_alloc_buf_func(fsl_buf *x, u64 memb, u64 size,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_alloc_key_val_func(fsl_key_value *x, u64 memb,
-        u64 size_key, u64 size_val,
-        const str *name, const str *src_file, u64 src_line);
+FSLAPI u32 fsl_mem_alloc_key_val_func(struct fsl_key_value *x, u64 memb,
+	u64 size_key, u64 size_val,
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -248,7 +248,7 @@ FSLAPI u32 fsl_mem_alloc_key_val_func(fsl_key_value *x, u64 memb,
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_realloc_func(void **x, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -260,7 +260,7 @@ FSLAPI u32 fsl_mem_realloc_func(void **x, u64 size,
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_realloc_memb_func(void **x, u64 memb, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -269,23 +269,23 @@ FSLAPI u32 fsl_mem_realloc_memb_func(void **x, u64 memb, u64 size,
  *  @param name symbol name (for logging).
  */
 FSLAPI void fsl_mem_free_func(void **x, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
  *
  *  @param name symbol name (for logging).
  */
-FSLAPI void fsl_mem_free_buf_func(fsl_buf *x, const str *name,
-        const str *src_file, u64 src_line);
+FSLAPI void fsl_mem_free_buf_func(struct fsl_buf *x,
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
  *
  *  @param name symbol name (for logging).
  */
-FSLAPI void fsl_mem_free_key_val_func(fsl_key_value *x,
-        const str *name, const str *src_file, u64 src_line);
+FSLAPI void fsl_mem_free_key_val_func(struct fsl_key_value *x,
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @note called indirectly via a macro-wrapper.
@@ -296,7 +296,7 @@ FSLAPI void fsl_mem_free_key_val_func(fsl_key_value *x,
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_clear_func(void *x, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief reserve a block of memory for `*x`.
@@ -311,7 +311,7 @@ FSLAPI u32 fsl_mem_clear_func(void *x, u64 size,
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_map_func(void **x, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief commit a block of mapped memory for `*x`.
@@ -326,7 +326,7 @@ FSLAPI u32 fsl_mem_map_func(void **x, u64 size,
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_commit_func(void **x, void *offset, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief remap a block of memory for `*x`.
@@ -342,7 +342,7 @@ FSLAPI u32 fsl_mem_commit_func(void **x, void *offset, u64 size,
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_mem_remap_func(void **x, u64 size_old, u64 size_new,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief unmap a block of memory `*x`.
@@ -355,7 +355,7 @@ FSLAPI u32 fsl_mem_remap_func(void **x, u64 size_old, u64 size_new,
  *  @param name symbol name (for logging).
  */
 FSLAPI void fsl_mem_unmap_func(void **x, u64 size,
-        const str *name, const str *src_file, u64 src_line);
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief allocate and initialize a memory arena.
@@ -366,8 +366,8 @@ FSLAPI void fsl_mem_unmap_func(void **x, u64 size,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_arena_init_func(fsl_mem_arena *x,
-        const str *name, const str *src_file, u64 src_line);
+FSLAPI u32 fsl_mem_arena_init_func(struct fsl_mem_arena *x,
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief set a remap callback for a memory arena.
@@ -378,9 +378,9 @@ FSLAPI u32 fsl_mem_arena_init_func(fsl_mem_arena *x,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_arena_callback_remap_set_func(fsl_mem_arena *x,
-        fsl_mem_arena_remap_func func, void *data, const str *name,
-        const str *src_file, u64 src_line);
+FSLAPI u32 fsl_mem_arena_callback_remap_set_func(struct fsl_mem_arena *x,
+	fsl_mem_arena_remap_func func, void *data, const char *name,
+	const char *src_file, u64 src_line);
 
 /**
  *  @brief reserve a block of available memory in arena `x` and grow arena if
@@ -398,8 +398,8 @@ FSLAPI u32 fsl_mem_arena_callback_remap_set_func(fsl_mem_arena *x,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_arena_push_func(fsl_mem_arena *x, fsl_mem_handle *handle,
-        u64 size, const str *name, const str *src_file, u64 src_line);
+FSLAPI u32 fsl_mem_arena_push_func(struct fsl_mem_arena *x, struct fsl_mem_handle *handle,
+	u64 size, const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief remove a memory handle from arena `x` and invalidate it.
@@ -410,8 +410,8 @@ FSLAPI u32 fsl_mem_arena_push_func(fsl_mem_arena *x, fsl_mem_handle *handle,
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
-        const str *name, const str *src_file, u64 src_line);
+FSLAPI u32 fsl_mem_arena_pop_func(struct fsl_mem_handle *handle,
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief free a memory arena.
@@ -422,8 +422,8 @@ FSLAPI u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
  *
  *  @param name symbol name (for logging).
  */
-FSLAPI void fsl_mem_arena_free_func(fsl_mem_arena *x,
-        const str *name, const str *src_file, u64 src_line);
+FSLAPI void fsl_mem_arena_free_func(struct fsl_mem_arena *x,
+	const char *name, const char *src_file, u64 src_line);
 
 /**
  *  @brief get a memory address from `handle`. (that was previously pushed onto
@@ -433,7 +433,7 @@ FSLAPI void fsl_mem_arena_free_func(fsl_mem_arena *x,
  *
  *  @return `NULL` on failure.
  */
-FSLAPI void *fsl_mem_handle_get_func(fsl_mem_handle handle);
+FSLAPI void *fsl_mem_handle_get_func(struct fsl_mem_handle handle);
 
 /**
  *  @brief cache a handle's memory address.
@@ -442,7 +442,7 @@ FSLAPI void *fsl_mem_handle_get_func(fsl_mem_handle handle);
  *
  *  cached pointer is at @ref handle->p.
  */
-FSLAPI void fsl_mem_handle_cache_func(fsl_mem_handle *handle);
+FSLAPI void fsl_mem_handle_cache_func(struct fsl_mem_handle *handle);
 
 /**
  *  @brief similar to 'printf("%b\n", x)' but only output `bit_count` bits.
@@ -470,6 +470,6 @@ FSLAPI void fsl_bits_swap_u32(u32 *a, u32 *b);
  */
 FSLAPI void fsl_bits_swap_u64(u64 *a, u64 *b);
 
-FSLAPI void fsl_buf_sort(fsl_buf *buf);
+FSLAPI void fsl_buf_sort(struct fsl_buf *buf);
 
 #endif /* FSL_MEMORY_H */

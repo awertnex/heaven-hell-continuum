@@ -42,7 +42,7 @@
 /**
  *  @internal
  */
-static str str_menu_id_name_internal[MENU_ID_COUNT][FSL_ID_CAP] = {
+static char str_menu_id_name_internal[MENU_ID_COUNT][FSL_ID_CAP] = {
 	"none",
 	"title",
 	"settings",
@@ -136,7 +136,7 @@ static void gui_menu_stack_pop_internal(void);
 
 void gui_menus_init(void)
 {
-	fsl_ui_element *p = NULL;
+	struct fsl_ui_element *p = NULL;
 	i32 menu_title_container_height =
 		menu_button_size.y * MENU_TITLE_BUTTON_ROW_COUNT +
 		menu_button_spacing * (MENU_TITLE_BUTTON_ROW_COUNT - 1);
@@ -381,7 +381,7 @@ void gui_menus_init(void)
 	gui_request_menu_open(MENU_ID_TITLE, FALSE);
 }
 
-void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
+void ui_button_init(struct fsl_ui_element *element, struct fsl_ui_element *parent,
 	fsl_ui_event_func click_func, void *data, b8 is_functional)
 {
 	fsl_ui_element_init(element, FSL_UI_ELEMENT_TYPE_BUTTON);
@@ -410,7 +410,7 @@ void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
 		fsl_ui_element_attach(parent, element);
 }
 
-void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
+void ui_button_update(struct fsl_ui_element *element, i32 pos_x, i32 pos_y,
 	i32 size_x, i32 size_y, f32 align_x, f32 align_y)
 {
 	fsl_ui_element_position_set(element, 0, 0, 0, 0, pos_x, pos_y);
@@ -418,8 +418,8 @@ void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
 	fsl_ui_element_alignment_set(element, align_x, align_y);
 }
 
-void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
-	const str *string, f32 align_x, f32 align_y)
+void ui_button_label_init(struct fsl_ui_element *element, struct fsl_ui_element *button,
+	const char *string, f32 align_x, f32 align_y)
 {
 	fsl_ui_element_init(element, FSL_UI_ELEMENT_TYPE_LABEL);
 	fsl_ui_element_alignment_set(element, align_x, align_y);
@@ -688,10 +688,10 @@ void gui_menus_draw(void)
 		gui_cursor_enable();
 }
 
-void gui_menu_world_load_label_status_text_string_set(const str *string)
+void gui_menu_world_load_label_status_text_string_set(const char *string)
 {
 	fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL],
-			string, NULL);
+		string, NULL);
 }
 
 /* ---- section: implementation: menu state --------------------------------- */

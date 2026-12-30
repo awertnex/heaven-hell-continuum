@@ -34,6 +34,6 @@
 #include "../../../common/api.h"
 #include "../../../common/types.h"
 
-FSLAPI str *fsl_big_num_separator_i64(i64 n);
+FSLAPI char *fsl_big_num_separator_i64(i64 n);
 
 #endif /* FSL_BIG_NUM_SEPARATOR_H */

@@ -13,47 +13,47 @@
 #include "super_debugger.h"
 #include "super_debugger_callbacks.h"
 
-void super_debugger_panel_enter_func(fsl_ui_event event, void *data)
+void super_debugger_panel_enter_func(struct fsl_ui_event event, void *data)
 {
 	(void)data;
 	fsl_ui_element_texture_set(event.caller,
 		&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_ACTIVE]);
 }
 
-void super_debugger_panel_leave_func(fsl_ui_event event, void *data)
+void super_debugger_panel_leave_func(struct fsl_ui_event event, void *data)
 {
 	(void)data;
 	fsl_ui_element_texture_set(event.caller,
 		&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
 }
 
-void super_debugger_button_enter_func(fsl_ui_event event, void *data)
+void super_debugger_button_enter_func(struct fsl_ui_event event, void *data)
 {
 	(void)data;
 	fsl_ui_element_texture_set(event.caller,
 		&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_SELECTED]);
 }
 
-void super_debugger_button_leave_func(fsl_ui_event event, void *data)
+void super_debugger_button_leave_func(struct fsl_ui_event event, void *data)
 {
 	(void)data;
 	fsl_ui_element_texture_set(event.caller,
 		&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_ACTIVE]);
 }
 
-void super_debugger_button_click_func(fsl_ui_event event, void *data)
+void super_debugger_button_click_func(struct fsl_ui_event event, void *data)
 {
 	(void)data;
 	fsl_ui_element_texture_set(event.caller,
 		&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_PRESSED]);
 }
 
-void super_debugger_button_release_func(fsl_ui_event event, void *data)
+void super_debugger_button_release_func(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_enter_func(event, data);
 }
 
-void super_debugger_button_click_func_toggle_logger(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_toggle_logger(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -69,7 +69,7 @@ void super_debugger_button_click_func_toggle_logger(fsl_ui_event event, void *da
 			"Logger Panel Off");
 }
 
-void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_toggle_trans_blocks(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -86,7 +86,7 @@ void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, vo
 			"Transparent Blocks Off");
 }
 
-void super_debugger_button_click_func_toggle_bounding_boxes(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_toggle_bounding_boxes(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -100,7 +100,7 @@ void super_debugger_button_click_func_toggle_bounding_boxes(fsl_ui_event event, 
 			"Bounding Boxes Off");
 }
 
-void super_debugger_button_click_func_toggle_chunk_bounds(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_toggle_chunk_bounds(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -117,7 +117,7 @@ void super_debugger_button_click_func_toggle_chunk_bounds(fsl_ui_event event, vo
 			"Chunk Boundaries Off");
 }
 
-void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_toggle_chunk_gizmo(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -137,7 +137,7 @@ void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, voi
 }
 
 void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(
-	fsl_ui_event event, void *data)
+	struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -154,7 +154,7 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(
 			"Chunk Scheduler Visualizer Off");
 }
 
-void super_debugger_button_click_func_toggle_chunk_receipt(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_toggle_chunk_receipt(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -171,7 +171,7 @@ void super_debugger_button_click_func_toggle_chunk_receipt(fsl_ui_event event, v
 			"Chunk Receipt Off");
 }
 
-void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_reload_shaders(struct fsl_ui_event event, void *data)
 {
 	u32 shader_err = FSL_ERR_SUCCESS;
 	u32 i = 0;
@@ -191,7 +191,7 @@ void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *d
 			"Failed to Reload Shaders");
 }
 
-void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_cycle_chunk_renderer(struct fsl_ui_event event, void *data)
 {
 	super_debugger_button_click_func(event, data);
 
@@ -205,14 +205,14 @@ void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, v
 			core.debug.chunk_draw_version));
 }
 
-b8 super_debugger_bake_notify_func(fsl_ui_element *element, void *data)
+b8 super_debugger_bake_notify_func(struct fsl_ui_element *element, void *data)
 {
 	if (data && *(u64*)data != settings.gen.gui_scale)
 		return TRUE;
 	return FALSE;
 }
 
-void super_debugger_pre_bake_func(fsl_ui_element *element, void *data)
+void super_debugger_pre_bake_func(struct fsl_ui_element *element, void *data)
 {
 	if (data)
 		*(u64*)data = settings.gen.gui_scale;

@@ -25,7 +25,7 @@
 #define ASSET_HEALTH_WOOD	30.0
 
 struct g_buffer {
-	fsl_asset asset;
+	struct fsl_asset_head head;
 	GLuint fbo;
 	GLuint color_buf_pos;
 	GLuint color_buf_normal;
@@ -58,9 +58,9 @@ enum block_state {
 }; /* block_state */
 
 struct block {
-	fsl_asset asset;
+	struct fsl_asset_head head;
 	u32 texture_index[BLOCK_FACES_MAX]; /* px, nx, py, ny, pz, nz */
-	fsl_physics_material physics_material;
+	struct fsl_physics_material physics_material;
 	enum block_state state;
 	f64 health;
 	u32 stack_max;
@@ -75,13 +75,13 @@ struct block {
  *
  *  initialized once in @ref assets_init().
  */
-extern fsl_mem_arena memory_arena_assets_internal;
+extern struct fsl_mem_arena memory_arena_assets_internal;
 
-extern fsl_fbo *hhc_fbo_buf;
-extern fsl_texture *hhc_texture_buf;
-extern fsl_mesh *hhc_mesh_buf;
-extern fsl_shader_program *hhc_shader_buf;
-extern fsl_font *hhc_font_buf[FONT_COUNT];
+extern struct fsl_fbo *hhc_fbo_buf;
+extern struct fsl_texture *hhc_texture_buf;
+extern struct fsl_mesh *hhc_mesh_buf;
+extern struct fsl_shader_program *hhc_shader_buf;
+extern struct fsl_font *hhc_font_buf[FONT_COUNT];
 extern struct block *hhc_block_buf;
 extern struct g_buffer g_buf;
 

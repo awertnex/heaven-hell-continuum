@@ -4,6 +4,17 @@
 
 project repo: [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
 
+## Game Start
+- this is a single-threaded voxel game that should run decently well on
+  mid-range hardware, almost everything runs on one thread, with the exception
+  of graphics rendering.
+- you can read 'docs/help.txt' for key bindings, or you can figure it out also.
+- terrain generation is lacking right now, but there are some biomes you can
+  check out every now and then.
+- I wrote this game to understand the systems and algorithms that make voxels
+  happen, and then I started enjoying it in testing, I hope you find it
+  enjoyable as well.
+
 <img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222755_1920x1080_scrot.png" alt="screenshot_00">
 
 <img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222826_1920x1080_scrot.png" alt="screenshot_01">
@@ -26,22 +37,21 @@ zip | [v0.6.0-beta-linux-x86_64.zip](https://github.com/awertnex/heaven-hell-con
 
 ## Dependencies (already bundled)
 
-- [buildtool v1.11.2](https://github.com/awertnex/buildtool): build tool used to build the game
-- [fossil_engine v0.28.1-beta](https://github.com/awertnex/fossil_engine): engine that originated from this game, now is standalone
-- [glfw v3.4](https://github.com/glfw/glfw/releases): platform-independent windowing (headers modified)
-- [glad v2.0.8](https://github.com/dav1dde/glad-web): OpenGL function loader (modified)
-    - extension: GL_ARB_bindless_texture
-- [dejavu-fonts v2.37](https://github.com/dejavu-fonts/dejavu-fonts): font of choice (modified)
-    - dejavu_sans_ansi.ttf (subset: U+0000-00ff)
-    - dejavu_sans_bold_ansi.ttf (subset: U+0000-00ff)
-    - dejavu_sans_mono_ansi.ttf (subset: U+0000-00ff)
-    - dejavu_sans_mono_bold_ansi.ttf (subset: U+0000-00ff)
+- [Fossil Engine](https://github.com/awertnex/fossil-engine) (v0.32.0-beta):
+  engine that originated from this game, now is standalone
+- [GLFW](https://github.com/glfw/glfw/releases) (v3.4): platform-independent
+  windowing, ships with 'Fossil Engine' (headers modified)
+- [buildtool](https://github.com/awertnex/buildtool) (v1.11.3): build tool used
+  to build the game, ships with 'Fossil Engine' (optional, you can use make
+  instead)
 
 ### windows-specific:
-- [w64devkit v2.4.0](https://github.com/skeeto/w64devkit): not necessary for runtime, just for building from source
+- [w64devkit v2.4.0](https://github.com/skeeto/w64devkit): not necessary for
+  runtime, just for building from source
 
 ## Note About Versioning
-**Before v0.4.0-beta, v0.4.0-dev used to be "development of v0.4.0-beta", after that v0.4.0-dev is "development after v0.4.0-beta".**
+**Before v0.4.0-beta, v0.4.0-dev used to be "development of v0.4.0-beta", after
+that v0.4.0-dev is "development after v0.4.0-beta".**
 
 ## Build From Source
 
@@ -85,7 +95,8 @@ cc build.c -o build
 ### for windows (using any C compiler, a suggestion is "gcc" from "mingw"): (it is very broken)
 
 if you don't already have a C compiler:
-- [w64devkit v2.4.0](https://github.com/skeeto/w64devkit) (includes gcc toolchain)
+- [w64devkit v2.4.0](https://github.com/skeeto/w64devkit) (includes gcc
+  toolchain)
 
 1. clone and build:
 
@@ -117,7 +128,8 @@ cc.exe build.c -o build.exe
 - `./build.exe btdebug`: show debug info for buildtool
 
 ## Contributing:
-currently not accepting contributions since the project is in an early stage, but I will be opening contributions soon (saying this as of today: 24 Oct 2025)
+contributions might be open some time soon, (saying this as of today:
+2026-12-30)
 
 ## Contributors:
 - [sofia](https://github.com/EdgySofia666): alpha-testing on windows

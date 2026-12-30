@@ -131,11 +131,11 @@ struct spotlight {
 	f32 intensity;
 }; /* spotlight */
 
-extern fsl_render *render;
+extern struct fsl_render *render;
 extern struct hhc_core core;
 extern struct hhc_uniform uniform;
 
-void main_request_world_load(const str *name, u64 seed);
+void main_request_world_load(const char *name, u64 seed);
 
 /**
  *  @brief get smooth and processed delta time.

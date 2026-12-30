@@ -104,37 +104,37 @@ struct player {
 	v3f64 target;			/* arm */
 
 	f32 eye_height;			/* eye-level (camera height) */
-	fsl_mesh mesh;
+	struct fsl_mesh mesh;
 
-	fsl_physics_material physics_material;
-	fsl_physics_material physics_material_fly;
-	fsl_physics_material physics_material_fly_natural;
+	struct fsl_physics_material physics_material;
+	struct fsl_physics_material physics_material_fly;
+	struct fsl_physics_material physics_material_fly_natural;
 	fsl_physics_force force;	/* raw input signal */
 	fsl_physics_force force_fly;	/* raw input signal when flying */
-	fsl_kinematics kn_forces[ENTITY_KINEMATICS_COUNT]; /* forces kinematics */
+	struct fsl_kinematics kn_forces[ENTITY_KINEMATICS_COUNT]; /* forces kinematics */
 	f64 acceleration_rate;
-	fsl_collision_info collision_info;
+	struct fsl_collision_info collision_info;
 
-	fsl_camera camera;
+	struct fsl_camera camera;
 
 	/**
 	 *  @brief camera for HUD 3D elements responsive to player movement
 	 *  (e.g., 3D gizmo (<F3>), chunk gizmo (<Alt + G>).
 	 */
-	fsl_camera camera_hud;
+	struct fsl_camera camera_hud;
 
 	/**
 	 *  @brief camera for UI elements non-responsive to player movement
 	 *  (e.g., items in item slots).
 	 */
-	fsl_camera camera_ui;
+	struct fsl_camera camera_ui;
 
 	f32 camera_distance;		/* for camera collision detection */
 	enum player_camera_mode camera_mode;
 
 	struct block_hit hit;		/* information about the currently targeted block */
 	struct block_interaction interaction;
-	struct container_slot hotbar[CONTAINER_ROW_MAX];
+	struct container_slot *hotbar;
 	u32 hotbar_index; /* player selected hotbar slot */
 	enum player_death_reason death;
 
@@ -148,68 +148,13 @@ struct player {
  */
 extern u32 DEATH_STRINGS_MAX[PLAYER_DEATH_REASON_COUNT];
 
-extern str str_death_collision_wall[DEATH_STRING_COLLISION_WALL_COUNT][PLAYER_DEATH_STRING_CAP];
-extern str str_death_collision_floor[DEATH_STRING_COLLISION_FLOOR_COUNT][PLAYER_DEATH_STRING_CAP];
-extern str str_death_collision_ceiling[DEATH_STRING_COLLISION_CEILING_COUNT][PLAYER_DEATH_STRING_CAP];
+extern char str_death_collision_wall[DEATH_STRING_COLLISION_WALL_COUNT][PLAYER_DEATH_STRING_CAP];
+extern char str_death_collision_floor[DEATH_STRING_COLLISION_FLOOR_COUNT][PLAYER_DEATH_STRING_CAP];
+extern char str_death_collision_ceiling[DEATH_STRING_COLLISION_CEILING_COUNT][PLAYER_DEATH_STRING_CAP];
 
-u32 player_init(struct player *player, const str *name);
+u32 player_init(struct player *player, const char *name);
 
 void player_world_join(struct player *player, const void *world_info_struct);
-
-/**
- *  @brief update everything related to a player.
- *
- *  1. update kinematics and movement permissions based on `player->flag`.
- *  2. update player FOV based on speed and camera zoom.
- *  3. update player collision.
- *
- *  4. wrap player coordinates (teleport to the other side of the world if
- *    they cross a world edge).
- *
- *  5. update player current chunk.
- *  6. make entire chunk buffer dirty if player crosses a chunk boundary.
- */
-void player_update(struct player *player, f64 dt);
-
-void player_collision_update(struct player *player, f64 dt);
-void player_bounding_box_update(struct player *player);
-
-/**
- *  @brief make a collision capsule for collision detection.
- *
- *  make a capsule encapsulating `b`, plus a padding of 1 in each direction.
- *  useful for limiting collision checks to only within the capsule.
- *
- *  @param ch current chunk the player is in (named `ch` to avoid symbol clash with @ref chunk).
- *
- *  @remark collision capsule position is in chunk-relative coordinates, not world
- *  coordinates.
- */
-fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velocity);
-
-/**
- *  @brief calculate camera rotations and mechanics based on `player->camera_mode`.
- *
- *  @param use_mouse let mouse delta move the camera, useful for interacting
- *  with UI instead of player.
- */
-void player_camera_movement_update(struct player *player, v2f64 mouse_delta, b8 use_mouse);
-
-void player_target_update(struct player *player);
-
-/**
- *  @return TRUE if block place successful.
- */
-b8 player_block_place(struct player *player, struct block_hit hit);
-
-void player_hotbar_slot_set(struct player *player, u32 slot);
-void player_hotbar_slot_advance(struct player *player, i32 delta);
-void player_interaction_update(struct player *player);
-
-/**
- *  @return TRUE if block break successful.
- */
-b8 player_block_break(struct player *player, struct block_hit hit);
 
 /**
  *  @brief serialize player state to disk.
@@ -228,6 +173,64 @@ u32 player_state_serialize(const void *world_info_struct);
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
 u32 player_state_deserialize(const void *world_info_struct);
+
+/**
+ *  @brief update everything related to a player.
+ *
+ *  1. update kinematics and movement permissions based on `player->flag`.
+ *  2. update player FOV based on speed and camera zoom.
+ *  3. update player collision.
+ *
+ *  4. wrap player coordinates (teleport to the other side of the world if
+ *    they cross a world edge).
+ *
+ *  5. update player current chunk.
+ *  6. make entire chunk buffer dirty if player crosses a chunk boundary.
+ */
+void player_update(struct player *player, f64 dt);
+
+void player_collision_update(struct player *player, f64 dt);
+void player_collision_resolve(struct player *player, struct fsl_collision_info *collision_info,
+	u16 block);
+void player_bounding_box_update(struct player *player);
+
+/**
+ *  @brief make a collision capsule for collision detection.
+ *
+ *  make a capsule encapsulating `b`, plus a padding of 1 in each direction.
+ *  useful for limiting collision checks to only within the capsule.
+ *
+ *  @param ch current chunk the player is in (named `ch` to avoid symbol clash with @ref chunk).
+ *
+ *  @remark collision capsule position is in chunk-relative coordinates, not world
+ *  coordinates.
+ */
+struct fsl_bounding_box make_collision_capsule( struct fsl_bounding_box b,
+	v3i32 ch, v3f64 velocity);
+
+/**
+ *  @brief calculate camera rotations and mechanics based on `player->camera_mode`.
+ *
+ *  @param use_mouse let mouse delta move the camera, useful for interacting
+ *  with UI instead of player.
+ */
+void player_camera_movement_update(struct player *player, v2f64 mouse_delta, b8 use_mouse);
+
+void player_hotbar_slot_set(struct player *player, u32 slot);
+void player_hotbar_slot_advance(struct player *player, i32 delta);
+void player_interaction_update(struct player *player);
+
+void player_target_update(struct player *player);
+
+/**
+ *  @return TRUE if block has been placed.
+ */
+b8 player_block_place(struct player *player, struct block_hit hit);
+
+/**
+ *  @return TRUE if block has been broken.
+ */
+b8 player_block_break(struct player *player, struct block_hit hit);
 
 void player_set_pos(struct player *player, f64 x, f64 y, f64 z);
 void player_set_block(struct player *player, i64 x, i64 y, i64 z);
@@ -262,6 +265,6 @@ void player_kill(struct player *player);
  *
  *  @return `NULL` on failure.
  */
-str *get_death_str(struct player *player);
+char *get_death_str(struct player *player);
 
 #endif /* HHC_PLAYER_H */

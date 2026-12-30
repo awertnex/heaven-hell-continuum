@@ -31,24 +31,24 @@
 #define UI_ITEM_SCALE 16.0f
 
 struct /* ui_item_data_internal */ {
-	fsl_mesh mesh_unit_cube;
-	fsl_vbo item_id_buf;
-	fsl_shader_program shader;
-	fsl_camera camera;
+	struct fsl_mesh mesh_unit_cube;
+	struct fsl_vbo item_id_buf;
+	struct fsl_shader_program shader;
+	struct fsl_camera camera;
 	f64 camera_distance;
 } ui_item_data_internal = {0};
 
-fsl_ui_element *hhc_ui_element = NULL;
+struct fsl_ui_element *hhc_ui_element = NULL;
 u64 *hhc_ui_element_gen = NULL;
 
 u32 gui_init(v2i32 render_size)
 {
-	fsl_ui_element *p = NULL;
-	static str engine_version[FSL_ID_CAP] = {0};
+	struct fsl_ui_element *p = NULL;
+	static char engine_version[FSL_ID_CAP] = {0};
 	i32 text_label_len = 0;
 	u32 i = 0;
 
-	if (fsl_mem_map((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(fsl_ui_element),
+	if (fsl_mem_map((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(struct fsl_ui_element),
 	    "gui_init().hhc_ui_element") != FSL_ERR_SUCCESS)
 		return *GAME_ERR;
 
@@ -236,7 +236,7 @@ void gui_free(void)
 {
 	fsl_mesh_free(&ui_item_data_internal.mesh_unit_cube);
 	fsl_shader_program_free(&ui_item_data_internal.shader);
-	fsl_mem_unmap((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(fsl_ui_element),
+	fsl_mem_unmap((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(struct fsl_ui_element),
 		"gui_free().hhc_ui_element");
 	fsl_mem_unmap((void*)&hhc_ui_element_gen, UI_ELEMENT_COUNT * sizeof(u64),
 		"gui_free().hhc_ui_element_gen");
@@ -244,7 +244,7 @@ void gui_free(void)
 
 void gui_start_ui_items(v2i32 render_size)
 {
-	glUseProgram(ui_item_data_internal.shader.asset.id);
+	glUseProgram(ui_item_data_internal.shader.head.id);
 
 	ui_item_data_internal.camera.ratio = (f32)render_size.x / render_size.y;
 	fsl_camera_movement_update(&ui_item_data_internal.camera,

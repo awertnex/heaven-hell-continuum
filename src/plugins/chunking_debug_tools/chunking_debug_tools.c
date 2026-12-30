@@ -20,7 +20,7 @@
 
 /* ---- section: declarations ----------------------------------------------- */
 
-fsl_mem_arena memory_arena_chunk_debug_internal = {0};
+struct fsl_mem_arena memory_arena_chunk_debug_internal = {0};
 v4u8 chunk_debug_color[CHUNK_DEBUG_COLOR_COUNT] = {0};
 
 /* ---- section: signatures ------------------------------------------------- */
@@ -94,7 +94,7 @@ void chunk_debug_tools_free(void)
 		"chunk_debug_tools_free().memory_arena_chunk_debug_internal");
 }
 
-void chunk_debug_chunk_scheduler_visualizer_draw(const fsl_camera *camera)
+void chunk_debug_chunk_scheduler_visualizer_draw(const struct fsl_camera *camera)
 {
 	u32 i = 0;
 	struct chunk *chunk = NULL;

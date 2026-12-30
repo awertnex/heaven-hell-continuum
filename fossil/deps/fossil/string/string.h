@@ -29,13 +29,13 @@
 /**
  *  @brief swap string buffers `s1` with `s2` (without a `temp` buffer).
  */
-FSLAPI void fsl_string_swap(str *s1, str *s2);
+FSLAPI void fsl_string_swap(char *s1, char *s2);
 
 /**
  *  @brief swap all occurrences of `c1` in `string` with `c2`. (without a `temp`
  *  buffer)
  */
-FSLAPI void fsl_string_swap_char(str *string, char c1, char c2);
+FSLAPI void fsl_string_swap_char(char *string, char c1, char c2);
 
 /**
  *  @brief write temporary formatted string.
@@ -49,35 +49,35 @@ FSLAPI void fsl_string_swap_char(str *string, char c1, char c2);
  *
  *  @return static formatted string.
  */
-FSLAPI str *fsl_stringf(const str *format, ...);
+FSLAPI char *fsl_stringf(const char *format, ...);
 
 /**
  *  @brief skip leading spaces in `*string`.
  *
  *  @remark modifies `*string`.
  */
-FSLAPI void fsl_whitespace_skip(str **string);
+FSLAPI void fsl_whitespace_skip(char **string);
 
 /**
  *  @brief strip `string` of non-printable ascii and non-ascii characters.
  */
-FSLAPI void fsl_non_printable_strip(str *string);
+FSLAPI void fsl_non_printable_strip(char *string);
 
 /**
  *  @brief compare `arg` to any of `argv` entries.
  *
  *  @return `argc` of match if found, 0 otherwise.
  */
-FSLAPI u64 fsl_token_find(str *arg, int argc, str **argv);
+FSLAPI u64 fsl_token_find(char *arg, int argc, char **argv);
 
 /**
  *  @brief load tokens from file at `path` into a @ref fsl_key_value buffer as
- *  `str` and `u64` arrays respectively.
+ *  `char` and `u64` arrays respectively.
  *
  *  @return @ref fsl_key_value buffer of tokens.
  *  @return `(fsl_key_value){0}` on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI fsl_key_value fsl_tokens_get_key_val(const str *path); /* TODO: make this function */
+FSLAPI struct fsl_key_value fsl_tokens_get_key_val(const char *path); /* TODO: make this function */
 
 /**
  *  @return FALSE on failure.
@@ -101,7 +101,7 @@ FSLAPI i32 fsl_char_to_int(char n);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_str_to_u32(const str *n, u32 *dst);
+FSLAPI u32 fsl_str_to_u32(const char *n, u32 *dst);
 
 /**
  *  @brief convert a string representation of a number into a signed 32-bit
@@ -112,7 +112,7 @@ FSLAPI u32 fsl_str_to_u32(const str *n, u32 *dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_str_to_i32(const str *n, i32 *dst);
+FSLAPI u32 fsl_str_to_i32(const char *n, i32 *dst);
 
 /**
  *  @brief convert a string representation of a number into an unsigned 64-bit
@@ -123,7 +123,7 @@ FSLAPI u32 fsl_str_to_i32(const str *n, i32 *dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_str_to_u64(const str *n, u64 *dst);
+FSLAPI u32 fsl_str_to_u64(const char *n, u64 *dst);
 
 /**
  *  @brief convert a string representation of a number into a signed 64-bit
@@ -134,7 +134,7 @@ FSLAPI u32 fsl_str_to_u64(const str *n, u64 *dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_str_to_i64(const str *n, i64 *dst);
+FSLAPI u32 fsl_str_to_i64(const char *n, i64 *dst);
 
 /**
  *  @brief convert a string representation of a number into a 32-bit float.
@@ -144,7 +144,7 @@ FSLAPI u32 fsl_str_to_i64(const str *n, i64 *dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_str_to_f32(const str *n, f32 *dst);
+FSLAPI u32 fsl_str_to_f32(const char *n, f32 *dst);
 
 /**
  *  @brief convert a string representation of a number into a 64-bit float.
@@ -154,7 +154,7 @@ FSLAPI u32 fsl_str_to_f32(const str *n, f32 *dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_str_to_f64(const str *n, f64 *dst);
+FSLAPI u32 fsl_str_to_f64(const char *n, f64 *dst);
 
 /**
  *  @brief convert a signed 32-bit integer into a string.
@@ -165,7 +165,7 @@ FSLAPI u32 fsl_str_to_f64(const str *n, f64 *dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_i32_to_str(str *dst, i32 size, i32 n);
+FSLAPI u32 fsl_i32_to_str(char *dst, i32 size, i32 n);
 
 /**
  *  @brief convert an unsigned 64-bit integer into a string.
@@ -176,7 +176,7 @@ FSLAPI u32 fsl_i32_to_str(str *dst, i32 size, i32 n);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_u64_to_str(str *dst, u64 size, u64 n);
+FSLAPI u32 fsl_u64_to_str(char *dst, u64 size, u64 n);
 
 /**
  *  @brief use Run-Length Encoding (RLE) algorithm on `data` using the first
