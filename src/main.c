@@ -68,7 +68,8 @@ static void bind_shader_uniforms(void);
 static void world_draw_start(b8 clear);
 static void draw_skybox(void);
 static void draw_world(void);
-static void draw_world_ssao(void);
+static void world_blit_ssao(void);
+static void draw_world_extra(void);
 static void draw_hud(void);
 static void draw_debug_gizmo_axis(void);
 static void draw_debug_info(void);
@@ -201,6 +202,43 @@ static void bind_shader_uniforms(void)
 		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL].head.id, "flashlight.feather_factor");
 	uniform.voxel.spotlight.intensity =
 		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL].head.id, "flashlight.intensity");
+
+	uniform.voxel_ssao.mat_view =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "mat_view");
+	uniform.voxel_ssao.mat_perspective =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "mat_perspective");
+	uniform.voxel_ssao.block_world_offset =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "block_world_offset");
+	uniform.voxel_ssao.camera_position =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "camera_position");
+	uniform.voxel_ssao.camera_far =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "camera_far");
+	uniform.voxel_ssao.camera_near =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "camera_near");
+	uniform.voxel_ssao.sun_rotation =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "sun_rotation");
+	uniform.voxel_ssao.sky_light =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "sky_light");
+	uniform.voxel_ssao.moon_light =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "moon_light");
+	uniform.voxel_ssao.chunk_position =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "chunk_position");
+	uniform.voxel_ssao.color =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "voxel_color");
+	uniform.voxel_ssao.opacity =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "opacity");
+	uniform.voxel_ssao.render_distance =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "render_distance");
+	uniform.voxel_ssao.spotlight.pos =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "flashlight.pos");
+	uniform.voxel_ssao.spotlight.direction =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "flashlight.direction");
+	uniform.voxel_ssao.spotlight.cutoff =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "flashlight.cutoff");
+	uniform.voxel_ssao.spotlight.feather_factor =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "flashlight.feather_factor");
+	uniform.voxel_ssao.spotlight.intensity =
+		glGetUniformLocation(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id, "flashlight.intensity");
 
 	uniform.ssao.texture_world_pos =
 		glGetUniformLocation(hhc_shader_buf[SHADER_SCREEN_SPACE_AMBIENT_OCCLUSION].head.id, "texture_world_pos");
@@ -405,6 +443,7 @@ static void draw_skybox(void)
 
 static void draw_world(void)
 {
+	struct hhc_uniform_voxel *uniform_voxel = &uniform.voxel;
 	static struct spotlight flashlight = {0};
 	static struct spotlight flashlight_last = {0};
 	f32 flashlight_flicker = 0.0f;
@@ -413,8 +452,6 @@ static void draw_world(void)
 	f32 lerp_speed = 30.0f;
 	f32 lerp_speed_toggle = 64.0f;
 	f32 dt = 1.0f - (f32)exp(-1.0 * render->time_delta_f);
-
-	glLineWidth(settings.line_width);
 
 	flashlight.pos.x = player.state.transform.pos.x - player.state.yaw.sin * 0.3f;
 	flashlight.pos.y = player.state.transform.pos.y - player.state.yaw.cos * 0.3f;
@@ -462,47 +499,53 @@ static void draw_world(void)
 	flashlight_last.intensity = fsl_lerp_exp_f32(flashlight_last.intensity,
 		flashlight.intensity, lerp_speed_toggle, dt);
 
-	glBindFramebuffer(GL_FRAMEBUFFER, g_buf.fbo);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	if (settings.screen_space_ambient_occlusion) {
+		glBindFramebuffer(GL_FRAMEBUFFER, g_buf.fbo);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glUseProgram(hhc_shader_buf[SHADER_VOXEL_SSAO].head.id);
+		uniform_voxel = &uniform.voxel_ssao;
+	} else {
+		glUseProgram(hhc_shader_buf[SHADER_VOXEL].head.id);
+	}
 
-	glUseProgram(hhc_shader_buf[SHADER_VOXEL].head.id);
-
-	glUniformMatrix4fv(uniform.voxel.mat_view, 1, GL_FALSE,
+	glUniformMatrix4fv(uniform_voxel->mat_view, 1, GL_FALSE,
 		(GLfloat*)&player.camera.projection.view);
-	glUniformMatrix4fv(uniform.voxel.mat_perspective, 1, GL_FALSE,
+	glUniformMatrix4fv(uniform_voxel->mat_perspective, 1, GL_FALSE,
 		(GLfloat*)&player.camera.projection.perspective);
-	glUniform3fv(uniform.voxel.sun_rotation, 1, (GLfloat*)&skybox_data.sun_rotation);
-	glUniform3fv(uniform.voxel.sky_light, 1, (GLfloat*)&skybox_data.sky_light);
-	glUniform3fv(uniform.voxel.moon_light, 1, (GLfloat*)&skybox_data.moon_light);
-	glUniform3f(uniform.voxel.camera_position,
+	glUniform3fv(uniform_voxel->sun_rotation, 1, (GLfloat*)&skybox_data.sun_rotation);
+	glUniform3fv(uniform_voxel->sky_light, 1, (GLfloat*)&skybox_data.sky_light);
+	glUniform3fv(uniform_voxel->moon_light, 1, (GLfloat*)&skybox_data.moon_light);
+	glUniform3f(uniform_voxel->camera_position,
 		player.camera.pos.x, player.camera.pos.y, player.camera.pos.z);
-	glUniform1f(uniform.voxel.camera_far, player.camera.far);
-	glUniform1f(uniform.voxel.camera_near, player.camera.near);
-	glUniform1i(uniform.voxel.render_distance, settings.render_distance * CHUNK_DIAMETER);
+	glUniform1f(uniform_voxel->camera_far, player.camera.far);
+	glUniform1f(uniform_voxel->camera_near, player.camera.near);
+	glUniform1i(uniform_voxel->render_distance, settings.render_distance * CHUNK_DIAMETER);
 
-	glUniform3fv(uniform.voxel.spotlight.pos, 1, (GLfloat*)&flashlight_last.pos);
-	glUniform3fv(uniform.voxel.spotlight.direction, 1, (GLfloat*)&flashlight_last.direction);
-	glUniform1f(uniform.voxel.spotlight.cutoff, flashlight_last.cutoff);
-	glUniform1f(uniform.voxel.spotlight.feather_factor, flashlight_last.feather_factor);
-	glUniform1f(uniform.voxel.spotlight.intensity, flashlight_last.intensity);
+	glUniform3fv(uniform_voxel->spotlight.pos, 1, (GLfloat*)&flashlight_last.pos);
+	glUniform3fv(uniform_voxel->spotlight.direction, 1, (GLfloat*)&flashlight_last.direction);
+	glUniform1f(uniform_voxel->spotlight.cutoff, flashlight_last.cutoff);
+	glUniform1f(uniform_voxel->spotlight.feather_factor, flashlight_last.feather_factor);
+	glUniform1f(uniform_voxel->spotlight.intensity, flashlight_last.intensity);
 
 	if (core.debug.trans_blocks)
-		glUniform1f(uniform.voxel.opacity, 0.6f);
+		glUniform1f(uniform_voxel->opacity, 0.6f);
 	else
-		glUniform1f(uniform.voxel.opacity, 1.0f);
+		glUniform1f(uniform_voxel->opacity, 1.0f);
 
 	chunk_draw_render();
 
-	glBindFramebuffer(GL_READ_FRAMEBUFFER, g_buf.fbo);
-	if (settings.anti_aliasing)
-		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
-	else
-		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
-	glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
-		render->size.x, render->size.y, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+	if (settings.screen_space_ambient_occlusion) {
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, g_buf.fbo);
+		if (settings.anti_aliasing)
+			glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
+		else
+			glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
+		glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
+			render->size.x, render->size.y, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+	}
 }
 
-static void draw_world_ssao(void)
+static void world_blit_ssao(void)
 {
 	glDisable(GL_DEPTH_TEST);
 
@@ -526,7 +569,6 @@ static void draw_world_ssao(void)
 
 	glBindVertexArray(fsl_mesh_unit_quad.vao);
 	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
-	glEnable(GL_DEPTH_TEST);
 
 	glBindVertexArray(0);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -537,6 +579,13 @@ static void draw_world_ssao(void)
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, 0);
+
+	glEnable(GL_DEPTH_TEST);
+}
+
+static void draw_world_extra(void)
+{
+	glLineWidth(settings.line_width);
 
 	/* ---- draw player ------------------------------------------------- */
 
@@ -550,10 +599,7 @@ static void draw_world_ssao(void)
 
 	/* ---- draw player target bounding box ----------------------------- */
 
-	if (settings.anti_aliasing)
-		glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
-	else
-		glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
+	world_draw_start(FALSE);
 
 	glUseProgram(hhc_shader_buf[SHADER_BOUNDING_BOX].head.id);
 	glUniformMatrix4fv(uniform.bounding_box.mat_perspective, 1, GL_FALSE,
@@ -615,7 +661,7 @@ static void draw_world_ssao(void)
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
 		glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
-				render->size.x, render->size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+			render->size.x, render->size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 	}
 }
 
@@ -821,8 +867,12 @@ static void draw_everything(void)
 		world_draw_start(FALSE);
 		draw_world();
 
+		if (settings.screen_space_ambient_occlusion) {
+			world_blit_ssao();
+		}
+
 		world_draw_start(FALSE);
-		draw_world_ssao();
+		draw_world_extra();
 	}
 
 	fsl_ui_start(TRUE);

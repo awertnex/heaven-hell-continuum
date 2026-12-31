@@ -33,6 +33,32 @@ struct hhc_core {
 
 }; /* hhc_core */
 
+struct hhc_uniform_voxel {
+	GLint mat_view;
+	GLint mat_perspective;
+	GLint block_world_offset;
+	GLint sun_rotation;
+	GLint sky_light;
+	GLint moon_light;
+	GLint chunk_position;
+	GLint color;
+	GLint opacity;
+	GLint camera_position;
+	GLint camera_far;
+	GLint camera_near;
+	GLint render_distance;
+
+	struct /* spotlight */
+	{
+		GLint pos;
+		GLint direction;
+		GLint cutoff;
+		GLint feather_factor;
+		GLint intensity;
+	} spotlight;
+
+}; /* hhc_uniform_voxel */
+
 struct hhc_uniform {
 
 	struct /* defaults */ {
@@ -77,31 +103,8 @@ struct hhc_uniform {
 		GLint time;
 	} post_processing;
 
-	struct /* voxel */ {
-		GLint mat_view;
-		GLint mat_perspective;
-		GLint block_world_offset;
-		GLint sun_rotation;
-		GLint sky_light;
-		GLint moon_light;
-		GLint chunk_position;
-		GLint color;
-		GLint opacity;
-		GLint camera_position;
-		GLint camera_far;
-		GLint camera_near;
-		GLint render_distance;
-
-		struct /* spotlight */
-		{
-			GLint pos;
-			GLint direction;
-			GLint cutoff;
-			GLint feather_factor;
-			GLint intensity;
-		} spotlight;
-
-	} voxel;
+	struct hhc_uniform_voxel voxel;
+	struct hhc_uniform_voxel voxel_ssao;
 
 	struct /* ssao */ {
 		GLint texture_world_pos;

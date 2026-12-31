@@ -165,6 +165,12 @@ u32 assets_init(void)
 	    GAME_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
+	if (fsl_shader_program_init_ex(&hhc_shader_buf[SHADER_VOXEL_SSAO],
+	    "Voxel SSAO", "voxel_ssao",
+	    "voxel.vert", NULL, "voxel_ssao.frag",
+	    GAME_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
+		goto cleanup;
+
 	if (fsl_shader_program_init_ex(&hhc_shader_buf[SHADER_SCREEN_SPACE_AMBIENT_OCCLUSION],
 	    "Screen-Space Ambient Occlusion",
 	    "screen_space_ambient_occlusion",

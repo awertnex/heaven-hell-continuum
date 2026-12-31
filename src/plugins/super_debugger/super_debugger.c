@@ -139,6 +139,9 @@ void super_debugger_draw(v2i32 render_size)
 	u32 index = 0;
 	i32 i = 0;
 
+	if (!core.flag.super_debug)
+		return;
+
 	setting_is_active[UI_ELEMENT_SDB_TOGGLE_LOGGER] = core.debug.logger;
 	setting_is_active[UI_ELEMENT_SDB_TOGGLE_TRANS_BLOCKS] = core.debug.trans_blocks;
 	setting_is_active[UI_ELEMENT_SDB_TOGGLE_BOUNDING_BOXES] = core.debug.bounding_boxes;
@@ -149,9 +152,6 @@ void super_debugger_draw(v2i32 render_size)
 	setting_is_active[UI_ELEMENT_SDB_TOGGLE_CHUNK_RECEIPT] = core.debug.chunk_receipt;
 	setting_is_active[UI_ELEMENT_SDB_RELOAD_SHADERS] = FALSE;
 	setting_is_active[UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER] = FALSE;
-
-	if (!core.flag.super_debug)
-		return;
 
 	super_debugger_update(render_size);
 
@@ -207,7 +207,8 @@ void super_debugger_draw(v2i32 render_size)
 	}
 
 	fsl_fbo_blit(0);
-	fsl_ui_stop();
+	glBindVertexArray(0);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void super_debugger_panel_config_height_set(b8 logger_panel_is_visible)
