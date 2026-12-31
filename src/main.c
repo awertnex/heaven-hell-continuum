@@ -1039,7 +1039,11 @@ int main(int argc, char **argv)
 	/* ---- main loop --------------------------------------------------- */
 
 	if (MODE_INTERNAL_SKIP_TITLE_MENU)
+#if GAME_RELEASE_BUILD
+		main_request_world_load("New World", 0);
+#else
 		main_request_world_load("Poop Consistency Tester", 0);
+#endif /* GAME_RELEASE_BUILD */
 
 	while (fsl_engine_is_running(&callback_framebuffer_size)) {
 		settings_update();
