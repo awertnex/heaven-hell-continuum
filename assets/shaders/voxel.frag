@@ -18,7 +18,7 @@ layout(location = 2) out vec4 g_albedo;
 
 layout(std430, binding = 1) readonly buffer ssbo_textures
 {
-    sampler2D textures[];
+    sampler2D texture_buf[];
 };
 
 struct hhc_spotlight
@@ -103,7 +103,7 @@ void main()
     float fog_end = render_distance + render_distance * FOG_SOFTNESS;
     float fog_factor = fog_linear(fog_distance, fog_start, fog_end);
 
-    vec4 albedo = texture(textures[texture_id], uv);
+    vec4 albedo = texture(texture_buf[texture_id], uv);
     vec3 global_illumination = albedo.rgb * GLOBAL_ILLUMINATION;
     vec3 color_sky = sky_light * SKY_INFLUENCE * (sun_brightness + moon_brightness);
     float color_sun = sun_direction * SUN_INFLUENCE * sun_brightness;

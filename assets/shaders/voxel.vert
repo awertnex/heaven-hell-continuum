@@ -7,7 +7,7 @@ layout (location = 1) in uint a_light;
 
 layout(std430, binding = 0) readonly buffer ssbo_texture_indices
 {
-    uint texture_buf[];
+    uint texture_index_buf[];
 };
 
 uniform mat4 mat_view;
@@ -86,7 +86,7 @@ void main()
     pos_view = mat_view * pos;
     normal_view = mat_view_transpose * normal;
 
-    texture_id = texture_buf[block_id * BLOCK_FACES_MAX + quad_id];
+    texture_id = texture_index_buf[block_id * BLOCK_FACES_MAX + quad_id];
     block_light = float(a_light & MASK_BLOCK_LIGHT) / float(MASK_BLOCK_LIGHT);
     ao_weights[0] = float((a_light >> (SHIFT_QUAD_AO + 0)) & 1);
     ao_weights[1] = float((a_light >> (SHIFT_QUAD_AO + 1)) & 1);

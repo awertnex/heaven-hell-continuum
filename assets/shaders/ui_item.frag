@@ -4,25 +4,26 @@
 
 layout(std430, binding = 1) readonly buffer ssbo_textures
 {
-    sampler2D textures[];
+    sampler2D texture_buf[];
 };
 
 uniform sampler2D texture_block;
 in vec4 pos;
 in vec2 uv;
 in vec3 normal;
-in flat uint face_index;
+in flat uint texture_id;
 out vec4 color;
 
+/* color used in the first cube of the game */
 vec3 base_color = vec3(0.89, 0.83, 0.81);
 
 void main()
 {
-    vec4 texture_base = texture(textures[face_index], uv);
-    base_color = texture_base.rgb;
+    vec4 albedo = texture(texture_buf[texture_id], uv);
+    vec4 color_final = albedo.rgb;
 
     /* reinhard tone mapping */
-    base_color /= base_color + vec3(0.3);
+    color_final /= color_final + vec3(0.3);
 
-    color = vec4(base_color * texture_base.a, 1.0) * texture_base.a;
+    color = vec4(color_final * albedo.a, albedo.a);
 }

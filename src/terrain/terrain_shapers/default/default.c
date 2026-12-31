@@ -16,8 +16,6 @@
 
 #include "default.h"
 
-#define TERRAIN_SHAPER_COUNT 1
-
 struct terrain_shaper_context ctx_default = {0};
 struct terrain_noise_spec spec_default = {0};
 
@@ -39,9 +37,6 @@ u32 terrain_init_func(u64 seed)
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_REGIONAL, 200.0, FREQ_REGIONAL, 0.0);
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_LOCAL, 50.0, FREQ_LOCAL, 0.0);
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_DETAIL, 5.0, FREQ_DETAIL, 0.0);
-	terrain_spec_set(&spec_default, TERRAIN_NOISE_CAVES_BIG, 2.0, FREQ_CAVES_BIG, 0.0);
-	terrain_spec_set(&spec_default, TERRAIN_NOISE_CAVES_MID, 2.0, FREQ_CAVES_MID, 0.0);
-	terrain_spec_set(&spec_default, TERRAIN_NOISE_CAVES_SMALL, 2.0, FREQ_CAVES_SMALL, 0.0);
 
 	terrain_spec_set(&spec_default, TERRAIN_NOISE_COUNT + BIOME_NOISE_TEMPERATURE,
 		coef, BIOME_NOISE_TEMPERATURE_FREQUENCY, coef);
@@ -145,34 +140,6 @@ static void sampler_noise_bake_default_func(struct fsl_torus_sampler_context *ct
 	u64 i = 0;
 	u64 j = 0;
 
-	for (; i < TERRAIN_NOISE_2D_MAX; ++i) {
-		sample_src_buf = &noise_buf->sample_src_buf[i * sample_count];
-		sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
-
-		for (j = 0; j < sample_count; ++j) {
-			sample_dst_buf[j] = fsl_torus_sample_make_2d(&sample_src_buf[j],
-				spec_default.amp[i],
-				ctx_default.seed + i * 10);
-		}
-
-		noise_dst_buf[i] = ctx->torus_sample_lerp_func(sample_dst_buf, t) +
-			spec_default.offset[i];
-	}
-
-	for (; i < TERRAIN_NOISE_3D_MAX; ++i) {
-		sample_src_buf = &noise_buf->sample_src_buf[i * sample_count];
-		sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
-
-		for (j = 0; j < sample_count; ++j) {
-			sample_dst_buf[j] = fsl_torus_sample_make_3d(&sample_src_buf[j],
-				spec_default.amp[i],
-				ctx_default.seed + i * 10);
-		}
-
-		noise_dst_buf[i] = ctx->torus_sample_lerp_func(sample_dst_buf, t) +
-			spec_default.offset[i];
-	}
-
 	for (; i < noise_count; ++i) {
 		sample_src_buf = &noise_buf->sample_src_buf[i * sample_count];
 		sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
@@ -239,16 +206,6 @@ static chunk_work_cost terrain_shape_default_func(struct terrain_sample *terrain
 
 	if (ctx->pos_tab[0][2] < terrain->value)
 		terrain->block_id = spec_default.biome[biome_best_index].favorite_block;
-
-	/* ---- cave stuff -------------------------------------------------- */
-
-	t = noise_dst_buf[TERRAIN_NOISE_CAVES_MID];
-	terrain->value = fsl_fade_quintic_f64(t);
-	terrain->value += noise_dst_buf[TERRAIN_NOISE_CAVES_BIG] * t;
-	terrain->value += noise_dst_buf[TERRAIN_NOISE_CAVES_SMALL] * t;
-
-	if (terrain->value > 0.0)
-		terrain->block_id = BLOCK_NONE;
 
 	return 0;
 }
