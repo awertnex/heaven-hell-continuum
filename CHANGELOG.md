@@ -56,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - the game sometimes crashes on windows, I suspect it's something about
   collision resolution, I will fix it next version since I was planning to
   release on new-year.
+- there's a few "errors" when starting up the game, they don't mean anything,
+  will be fixed next version.
 - SSAO is very laggy, especially when geometry is near camera.
 - MSAA shows seams in the skybox.
 - player spawn puts player anywhere, even inside blocks.
