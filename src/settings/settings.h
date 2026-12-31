@@ -59,7 +59,7 @@ struct settings {
 	f32 fov;
 	u32 render_distance;
 	b8 anti_aliasing;
-	b8 screen_space_ambient_occlusion;
+	u32 ambient_occlusion_version;
 	f32 line_width; /* width of line geometry. (e.g., bounding boxes) */
 }; /* settings */
 
@@ -75,9 +75,10 @@ u32 settings_init(void);
  */
 void settings_update(void);
 
+void settings_mouse_sensitivity_set(u32 sensitivity);
 void settings_gui_scale_set(u32 scale);
 void settings_gui_scale_advance(void);
 void settings_render_distance_set(u32 distance);
-void settings_mouse_sensitivity_set(u32 sensitivity);
+void settings_anti_aliasing_set(b8 anti_aliasing);
 
 #endif /* HHC_SETTINGS_H */

@@ -94,23 +94,36 @@ void ui_button_click_func_menu_settings_msaa(struct fsl_ui_event event, void *da
 {
 	ui_button_click_func(event, data);
 
-	settings.anti_aliasing ^= 1;
-	fsl_request_multisample(settings.anti_aliasing, 4);
+	settings_anti_aliasing_set(!settings.anti_aliasing);
 
 	if (data)
 		fsl_ui_element_text_string_set(data,
-			settings.anti_aliasing ? "MSAA: 4x" : "MSAA: OFF", NULL);
+			settings.anti_aliasing ? "Anti-Aliasing: MSAA 4x" : "Anti-Aliasing: OFF", NULL);
 }
 
 void ui_button_click_func_menu_settings_ssao(struct fsl_ui_event event, void *data)
 {
 	ui_button_click_func(event, data);
 
-	settings.screen_space_ambient_occlusion ^= 1;
+	settings.ambient_occlusion_version = (settings.ambient_occlusion_version + 1) % 3;
 
-	if (data)
-		fsl_ui_element_text_string_set(data,
-			settings.screen_space_ambient_occlusion ? "SSAO: ON" : "SSAO: OFF", NULL);
+	if (!data)
+		return;
+
+	switch (settings.ambient_occlusion_version) {
+	case 1:
+		fsl_ui_element_text_string_set(data, "Ambient Occlusion: VBAO", NULL);
+		break;
+
+	case 2:
+		fsl_ui_element_text_string_set(data, "Ambient Occlusion: SSAO", NULL);
+		break;
+
+	default:
+		fsl_ui_element_text_string_set(data, "Ambient Occlusion: OFF", NULL);
+		break;
+
+	}
 }
 
 void ui_button_click_func_menu_settings_render_distance(struct fsl_ui_event event, void *data)

@@ -8,5 +8,10 @@ out vec4 color;
 
 void main()
 {
-	color = voxel_color();
+	shader_parameters_init();
+	color = voxel_color_compose(
+		global_illumination +
+		albedo.rgb *
+		(color_block_light + color_flashlight)
+	);
 }
