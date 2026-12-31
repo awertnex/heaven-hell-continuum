@@ -15,11 +15,11 @@ project repo: [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-co
   happen, and then I started enjoying it in testing, I hope you find it
   enjoyable as well.
 
-<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222755_1920x1080_scrot.png" alt="screenshot_00">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-31-192041_1920x1080_scrot.png" alt="screenshot_00">
 
-<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-222826_1920x1080_scrot.png" alt="screenshot_01">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-31-192157_1920x1080_scrot.png" alt="screenshot_01">
 
-<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223111_1920x1080_scrot.png" alt="screenshot_02">
+<img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-31-192556_1920x1080_scrot.png" alt="screenshot_02">
 
 <img align="center" src="https://github.com/awertnex/heaven-hell-continuum/blob/main/images/2026-12-10-223115_1920x1080_scrot.png" alt="screenshot_03">
 
