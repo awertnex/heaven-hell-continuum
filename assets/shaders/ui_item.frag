@@ -5,7 +5,7 @@
 
 #define GLOBAL_ILLUMINATION 0.7
 #define SUN_INFLUENCE 8.7
-#define COLOR_RICHNESS 0.8
+#define COLOR_RICHNESS 0.3
 
 #extension GL_ARB_bindless_texture: require
 

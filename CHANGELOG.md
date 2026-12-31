@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    since game version `v0.5.0-dev`, with some modification: changelogs start as
    lower-case, change headers are level 4 instead of level 3.
 
-## unreleased
+## [0.7.0-beta] 2027-01-01
 
 #### added
 - add voxel baked ambient occlusion.
@@ -33,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add support for chunking-independent terrain shaping.
 
 #### changed
+- world saving has been temporarily turned off, player stats do save, world
+  state does save, but chunks don't, it is not optimized at all and makes the
+  game unplayable, will be fixed in a later version.
 - make color-grading more rich.
 - increase sky light and moon light intensity.
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.

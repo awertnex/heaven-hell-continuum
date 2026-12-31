@@ -91,23 +91,23 @@ u32 assets_init(void)
 	if (fsl_mem_arena_push(&memory_arena_assets_internal, &handle_fbo_internal,
 	    FBO_COUNT * sizeof(struct fsl_fbo),
 	    "assets_init().fbo") != FSL_ERR_SUCCESS ||
-	    
+
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_texture_internal,
 	    TEXTURE_COUNT * sizeof(struct fsl_texture),
 	    "assets_init().texture") != FSL_ERR_SUCCESS ||
-	    
+
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_mesh_internal,
 	    MESH_COUNT * sizeof(struct fsl_mesh),
 	    "assets_init().hhc_mesh_buf") != FSL_ERR_SUCCESS ||
-	    
+
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_shader_internal,
 	    SHADER_COUNT * sizeof(struct fsl_shader_program),
 	    "assets_init().shader") != FSL_ERR_SUCCESS ||
-	    
+
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_block_internal,
 	    BLOCK_COUNT * sizeof(struct block),
 	    "assets_init().blocks") != FSL_ERR_SUCCESS ||
-	    
+
 	    fsl_mem_arena_push(&memory_arena_assets_internal, &handle_block_textures_internal,
 	    TEXTURE_BLOCK_COUNT * sizeof(struct fsl_texture),
 	    "assets_init().block_textures") != FSL_ERR_SUCCESS)

@@ -1,4 +1,4 @@
-# Heaven-Hell Continuum - v0.6.0-dev
+# Heaven-Hell Continuum - v0.7.0-beta
 
 **a voxel game/engine in C89, with minimal dependencies if any.**
 
@@ -8,7 +8,7 @@ project repo: [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-co
 - this is a single-threaded voxel game that should run decently well on
   mid-range hardware, almost everything runs on one thread, with the exception
   of graphics rendering.
-- you can read 'docs/help.txt' for key bindings, or you can figure it out also.
+- you can read 'docs/help.txt' for key bindings, or you can figure it out.
 - terrain generation is lacking right now, but there are some biomes you can
   check out every now and then.
 - I wrote this game to understand the systems and algorithms that make voxels
@@ -31,8 +31,8 @@ project repo: [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-co
 
 \# | Linux x86_64 (latest) | Windows (latest)
 --- | --- | ---
-tar | [v0.6.0-beta-linux-x86_64.tar.gz](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.6.0-beta/heaven-hell-continuum-v0.6.0-beta-linux-x86_64.tar.gz)
-zip | [v0.6.0-beta-linux-x86_64.zip](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.6.0-beta/heaven-hell-continuum-v0.6.0-beta-linux-x86_64.zip) | not yet available
+tar | [v0.7.0-beta-linux-x86_64.tar.gz](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.7.0-beta/heaven-hell-continuum-v0.7.0-beta-linux-x86_64.tar.gz)
+zip | [v0.7.0-beta-linux-x86_64.zip](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.7.0-beta/heaven-hell-continuum-v0.7.0-beta-linux-x86_64.zip) | [v0.7.0-beta-win64.zip](https://github.com/awertnex/heaven-hell-continuum/releases/download/v0.7.0-beta/heaven-hell-continuum-v0.7.0-beta-win64.zip)
 [All Release Builds](https://github.com/awertnex/heaven-hell-continuum/blob/main/RELEASE_BUILDS.md)
 
 ## Dependencies (already bundled)
@@ -56,13 +56,13 @@ that v0.4.0-dev is "development after v0.4.0-beta".**
 ## Build From Source
 
 >**NOTES:**
->- for release build, pass argument "release" into the build tool.
+>- for release build, run './build release', or 'make release'.
 >- if build successful, you can place the built directory 'Heaven-Hell Continuum' anywhere you wish, that's the entire game.
 
 - - -
 ### for linux x86_64:
 
-1. clone and build:
+1. clone:
 
 ```bash
 git clone --depth=1 https://github.com/awertnex/heaven-hell-continuum.git
@@ -70,7 +70,13 @@ cd heaven-hell-continuum/
 ./build
 ```
 
-2. run:
+you can use `make` instead of `buildtool`:
+
+```bash
+make
+```
+
+3. run:
 
 ```bash
 ./Heaven-Hell\ Continuum/hhc
