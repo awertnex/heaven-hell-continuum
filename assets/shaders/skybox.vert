@@ -15,13 +15,13 @@ out vec2 uv;
 
 void main()
 {
-    uv = a_uv;
+	uv = a_uv;
 
-    gl_Position =
-        mat_projection *
-        mat_orientation *
-        mat_rotation *
-        mat_translation *
-        mat_sun_rotation *
-        vec4(a_pos, 1.0);
+	gl_Position =
+		mat_projection *
+		mat_orientation *
+		mat_rotation *
+		mat_translation *
+		mat_sun_rotation *
+		vec4(a_pos, 1.0);
 }

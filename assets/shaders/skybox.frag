@@ -13,29 +13,29 @@ vec4 sun;
 
 void main()
 {
-    float sky_brightness = (sky_color.r + sky_color.g + sky_color.b +
-            horizon_color.r + horizon_color.g + horizon_color.b) / 6.0;
-    switch (render_layer)
-    {
-        case 0:
-            float sky_val = texture(texture_sky, uv).r;
-            float horizon_val = texture(texture_horizon, uv).r;
-            vec4 stars = texture(texture_stars, uv);
+	float sky_brightness = (sky_color.r + sky_color.g + sky_color.b +
+		horizon_color.r + horizon_color.g + horizon_color.b) / 6.0;
 
-            color = vec4(sky_color * (1.0 - horizon_val), 1.0) +
-                vec4(horizon_color * horizon_val, 1.0);
-            color.rgb *= sky_val;
-            color += stars * (1.0 - clamp(sky_val * sky_brightness, 0.0, 1.0));
-            break;
+	switch (render_layer) {
+	case 0:
+		float sky_val = texture(texture_sky, uv).r;
+		float horizon_val = texture(texture_horizon, uv).r;
+		vec4 stars = texture(texture_stars, uv);
 
-        case 1:
-            sun = texture(texture_sun, uv);
-            color = vec4(sun.rgb * sun.a, sun.a);
-            break;
+		color = vec4(sky_color * (1.0 - horizon_val), 1.0) +
+			vec4(horizon_color * horizon_val, 1.0);
+		color.rgb *= sky_val;
+		color += stars * (1.0 - clamp(sky_val * sky_brightness, 0.0, 1.0));
+		break;
 
-        case 2:
-            sun = texture(texture_sun, uv);
-            color = vec4(sun.rgb * sun.a, sun.a) * (1.0 - sky_brightness);
-            break;
-    }
+	case 1:
+		sun = texture(texture_sun, uv);
+		color = vec4(sun.rgb * sun.a, sun.a);
+		break;
+
+	case 2:
+		sun = texture(texture_sun, uv);
+		color = vec4(sun.rgb * sun.a, sun.a) * (1.0 - sky_brightness);
+		break;
+	}
 }

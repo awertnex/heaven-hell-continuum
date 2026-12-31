@@ -84,10 +84,12 @@ void main()
 	mat3 mat_view_transpose = transpose(inverse(mat3(mat_view)));
 	uint quad_id = (a_data >> SHIFT_QUAD_ID) & MASK_QUAD_ID;
 	uint block_id = (a_data >> SHIFT_QUAD_TEXTURE_ID) & MASK_BLOCK_ID;
+
 	vec3 pos_voxel = block_world_offset + pos_fixup + vec3(
-			float((a_data >> SHIFT_QUAD_X) & MASK_QUAD_POS),
-			float((a_data >> SHIFT_QUAD_Y) & MASK_QUAD_POS),
-			float((a_data >> SHIFT_QUAD_Z) & MASK_QUAD_POS));
+		float((a_data >> SHIFT_QUAD_X) & MASK_QUAD_POS),
+		float((a_data >> SHIFT_QUAD_Y) & MASK_QUAD_POS),
+		float((a_data >> SHIFT_QUAD_Z) & MASK_QUAD_POS)
+	);
 
 	pos = vec4(pos_voxel + orientation_tab[quad_id] * pos_buf[gl_VertexID], 1.0);
 	uv = uv_buf[gl_VertexID];
@@ -98,6 +100,7 @@ void main()
 
 	texture_id = texture_index_buf[block_id * BLOCK_FACES_MAX + quad_id];
 	block_light = float(a_light & MASK_BLOCK_LIGHT) / float(MASK_BLOCK_LIGHT);
+
 	ao_weights[0] = float((a_light >> (SHIFT_QUAD_AO + 0)) & 1);
 	ao_weights[1] = float((a_light >> (SHIFT_QUAD_AO + 1)) & 1);
 	ao_weights[2] = float((a_light >> (SHIFT_QUAD_AO + 2)) & 1);

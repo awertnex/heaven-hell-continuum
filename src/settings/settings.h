@@ -27,6 +27,7 @@ struct settings {
 	struct /* gen */ {
 		u64 render_distance;
 		u64 gui_scale;
+		u64 shader_compilation;
 	} gen;
 
 	/* ---- internal ---------------------------------------------------- */

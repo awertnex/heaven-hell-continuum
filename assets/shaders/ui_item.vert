@@ -3,7 +3,6 @@
 #include "voxel_common.glsl.h"
 
 layout (location = 0) in uint a_data;
-layout (location = 1) in uint a_light;
 
 layout(std430, binding = 0) readonly buffer ssbo_texture_indices {
     uint texture_index_buf[];
@@ -86,6 +85,7 @@ void main()
 	pos = vec4(pos_voxel + orientation_tab[quad_id] * pos_buf[gl_VertexID], 1.0);
 	uv = uv_buf[gl_VertexID];
 	normal = normal_buf[quad_id];
+
 	texture_id = texture_index_buf[block_id * BLOCK_FACES_MAX + quad_id];
 
 	gl_Position = mat_perspective * pos;
