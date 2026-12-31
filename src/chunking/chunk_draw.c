@@ -87,43 +87,43 @@ void chunk_draw_push_internal(struct chunk *chunk, u32 *quad_buf, u8 *light_buf,
 		goto cleanup;
 
 	do {
-		if (!(chunk_draw.p[chunk_draw.cursor].initialized)) {
-			mesh = &chunk_draw.p[chunk_draw.cursor];
+		if (chunk_draw.p[chunk_draw.cursor].initialized)
+			goto advance;
 
-			mesh->initialized = TRUE;
-			glGenVertexArrays(1, &mesh->vao);
-			glGenBuffers(1, &mesh->quad_buf);
-			glGenBuffers(1, &mesh->light_buf);
+		mesh = &chunk_draw.p[chunk_draw.cursor];
 
-			glBindVertexArray(mesh->vao);
+		mesh->initialized = TRUE;
+		glGenVertexArrays(1, &mesh->vao);
+		glGenBuffers(1, &mesh->quad_buf);
+		glGenBuffers(1, &mesh->light_buf);
 
-			glBindBuffer(GL_ARRAY_BUFFER, mesh->quad_buf);
-			glBufferData(GL_ARRAY_BUFFER, buf_len * sizeof(u32),
-				quad_buf, GL_DYNAMIC_DRAW);
+		glBindVertexArray(mesh->vao);
 
-			glEnableVertexAttribArray(0);
-			glVertexAttribIPointer(0, 1, GL_UNSIGNED_INT, sizeof(u32), (void*)0);
-			glVertexAttribDivisor(0, 1);
+		glBindBuffer(GL_ARRAY_BUFFER, mesh->quad_buf);
+		glBufferData(GL_ARRAY_BUFFER, buf_len * sizeof(u32), quad_buf, GL_DYNAMIC_DRAW);
 
-			glBindBuffer(GL_ARRAY_BUFFER, mesh->light_buf);
-			glBufferData(GL_ARRAY_BUFFER, buf_len * sizeof(u8),
-				light_buf, GL_DYNAMIC_DRAW);
+		glEnableVertexAttribArray(0);
+		glVertexAttribIPointer(0, 1, GL_UNSIGNED_INT, sizeof(u32), (void*)0);
+		glVertexAttribDivisor(0, 1);
 
-			glEnableVertexAttribArray(1);
-			glVertexAttribIPointer(1, 1, GL_UNSIGNED_BYTE, sizeof(u8), (void*)0);
-			glVertexAttribDivisor(1, 1);
+		glBindBuffer(GL_ARRAY_BUFFER, mesh->light_buf);
+		glBufferData(GL_ARRAY_BUFFER, buf_len * sizeof(u8), light_buf, GL_DYNAMIC_DRAW);
 
-			glBindVertexArray(0);
-			glBindBuffer(GL_ARRAY_BUFFER, 0);
+		glEnableVertexAttribArray(1);
+		glVertexAttribIPointer(1, 1, GL_UNSIGNED_BYTE, sizeof(u8), (void*)0);
+		glVertexAttribDivisor(1, 1);
 
-			mesh->buf_len = buf_len;
-			mesh->chunk = chunk;
-			chunk->mesh = mesh;
-			++chunk_draw.count;
+		glBindVertexArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-			pushed = TRUE;
-		}
+		mesh->buf_len = buf_len;
+		mesh->chunk = chunk;
+		chunk->mesh = mesh;
+		++chunk_draw.count;
 
+		pushed = TRUE;
+
+advance:
 		++chunk_draw.cursor;
 		if (chunk_draw.cursor >= chunk_draw.len)
 			chunk_draw.cursor = 0;

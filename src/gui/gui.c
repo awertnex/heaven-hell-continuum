@@ -7,13 +7,13 @@
 
 #include "deps/fossil/assets/asset_types.h"
 #include "deps/fossil/assets/assets.h"
-#include "deps/fossil/assets/mesh/mesh.h"
 #define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/shaders/shaders.h"
 #include "deps/fossil/string/string.h"
 
+#include "../chunking/chunking.h"
 #include "../settings/settings.h"
 
 #include "../h/common.h"
@@ -26,16 +26,27 @@
 #include "gui_callbacks.h"
 #include "gui_menus.h"
 
+#define BLOCK_QUAD_COUNT 6
 #define UI_ITEM_PITCH -25.0f
 #define UI_ITEM_YAW 50.0f
 #define UI_ITEM_SCALE 16.0f
 
 struct /* ui_item_data_internal */ {
-	struct fsl_mesh mesh_unit_cube;
-	struct fsl_vbo item_id_buf;
 	struct fsl_shader_program shader;
 	struct fsl_camera camera;
 	f64 camera_distance;
+
+	struct /* mesh_item */ {
+		GLuint vao;
+		GLuint quad_buf;
+		GLuint light_buf;
+		b8 initialized;
+	} mesh_item;
+
+	struct /* uniform */ {
+		GLint mat_perspective;
+	} uniform;
+
 } ui_item_data_internal = {0};
 
 struct fsl_ui_element *hhc_ui_element = NULL;
@@ -47,6 +58,7 @@ u32 gui_init(v2i32 render_size)
 	static char engine_version[FSL_ID_CAP] = {0};
 	i32 text_label_len = 0;
 	u32 i = 0;
+	u8 light_buf[BLOCK_QUAD_COUNT] = {0xf, 0xf, 0xf, 0xf, 0xf, 0xf};
 
 	if (fsl_mem_map((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(struct fsl_ui_element),
 	    "gui_init().hhc_ui_element") != FSL_ERR_SUCCESS)
@@ -56,30 +68,41 @@ u32 gui_init(v2i32 render_size)
 	    "gui_init().hhc_ui_element_gen") != FSL_ERR_SUCCESS)
 		return *GAME_ERR;
 
-	if (fsl_mesh_load(&ui_item_data_internal.mesh_unit_cube,
-	    "Unit Cube", "unit_cube", "unit_cube.obj", GAME_DIR_NAME_MODELS) != FSL_ERR_SUCCESS)
-		return *GAME_ERR;
-
 	/* ---- UI items ---------------------------------------------------- */
 
-	glBindVertexArray(ui_item_data_internal.mesh_unit_cube.vao);
+	if (!ui_item_data_internal.mesh_item.initialized) {
+		glGenVertexArrays(1, &ui_item_data_internal.mesh_item.vao);
+		glGenBuffers(1, &ui_item_data_internal.mesh_item.quad_buf);
+		glGenBuffers(1, &ui_item_data_internal.mesh_item.light_buf);
 
-	if (fsl_vbo_init(&ui_item_data_internal.item_id_buf, 1, sizeof(GLuint), NULL,
-	    GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW) != FSL_ERR_SUCCESS)
-		goto cleanup;
+		glBindVertexArray(ui_item_data_internal.mesh_item.vao);
 
-	glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.item_id_buf.id);
+		glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.mesh_item.quad_buf);
 
-	glEnableVertexAttribArray(7);
-	glVertexAttribIPointer(7, 1, GL_UNSIGNED_INT, sizeof(GLuint), (void*)0);
-	glVertexAttribDivisor(7, 1);
+		glEnableVertexAttribArray(0);
+		glVertexAttribIPointer(0, 1, GL_UNSIGNED_INT, sizeof(u32), (void *)0);
+		glVertexAttribDivisor(0, 1);
 
-	glBindVertexArray(0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
+		glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.mesh_item.light_buf);
+		glBufferData(GL_ARRAY_BUFFER, BLOCK_QUAD_COUNT * sizeof(u8),
+			&light_buf, GL_DYNAMIC_DRAW);
+
+		glEnableVertexAttribArray(1);
+		glVertexAttribIPointer(1, 1, GL_UNSIGNED_BYTE, sizeof(u8), (void *)0);
+		glVertexAttribDivisor(1, 1);
+
+		glBindVertexArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+		ui_item_data_internal.mesh_item.initialized = TRUE;
+	}
 
 	if (fsl_shader_program_init_ex(&ui_item_data_internal.shader, "UI Item", "ui_item",
 	    "ui_item.vert", NULL, "ui_item.frag", GAME_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
 		goto cleanup;
+
+	ui_item_data_internal.uniform.mat_perspective =
+		glGetUniformLocation(ui_item_data_internal.shader.head.id, "mat_perspective");
 
 	ui_item_data_internal.camera.fovy = 35.0f;
 	ui_item_data_internal.camera.fovy_smooth = 35.0f;
@@ -234,8 +257,15 @@ void gui_bake(void)
 
 void gui_free(void)
 {
-	fsl_mesh_free(&ui_item_data_internal.mesh_unit_cube);
 	fsl_shader_program_free(&ui_item_data_internal.shader);
+
+	if (ui_item_data_internal.mesh_item.initialized) {
+		ui_item_data_internal.mesh_item.initialized = FALSE;
+		glDeleteBuffers(1, &ui_item_data_internal.mesh_item.light_buf);
+		glDeleteBuffers(1, &ui_item_data_internal.mesh_item.quad_buf);
+		glDeleteVertexArrays(1, &ui_item_data_internal.mesh_item.vao);
+	}
+
 	fsl_mem_unmap((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(struct fsl_ui_element),
 		"gui_free().hhc_ui_element");
 	fsl_mem_unmap((void*)&hhc_ui_element_gen, UI_ELEMENT_COUNT * sizeof(u64),
@@ -254,6 +284,7 @@ void gui_start_ui_items(v2i32 render_size)
 
 void gui_draw_ui_item(u32 item_id, f32 pos_x, f32 pos_y, v2i32 render_size)
 {
+	u32 quad_buf[BLOCK_QUAD_COUNT] = {0};
 	f32 pitch = UI_ITEM_PITCH;
 	f32 yaw = UI_ITEM_YAW;
 	f32 SPCH = 0.0f, CPCH = 0.0f, SYAW = 0.0f, CYAW = 0.0f;
@@ -262,6 +293,8 @@ void gui_draw_ui_item(u32 item_id, f32 pos_x, f32 pos_y, v2i32 render_size)
 	m4f32 rotation_yaw = {0};
 	m4f32 scale = {0};
 	m4f32 offset = {0};
+
+	block_quads_compile(item_id, quad_buf);
 
 	SPCH = fsl_sin_f32(pitch * FSL_DEG2RAD);
 	CPCH = fsl_cos_f32(pitch * FSL_DEG2RAD);
@@ -296,23 +329,22 @@ void gui_draw_ui_item(u32 item_id, f32 pos_x, f32 pos_y, v2i32 render_size)
 		2.0 + pos_y) * render->ndc_scale.y;
 	offset.a44 = 1.0f;
 
-	/* 3D space */
+	/* world space */
 	transform = fsl_multiply_m4f32(rotation_yaw, rotation_pitch);
 	transform = fsl_multiply_m4f32(transform,
 		ui_item_data_internal.camera.projection.perspective);
 
-	/* UI space */
+	/* screen space */
 	transform = fsl_multiply_m4f32(scale, transform);
 	transform = fsl_multiply_m4f32(transform, offset);
 
-	glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.mesh_unit_cube.transform_buf.id);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
+	glUniformMatrix4fv(ui_item_data_internal.uniform.mat_perspective, 1, GL_FALSE,
+		(const GLfloat *)&transform);
 
-	glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.item_id_buf.id);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(u32), &item_id, GL_DYNAMIC_DRAW);
+	glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.mesh_item.quad_buf);
+	glBufferData(GL_ARRAY_BUFFER, BLOCK_QUAD_COUNT * sizeof(u32), &quad_buf, GL_DYNAMIC_DRAW);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-	glBindVertexArray(ui_item_data_internal.mesh_unit_cube.vao);
-	glDrawElementsInstanced(GL_TRIANGLES, ui_item_data_internal.mesh_unit_cube.index_buf.len,
-		GL_UNSIGNED_INT, NULL, 1);
+	glBindVertexArray(ui_item_data_internal.mesh_item.vao);
+	glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, BLOCK_QUAD_COUNT);
 }

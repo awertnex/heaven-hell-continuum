@@ -20,7 +20,7 @@ vec3 base_color = vec3(0.89, 0.83, 0.81);
 void main()
 {
     vec4 albedo = texture(texture_buf[texture_id], uv);
-    vec4 color_final = albedo.rgb;
+    vec3 color_final = albedo.rgb;
 
     /* reinhard tone mapping */
     color_final /= color_final + vec3(0.3);
