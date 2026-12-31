@@ -59,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - there's a few "errors" when starting up the game, they don't mean anything,
   will be fixed next version.
 - SSAO is very laggy, especially when geometry is near camera.
-- MSAA shows seams in the skybox.
+- MSAA shows seams between quads.
 - player spawn puts player anywhere, even inside blocks.
 - camera mode 'stalker' doesn't pick a block to rest on and follow player,
   it just becomes stationary, but does follow player.

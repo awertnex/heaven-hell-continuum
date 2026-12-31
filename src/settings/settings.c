@@ -67,7 +67,8 @@ u32 settings_init(void)
 	settings.font_size = 20.0f;
 	settings.target_fps = 0;
 	settings.fov = SET_FOV_DEFAULT;
-	settings.anti_aliasing = FALSE;
+	settings_anti_aliasing_set(FALSE);
+	settings.ambient_occlusion_version = 1;
 	settings.line_width = 1.0f;
 	settings_gui_scale_set(SET_GUI_SCALE_DEFAULT);
 
@@ -92,6 +93,15 @@ cleanup:
 void settings_update(void)
 {
 	settings.time_delta = time_delta_get();
+}
+
+void settings_mouse_sensitivity_set(u32 sensitivity)
+{
+	if (sensitivity == 0)
+		sensitivity = SET_MOUSE_SENSITIVITY_DEFAULT;
+
+	settings.mouse_sensitivity = (f32)fsl_clamp_u32(sensitivity,
+		SET_MOUSE_SENSITIVITY_MIN, SET_MOUSE_SENSITIVITY_MAX) * SET_MOUSE_SENSITIVITY_RATE;
 }
 
 void settings_gui_scale_set(u32 scale)
@@ -146,11 +156,8 @@ void settings_render_distance_set(u32 distance)
 	++settings.gen.render_distance;
 }
 
-void settings_mouse_sensitivity_set(u32 sensitivity)
+void settings_anti_aliasing_set(b8 anti_aliasing)
 {
-	if (sensitivity == 0)
-		sensitivity = SET_MOUSE_SENSITIVITY_DEFAULT;
-
-	settings.mouse_sensitivity = (f32)fsl_clamp_u32(sensitivity,
-		SET_MOUSE_SENSITIVITY_MIN, SET_MOUSE_SENSITIVITY_MAX) * SET_MOUSE_SENSITIVITY_RATE;
+	settings.anti_aliasing = anti_aliasing;
+	fsl_request_multisample(anti_aliasing, 4);
 }

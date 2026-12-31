@@ -9,7 +9,6 @@ uniform sampler2D texture_world_albedo_specular;
 uniform mat4 mat_projection;
 uniform float camera_far;
 uniform float camera_near;
-uniform bool ssao_enable;
 uniform uint time;
 in vec2 pos;
 in vec2 uv;
@@ -151,10 +150,9 @@ void main()
 {
 	vec4 color_albedo = texture(texture_world_albedo_specular, uv);
 
-	float ambient_occlusion = ssao_enable ? ambient_occlusion_get(texture_world_pos,
-		texture_world_normal, pos, uv, ambient_occlusion_intensity) : 1.0;
-	ambient_occlusion *= color_albedo.a;
+	float ambient_occlusion = ambient_occlusion_get(texture_world_pos,
+		texture_world_normal, pos, uv, ambient_occlusion_intensity);
 
 	color = color_albedo;
-	color.rgb *= ambient_occlusion;
+	color.rgb *= ambient_occlusion * color_albedo.a;
 }

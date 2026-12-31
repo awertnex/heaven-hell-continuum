@@ -104,6 +104,7 @@ struct hhc_uniform {
 	} post_processing;
 
 	struct hhc_uniform_voxel voxel;
+	struct hhc_uniform_voxel voxel_vbao;
 	struct hhc_uniform_voxel voxel_ssao;
 
 	struct /* ssao */ {
@@ -113,7 +114,6 @@ struct hhc_uniform {
 		GLint mat_projection;
 		GLint camera_far;
 		GLint camera_near;
-		GLint ssao_enable;
 		GLint time;
 	} ssao;
 
