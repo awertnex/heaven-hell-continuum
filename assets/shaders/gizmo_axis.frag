@@ -5,5 +5,5 @@ out vec4 color;
 
 void main()
 {
-    color = vec4(vs_color, 1.0);
+	color = vec4(vs_color, 1.0);
 }

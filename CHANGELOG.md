@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## unreleased
 
 #### added
+- add voxel baked ambient occlusion.
+- make flashlight and sunlight affect baked AO.
+- add better lighting for hotbar items.
 - add world state saving.
 - add player state saving.
 - add world load and world exit request handling via functions
@@ -30,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add support for chunking-independent terrain shaping.
 
 #### changed
+- make color-grading more rich.
+- increase sky light and moon light intensity.
 - change repository name 'heaven-hell_continuum' -> 'heaven-hell-continuum'.
 - change chunk file format from host byte-order to big-endian byte-order.
 - update engine version to v0.32.0-beta.
@@ -44,7 +49,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - remove look-ups entirely, building them is fast enough to not require saving
   them.
 
+#### fixed
+- fix hotbar item textures.
+
 #### security
+- the game sometimes crashes on windows, I suspect it's something about
+  collision resolution, I will fix it next version since I was planning to
+  release on new-year.
 - SSAO is very laggy, especially when geometry is near camera.
 - MSAA shows seams in the skybox.
 - player spawn puts player anywhere, even inside blocks.

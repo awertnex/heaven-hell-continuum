@@ -7,6 +7,7 @@
 
 #include "deps/fossil/assets/asset_types.h"
 #include "deps/fossil/assets/assets.h"
+#include "deps/fossil/logger/logger.h"
 #define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/memory/memory.h"
@@ -30,16 +31,18 @@
 #define UI_ITEM_PITCH -25.0f
 #define UI_ITEM_YAW 50.0f
 #define UI_ITEM_SCALE 16.0f
+#define UI_ITEM_FOV 35.0f
+#define UI_ITEM_DISTANCE 3.0f
 
 struct /* ui_item_data_internal */ {
 	struct fsl_shader_program shader;
+	u64 shader_compilation_gen;
 	struct fsl_camera camera;
 	f64 camera_distance;
 
 	struct /* mesh_item */ {
 		GLuint vao;
 		GLuint quad_buf;
-		GLuint light_buf;
 		b8 initialized;
 	} mesh_item;
 
@@ -58,7 +61,6 @@ u32 gui_init(v2i32 render_size)
 	static char engine_version[FSL_ID_CAP] = {0};
 	i32 text_label_len = 0;
 	u32 i = 0;
-	u8 light_buf[BLOCK_QUAD_COUNT] = {0xf, 0xf, 0xf, 0xf, 0xf, 0xf};
 
 	if (fsl_mem_map((void*)&hhc_ui_element, UI_ELEMENT_COUNT * sizeof(struct fsl_ui_element),
 	    "gui_init().hhc_ui_element") != FSL_ERR_SUCCESS)
@@ -73,7 +75,6 @@ u32 gui_init(v2i32 render_size)
 	if (!ui_item_data_internal.mesh_item.initialized) {
 		glGenVertexArrays(1, &ui_item_data_internal.mesh_item.vao);
 		glGenBuffers(1, &ui_item_data_internal.mesh_item.quad_buf);
-		glGenBuffers(1, &ui_item_data_internal.mesh_item.light_buf);
 
 		glBindVertexArray(ui_item_data_internal.mesh_item.vao);
 
@@ -82,14 +83,6 @@ u32 gui_init(v2i32 render_size)
 		glEnableVertexAttribArray(0);
 		glVertexAttribIPointer(0, 1, GL_UNSIGNED_INT, sizeof(u32), (void *)0);
 		glVertexAttribDivisor(0, 1);
-
-		glBindBuffer(GL_ARRAY_BUFFER, ui_item_data_internal.mesh_item.light_buf);
-		glBufferData(GL_ARRAY_BUFFER, BLOCK_QUAD_COUNT * sizeof(u8),
-			&light_buf, GL_DYNAMIC_DRAW);
-
-		glEnableVertexAttribArray(1);
-		glVertexAttribIPointer(1, 1, GL_UNSIGNED_BYTE, sizeof(u8), (void *)0);
-		glVertexAttribDivisor(1, 1);
 
 		glBindVertexArray(0);
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -104,13 +97,13 @@ u32 gui_init(v2i32 render_size)
 	ui_item_data_internal.uniform.mat_perspective =
 		glGetUniformLocation(ui_item_data_internal.shader.head.id, "mat_perspective");
 
-	ui_item_data_internal.camera.fovy = 35.0f;
-	ui_item_data_internal.camera.fovy_smooth = 35.0f;
+	ui_item_data_internal.camera.fovy = UI_ITEM_FOV;
+	ui_item_data_internal.camera.fovy_smooth = UI_ITEM_FOV;
 	ui_item_data_internal.camera.ratio = (f32)render_size.x / render_size.y;
 	ui_item_data_internal.camera.far = FSL_CAMERA_CLIP_FAR_UI;
 	ui_item_data_internal.camera.near = FSL_CAMERA_CLIP_NEAR_DEFAULT;
 
-	ui_item_data_internal.camera_distance = 3.0;
+	ui_item_data_internal.camera_distance = UI_ITEM_DISTANCE;
 
 	/* ---- GUI elements ------------------------------------------------ */
 
@@ -244,6 +237,14 @@ cleanup:
 
 void gui_update(u32 player_hotbar_index, v2i32 render_size)
 {
+	if (ui_item_data_internal.shader_compilation_gen != settings.gen.shader_compilation &&
+	    fsl_shader_program_init(&ui_item_data_internal.shader) != FSL_ERR_SUCCESS) {
+		LOGERROR(*GAME_ERR,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			"Failed to Reload Shader 'ui_item', `fsl_shader_init()` Failed");
+		ui_item_data_internal.shader_compilation_gen = settings.gen.shader_compilation;
+	}
+
 	fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED],
 		0, 0, 0, 0, player_hotbar_index * 17 - 1, -1);
 
@@ -261,7 +262,6 @@ void gui_free(void)
 
 	if (ui_item_data_internal.mesh_item.initialized) {
 		ui_item_data_internal.mesh_item.initialized = FALSE;
-		glDeleteBuffers(1, &ui_item_data_internal.mesh_item.light_buf);
 		glDeleteBuffers(1, &ui_item_data_internal.mesh_item.quad_buf);
 		glDeleteVertexArrays(1, &ui_item_data_internal.mesh_item.vao);
 	}

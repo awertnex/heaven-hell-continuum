@@ -178,6 +178,8 @@ void super_debugger_button_click_func_reload_shaders(struct fsl_ui_event event, 
 
 	super_debugger_button_click_func(event, data);
 
+	++settings.gen.shader_compilation;
+
 	for (i = 0; i < SHADER_COUNT; ++i) {
 		if (fsl_shader_program_init(&hhc_shader_buf[i]) != FSL_ERR_SUCCESS)
 			shader_err = FSL_ERR_SHADER_COMPILE_FAIL;

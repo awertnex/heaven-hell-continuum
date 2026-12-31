@@ -12,8 +12,8 @@ out vec3 vs_color;
 
 void main()
 {
-    /* color is written in the place of normals, from the original file */
-    vs_color = a_normal;
+	/* color is written in the place of normals, from the original file */
+	vs_color = a_normal;
 
-    gl_Position = a_transform * vec4(a_pos * ndc_scale.y * SCALE, 1.0);
+	gl_Position = a_transform * vec4(a_pos * ndc_scale.y * SCALE, 1.0);
 }
