@@ -143,6 +143,17 @@ u32 gui_init(v2i32 render_size)
 	fsl_ui_element_alignment_set(p, 0.5f, 0.5f);
 	fsl_ui_element_justification_set(p, 0.5f, 0.5f);
 
+	/* element: hud label block breaking */
+	p = &hhc_ui_element[UI_ELEMENT_HUD_BLOCK_BREAKING_LABEL];
+	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
+	fsl_ui_element_position_set(p, 0, 0, 0, 0, 0, -4);
+	fsl_ui_element_alignment_set(p, 0.5f, 1.0f);
+	fsl_ui_element_justification_set(p, 0.5f, 0.0f);
+	fsl_ui_element_tint_hex_set(p, COLOR_TEXT_DEFAULT);
+	fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO_BOLD]);
+	fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_HUD_TEXT);
+	fsl_ui_element_attach(&hhc_ui_element[UI_ELEMENT_HOTBAR], p);
+
 	/* element: debug info label FPS */
 	p = &hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL];
 	fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);

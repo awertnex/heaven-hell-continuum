@@ -57,6 +57,7 @@ static struct /* skybox_data */ {
 
 static struct /* refresh_interval */ {
 	u64 fps_string;
+	u64 block_breaking_string;
 	u64 chunk_gizmo_bake;
 } refresh_interval = {0};
 
@@ -685,6 +686,16 @@ static void draw_hud(void)
 
 	fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR]);
 	fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED]);
+
+	if (player.interaction.action) {
+		if (fsl_on_time_interval(&refresh_interval.block_breaking_string,
+		    FSL_SEC2NSEC / SET_TEXT_HUD_REFRESH_INTERVAL, render->time)) {
+			fsl_ui_element_text_string_set(
+				&hhc_ui_element[UI_ELEMENT_HUD_BLOCK_BREAKING_LABEL],
+				fsl_stringf("Breaking: %.1f", player.interaction.health), NULL);
+		}
+		fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HUD_BLOCK_BREAKING_LABEL]);
+	}
 
 	gui_start_ui_items(render->size);
 

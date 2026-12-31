@@ -7,6 +7,7 @@
 
 #define FONT_SIZE_DEBUG_INFO 10
 #define FONT_SIZE_MENU_SUB_TEXT 8
+#define FONT_SIZE_HUD_TEXT 8
 #define FONT_SIZE_GRAPH_TEXT 8
 
 /* ---- section: definitions: menu capability flags ------------------------- */
