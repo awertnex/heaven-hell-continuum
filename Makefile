@@ -47,7 +47,7 @@ endif # platform
 # ---- section.end: platform ------------------------------------------------- #
 
 OUT = hhc$(EXT)
-DEPLOYMENT = $(GAME_NAME)-$(GAME_VERSION)-$(PLATFORM_FULL)
+DEPLOYMENT = $(GAME_NAME)-v$(GAME_VERSION)-$(PLATFORM_FULL)
 
 DIR_SRC = src
 DIR_OBJ = obj
