@@ -5,6 +5,7 @@
 #include "../settings/settings.h"
 
 #include "../h/main.h"
+#include "../h/game_info.h"
 #include "../h/world.h"
 
 #include "gui.h"
@@ -49,7 +50,11 @@ void ui_button_release_func(struct fsl_ui_event event, void *data)
 void ui_button_click_func_menu_title_singleplayer(struct fsl_ui_event event, void *data) /* TODO: make this function */
 {
 	ui_button_click_func(event, data);
-	main_request_world_load("Poop Consistency Tester", 0);
+#if GAME_RELEASE_BUILD
+		main_request_world_load("New World", 0);
+#else
+		main_request_world_load("Poop Consistency Tester", 0);
+#endif /* GAME_RELEASE_BUILD */
 }
 
 void ui_button_click_func_menu_title_multiplayer(struct fsl_ui_event event, void *data) /* TODO: make this function */
