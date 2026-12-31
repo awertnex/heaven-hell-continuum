@@ -10,7 +10,7 @@
 
 #define WORLD_TICK_SPEED	20.0
 
-#define WORLD_DRAG_AIR		0.2
+#define WORLD_DRAG_AIR		0.7
 #define WORLD_DRAG_WATER	2.0
 
 #define WORLD_STATE_SERIALIZE_INTERVAL (FSL_SEC2NSEC * 5) /* every 5 seconds, in nanoseconds */

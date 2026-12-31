@@ -48,6 +48,7 @@ static void player_block_collect(struct player *player, enum block_id block);
 u32 player_init(struct player *player, const char *name)
 {
 	struct player noplayer = {0};
+	u32 i = 0;
 
 	*player = noplayer;
 
@@ -77,13 +78,15 @@ u32 player_init(struct player *player, const char *name)
 	player->state.strength = PLAYER_STRENGTH_DEFAULT;
 	player->state.camera_mode = PLAYER_CAMERA_MODE_1ST_PERSON;
 
-	player->state.inventory[0].id = BLOCK_GRASS;
-	player->state.inventory[1].id = BLOCK_STONE;
-	player->state.inventory[2].id = BLOCK_SAND;
-
-	player->state.inventory[0].count = 1;
-	player->state.inventory[1].count = 3;
-	player->state.inventory[2].count = 1;
+	player_block_collect(player, BLOCK_GRASS);
+	player_block_collect(player, BLOCK_DIRT);
+	for (i = 0; i < 3; ++i)
+		player_block_collect(player, BLOCK_STONE);
+	player_block_collect(player, BLOCK_SAND);
+	for (i = 0; i < 5; ++i)
+		player_block_collect(player, BLOCK_GLASS);
+	for (i = 0; i < 8; ++i)
+		player_block_collect(player, BLOCK_WOOD_CHERRY_PLANKS);
 
 	player->hotbar = player->state.inventory;
 

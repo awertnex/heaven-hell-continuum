@@ -7,7 +7,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <inttypes.h>
 
 static char str_receipt_item_name[CHUNK_RECEIPT_ITEM_COUNT][FSL_ID_CAP] = {
 	"Chunk ID",
@@ -69,7 +68,7 @@ void chunk_work_receipt_print(const struct chunk_receipt *src,
 	i32 receipt_item_value_len[CHUNK_RECEIPT_ITEM_COUNT] = {0};
 
 	receipt_item_value_len[CHUNK_RECEIPT_ITEM_ID] =
-		snprintf(dst->cost[CHUNK_RECEIPT_ITEM_ID], FSL_ID_CAP, "%"PRIx64,
+		snprintf(dst->cost[CHUNK_RECEIPT_ITEM_ID], FSL_ID_CAP, "%"FSL_PRIX64,
 			src->id);
 
 	for (i = CHUNK_RECEIPT_ITEM_WORK_FIRST; i < CHUNK_RECEIPT_ITEM_COUNT; ++i)

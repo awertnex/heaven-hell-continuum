@@ -10,21 +10,23 @@ layout (location = 7) in uint a_data;
 
 layout(std430, binding = 0) readonly buffer ssbo_texture_indices
 {
-    uint texture_indices[];
+    uint texture_index_buf[];
 };
 
 uniform mat4 mat_perspective;
 out vec4 pos;
 out vec2 uv;
 out vec3 normal;
-out flat uint face_index;
+out flat uint texture_id;
 
 void main()
 {
+    uint block_id = a_data & MASK_BLOCK_ID;
+
     pos = vec4(a_pos, 1.0);
     uv = a_uv;
     normal = a_normal;
-    face_index = texture_indices[(a_data & MASK_BLOCK_ID) * BLOCK_FACES_MAX];
+    texture_id = texture_index_buf[block_id * BLOCK_FACES_MAX];
 
     gl_Position = a_transform * pos;
 }
