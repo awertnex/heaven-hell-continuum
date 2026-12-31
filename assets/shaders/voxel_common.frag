@@ -9,12 +9,12 @@
 #define BAKED_AO_SUNLIGHT_RESPONSE 0.4
 #define BAKED_AO_SPOTLIGHT_RESPONSE 2.3
 #define SKY_INFLUENCE 1.5
-#define SUN_INFLUENCE 1.7
+#define SUN_INFLUENCE 1.64
 #define MOON_INFLUENCE 0.6
 #define FLASHLIGHT_DISTANCE 0.9
 #define FLASHLIGHT_COLOR vec3(1.0, 0.8, 0.5)
 #define FOG_SOFTNESS 1.0
-#define COLOR_RICHNESS 0.2
+#define COLOR_RICHNESS 0.15
 
 #extension GL_ARB_bindless_texture: require
 
