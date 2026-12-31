@@ -447,7 +447,7 @@ static void draw_world(void)
 	static struct spotlight flashlight = {0};
 	static struct spotlight flashlight_last = {0};
 	f32 flashlight_flicker = 0.0f;
-	f32 flashlight_flicker_intensity = 2.0f;
+	f32 flashlight_flicker_intensity = 3.0f;
 	f32 flashlight_flicker_gathering = 0.8f;
 	f32 lerp_speed = 30.0f;
 	f32 lerp_speed_toggle = 64.0f;
@@ -498,6 +498,8 @@ static void draw_world(void)
 	flashlight_last.feather_factor = flashlight.feather_factor;
 	flashlight_last.intensity = fsl_lerp_exp_f32(flashlight_last.intensity,
 		flashlight.intensity, lerp_speed_toggle, dt);
+	if (flashlight_last.intensity < 1.0f)
+		flashlight_last.intensity = 0.0f;
 
 	if (settings.screen_space_ambient_occlusion) {
 		glBindFramebuffer(GL_FRAMEBUFFER, g_buf.fbo);
