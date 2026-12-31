@@ -2375,6 +2375,17 @@ static void block_evaluate_internal(struct chunk_neighbors_full *cnf,
 
 /* ---- section: implementation: quads -------------------------------------- */
 
+void block_quads_compile(enum block_id block_id, u32 *dst)
+{
+	block_id = GET_BLOCK_ID(block_id);
+	dst[0] = quad_compile_internal(block_id, 0, 0, 0, SHIFT_BLOCK_FACE_PX);
+	dst[1] = quad_compile_internal(block_id, 0, 0, 0, SHIFT_BLOCK_FACE_NX);
+	dst[2] = quad_compile_internal(block_id, 0, 0, 0, SHIFT_BLOCK_FACE_PY);
+	dst[3] = quad_compile_internal(block_id, 0, 0, 0, SHIFT_BLOCK_FACE_NY);
+	dst[4] = quad_compile_internal(block_id, 0, 0, 0, SHIFT_BLOCK_FACE_PZ);
+	dst[5] = quad_compile_internal(block_id, 0, 0, 0, SHIFT_BLOCK_FACE_NZ);
+}
+
 static u32 quad_compile_internal(u16 block, u8 x, u8 y, u8 z, u8 face_id)
 {
 	return

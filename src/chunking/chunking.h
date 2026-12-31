@@ -50,7 +50,7 @@
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000000 00000111] 00; */
-#define MASK_QUAD_ID		0x0000000000000007
+#define MASK_QUAD_ID		0x0000000000000007 /* quad orientation */
 
 /*  63 [00000000 00000000 00000000 00000000] 32;
  *  31 [00000000 00000000 00000011 11111111] 00; */
@@ -430,5 +430,12 @@ struct block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start
 void block_place(struct block_hit hit, enum block_id block_id);
 
 void block_break(struct block_hit hit);
+
+/**
+ *  @brief compile an entire block's quads.
+ *
+ *  @param dst destination buffer receiving quads, one entry per quad.
+ */
+void block_quads_compile(enum block_id block_id, u32 *dst);
 
 #endif /* HHC_CHUNKING_H */
