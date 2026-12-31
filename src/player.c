@@ -79,7 +79,7 @@ u32 player_init(struct player *player, const char *name)
 	player->state.camera_mode = PLAYER_CAMERA_MODE_1ST_PERSON;
 
 	player_block_collect(player, BLOCK_GRASS);
-	player_block_collect(player, BLOCK_BLOOD);
+	player_block_collect(player, BLOCK_DIRTUP);
 	for (i = 0; i < 3; ++i)
 		player_block_collect(player, BLOCK_STONE);
 	player_block_collect(player, BLOCK_SAND);
@@ -87,6 +87,7 @@ u32 player_init(struct player *player, const char *name)
 		player_block_collect(player, BLOCK_GLASS);
 	for (i = 0; i < 16; ++i)
 		player_block_collect(player, BLOCK_WOOD_OAK_PLANKS);
+	player_block_collect(player, BLOCK_BLOOD);
 
 	player->hotbar = player->state.inventory;
 
